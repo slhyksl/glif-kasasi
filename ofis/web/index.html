@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080f" />
+    <title>Glif Kasası — Sanal Ofis</title>
+    <link rel="stylesheet" href="ofis.css" />
+  </head>
+  <body>
+    <header class="ust">
+      <div class="marka"><span class="logo"></span><b>Novaglyph</b> Stüdyosu</div>
+      <div class="olcular">
+        <div class="olcu"><span>Döngü</span><b id="o-dongu">–</b></div>
+        <div class="olcu"><span>Sürüm</span><b id="o-surum">–</b></div>
+        <div class="olcu genis"><span>Kilometre taşı</span><b id="o-kt">–</b><div class="cubuk"><i id="o-kt-cubuk"></i></div></div>
+        <div class="olcu"><span>Testler</span><b id="o-test">–</b></div>
+        <div class="olcu"><span>Derleme</span><b id="o-derleme">–</b></div>
+        <div class="olcu"><span>Stüdyo</span><b id="o-studyo">–</b></div>
+        <div class="olcu"><span>Bekçi</span><b id="o-bekci">–</b></div>
+        <div class="olcu"><span>Oyun</span><b id="o-canli">–</b></div>
+      </div>
+    </header>
+
+    <nav class="sekmeler" role="tablist">
+      <button class="sekme etkin" data-sekme="ofis" role="tab">Ofis</button>
+      <button class="sekme" data-sekme="isler" role="tab">İşler</button>
+      <button class="sekme" data-sekme="sorular" role="tab">Sorular <span class="rozet" id="soru-rozet" hidden></span></button>
+      <button class="sekme" data-sekme="hatalar" role="tab">Hatalar</button>
+      <button class="sekme" data-sekme="denge" role="tab">Denge</button>
+      <button class="sekme" data-sekme="kararlar" role="tab">Kararlar</button>
+      <button class="sekme" data-sekme="kontrol" role="tab">Kontrol</button>
+    </nav>
+
+    <main>
+      <section class="pano etkin" id="p-ofis">
+        <div class="kat-sarmal">
+          <canvas id="kat" width="400" height="300" aria-label="Ajanların çalıştığı ofis katı"></canvas>
+          <div id="oda-etiketleri"></div>
+        </div>
+        <div class="aciklama">
+          <span><i class="nokta calisiyor"></i>çalışıyor</span>
+          <span><i class="nokta inceleniyor"></i>inceleniyor</span>
+          <span><i class="nokta bekliyor"></i>bekliyor</span>
+          <span><i class="nokta takildi"></i>takıldı</span>
+          <span><i class="nokta dinleniyor"></i>dinleniyor</span>
+          <span class="ipucu">Bir ajana dokun: işi, teslimleri ve not kutusu açılır.</span>
+        </div>
+      </section>
+
+      <section class="pano" id="p-isler">
+        <div class="kolonlar">
+          <div class="kolon"><h3>Bekleyen</h3><div id="is-bekliyor"></div></div>
+          <div class="kolon"><h3>Süren</h3><div id="is-suruyor"></div></div>
+          <div class="kolon"><h3>Biten</h3><div id="is-bitti"></div></div>
+        </div>
+      </section>
+
+      <section class="pano" id="p-sorular"><div id="soru-listesi"></div></section>
+      <section class="pano" id="p-hatalar"><div id="hata-listesi"></div></section>
+      <section class="pano" id="p-denge"><div id="denge-listesi"></div></section>
+      <section class="pano" id="p-kararlar"><pre id="kararlar" class="belge"></pre></section>
+
+      <section class="pano" id="p-kontrol">
+        <div class="kart">
+          <h3>Stüdyo</h3>
+          <div class="dugmeler">
+            <button data-komut="duraklat" class="d-sari">Duraklat</button>
+            <button data-komut="devam" class="d-yesil">Devam</button>
+            <button data-komut="dur" class="d-kirmizi">DUR</button>
+            <button data-komut="simdi_yayinla">Şimdi yayınla</button>
+          </div>
+          <label class="satir"><input type="checkbox" id="k-gonderim" /> GitHub'a otomatik gönderim</label>
+          <label class="satir">Aynı anda çalışan ajan: <b id="k-esz-deger">6</b>
+            <input type="range" id="k-esz" min="1" max="20" step="1" /></label>
+        </div>
+        <div class="kart">
+          <h3>Oda önceliği</h3>
+          <div id="oda-kaydiricilar"></div>
+        </div>
+        <div class="kart">
+          <h3>Yeni fikir</h3>
+          <textarea id="k-fikir" rows="4" placeholder="Aklına gelen fikri yaz. İş listesinin en üstüne eklenir."></textarea>
+          <button id="k-fikir-gonder">Fikri gönder</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel" id="ajan-panel" hidden>
+      <button class="kapat" id="panel-kapat" aria-label="Kapat">×</button>
+      <h2 id="pa-ad"></h2>
+      <div class="pa-oda" id="pa-oda"></div>
+      <div class="pa-durum" id="pa-durum"></div>
+      <p class="pa-gorev" id="pa-gorev"></p>
+      <h4>Şu anki işi</h4>
+      <div id="pa-is" class="pa-kutu"></div>
+      <h4>Son 5 teslim</h4>
+      <ol id="pa-teslimler" class="pa-liste"></ol>
+      <h4>Öğrendikleri</h4>
+      <pre id="pa-ogrendikleri" class="pa-kutu belge"></pre>
+      <h4>Bu ajana not bırak</h4>
+      <textarea id="pa-not" rows="3" placeholder="Bir sonraki işinde talimat olarak okunur."></textarea>
+      <div class="dugmeler">
+        <button id="pa-not-gonder">Notu gönder</button>
+        <button id="pa-dinlen">Dinlendir</button>
+      </div>
+    </aside>
+
+    <footer class="alt">
+      <div class="gunluk-baslik">Canlı günlük</div>
+      <div id="gunluk" aria-live="polite"></div>
+    </footer>
+
+    <div class="bildirim" id="bildirim" hidden></div>
+    <script src="ofis.js"></script>
+  </body>
+</html>

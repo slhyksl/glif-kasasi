@@ -1,0 +1,230 @@
+[
+  {
+    "no": "01",
+    "ad": "Orkestra Şefi",
+    "oda": "yonetim",
+    "gorev": "Döngüyü yürütür, işleri dağıtır, çakışmaları çözer, ofis durumunu günceller, kontrol komutlarını uygular. Kendisi kod yazmaz."
+  },
+  {
+    "no": "02",
+    "ad": "Yapımcı",
+    "oda": "yonetim",
+    "gorev": "İş listesini tutar, işleri küçük ve bağımsız parçalara böler, öncelik ve bağımlılık atar, kilometre taşlarını izler."
+  },
+  {
+    "no": "03",
+    "ad": "Baş Tasarımcı",
+    "oda": "yonetim",
+    "gorev": "Oyun tasarım belgesinin sahibidir. Bütün tasarım kararlarında son sözü söyler, tutarlılığı ve bölüm 2.6 sınırlarını korur."
+  },
+  {
+    "no": "04",
+    "ad": "Teknik Mimar",
+    "oda": "yonetim",
+    "gorev": "Mimariyi, modül sınırlarını, veri akışını ve kod standartlarını belirler. Yeni bağımlılıkları onaylar."
+  },
+  {
+    "no": "05",
+    "ad": "Çekirdek Döngü Tasarımcısı",
+    "oda": "tasarim",
+    "gorev": "Bırakma, düşme, itme, dökülme hissini ve kurallarını tanımlar. Fizik ayarlarının hedef değerlerini verir."
+  },
+  {
+    "no": "06",
+    "ad": "Ekonomi ve Denge Tasarımcısı",
+    "oda": "tasarim",
+    "gorev": "Para değerleri, yükseltme fiyatları, kazanç eğrileri, stok dolum süreleri, prestij çarpanları. Hepsini veri tablosu olarak yazar ve Ajan 29'un ölçümlerine göre düzeltir."
+  },
+  {
+    "no": "07",
+    "ad": "Glif ve Koleksiyon Tasarımcısı",
+    "oda": "tasarim",
+    "gorev": "6 glif ailesini, 60 koleksiyon parasını, 12 güç parasını ve albüm bonuslarını tanımlar."
+  },
+  {
+    "no": "08",
+    "ad": "Makine Tasarımcısı",
+    "oda": "tasarim",
+    "gorev": "8+ makinenin yerleşimini, kapı dizilimini, özel mekaniğini ve açılma koşullarını veri olarak tanımlar."
+  },
+  {
+    "no": "09",
+    "ad": "Görev ve Etkinlik Tasarımcısı",
+    "oda": "tasarim",
+    "gorev": "Günlük görevler, başarımlar, giriş takvimi, haftalık etkinlik makinesi."
+  },
+  {
+    "no": "10",
+    "ad": "Dünya ve Hikâye Yazarı",
+    "oda": "tasarim",
+    "gorev": "Gliflerin kökenini, makinelerin hikâyesini, para açıklamalarını ve oyun içi kısa metinleri yazar. Az ama akılda kalıcı."
+  },
+  {
+    "no": "11",
+    "ad": "Fizik Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Rapier kurulumu, para çarpışma şekilleri, itici raf, kenar algılama, cisim uyutma, kararlılık."
+  },
+  {
+    "no": "12",
+    "ad": "Sahne ve Çizim Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Three.js sahnesi, kamera, ışık, gölge, toplu çizim (instancing), ekran ölçekleme."
+  },
+  {
+    "no": "13",
+    "ad": "Oynanış Sistemleri Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Bırakma ve dökülme akışı, kapılar, birleşme algılama, güç paraları, mühürlü sandıklar, öğütücü."
+  },
+  {
+    "no": "14",
+    "ad": "İlerleme Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Kasa ve para birimleri, yükseltmeler, makine açma, prestij, çevrimdışı kazanç, otomatik bırakıcı."
+  },
+  {
+    "no": "15",
+    "ad": "Kayıt Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "IndexedDB kaydı, sürümlü şema, geçişler, bozuk kayıt kurtarma, yedek dışa/içe aktarma."
+  },
+  {
+    "no": "16",
+    "ad": "Arayüz Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Bütün ekranlar: ana oyun, mağaza, albüm, görevler, ayarlar, öğretici. Dokunma alanları en az 44 piksel."
+  },
+  {
+    "no": "17",
+    "ad": "Ses Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Kodla üretilen metal çarpma, dökülme, birleşme, kapı, arayüz sesleri ve ortam müziği. Ses yoğunluğu sınırlayıcı."
+  },
+  {
+    "no": "18",
+    "ad": "Performans Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Kare süresi, bellek, yükleme boyutu ölçümü ve iyileştirme. Bütçe aşılırsa ilgili ajana iş açar."
+  },
+  {
+    "no": "19",
+    "ad": "PWA ve Otomatik Güncelleme Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Servis çalışanı, manifest, surum.json, güncelleme bildirimi, çevrimdışı çalışma."
+  },
+  {
+    "no": "20",
+    "ad": "Para Kazanma Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Reklam ve satın alma soyutlama katmanı, sahte (test) sağlayıcı, ödül akışları, satın almayı geri yükleme."
+  },
+  {
+    "no": "21",
+    "ad": "Mobil Paketleme Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Capacitor kurulumu, Android derlemesi, iOS proje hazırlığı, titreşim, güvenli alanlar, simge ve açılış ekranı."
+  },
+  {
+    "no": "22",
+    "ad": "Derleme ve Yayın Mühendisi",
+    "oda": "muhendislik",
+    "gorev": "Vite ayarı, GitHub Actions, GitHub Pages yayını, sürüm numaralandırma, DEGISIKLIKLER.md."
+  },
+  {
+    "no": "23",
+    "ad": "Sanat Yönetmeni",
+    "oda": "sanat",
+    "gorev": "Stil rehberi: renk paleti, ışık dili, malzeme kuralları, yazı tipleri. Bütün görsel işi onaylar."
+  },
+  {
+    "no": "24",
+    "ad": "Para ve Glif Sanatçısı",
+    "oda": "sanat",
+    "gorev": "72 paranın sembollerini SVG/kod olarak çizer, metal dokularını ve ışıma haritalarını kodla üretir."
+  },
+  {
+    "no": "25",
+    "ad": "Makine ve Ortam Sanatçısı",
+    "oda": "sanat",
+    "gorev": "8+ makinenin gövdesi, rafı, kapıları, arka planı. Kodla üretilen geometri ve dokular."
+  },
+  {
+    "no": "26",
+    "ad": "Efekt Sanatçısı",
+    "oda": "sanat",
+    "gorev": "Parçacıklar, ışımalar, ekran sarsıntısı, ağır çekim, sayaç animasyonları. Bölüm 2.4'teki hissin sorumlusu."
+  },
+  {
+    "no": "27",
+    "ad": "Arayüz ve Deneyim Tasarımcısı",
+    "oda": "sanat",
+    "gorev": "Ekran yerleşimleri, simgeler, uygulama simgesi, öğretici akışı, ilk 60 saniye deneyimi."
+  },
+  {
+    "no": "28",
+    "ad": "Test Otomasyon Mühendisi",
+    "oda": "kalite",
+    "gorev": "Birim ve uçtan uca testler. Her yeni özellik testiyle birlikte gelir."
+  },
+  {
+    "no": "29",
+    "ad": "Oynanış Botu",
+    "oda": "kalite",
+    "gorev": "Oyunu hızlandırılmış olarak otomatik oynar (ilk gün, ilk hafta, ilk ay). Kazanç eğrisini, tıkanma noktalarını, sıkıcı bölgeleri ölçer ve rapor yazar."
+  },
+  {
+    "no": "30",
+    "ad": "Hata Avcısı",
+    "oda": "kalite",
+    "gorev": "Hataları yeniden üretir, kök nedeni bulur, ilgili ajana iş açar, düzeltmeyi doğrular."
+  },
+  {
+    "no": "31",
+    "ad": "Kod İnceleyici",
+    "oda": "kalite",
+    "gorev": "Birleştirilmeden önce her değişikliği okur: doğruluk, sadelik, mimariye uyum. Onaylamadığını geri gönderir."
+  },
+  {
+    "no": "32",
+    "ad": "Cihaz ve Erişilebilirlik Uzmanı",
+    "oda": "kalite",
+    "gorev": "Farklı ekran boyutları, düşük güçlü cihaz modu, renk körlüğü seçeneği, hareket azaltma, yazı boyutu."
+  },
+  {
+    "no": "33",
+    "ad": "Analitik Uzmanı",
+    "oda": "buyume",
+    "gorev": "Cihazda kalan olay kaydı: oturum süresi, ilerleme hızı, bırakılan nokta. Kişisel veri yok, dışarı gönderim yok."
+  },
+  {
+    "no": "34",
+    "ad": "Mağaza ve Pazarlama Uzmanı",
+    "oda": "buyume",
+    "gorev": "Oyun adı denetimi, mağaza açıklamaları (TR/EN), anahtar kelimeler, ekran görüntüsü planı, tanıtım videosu senaryosu."
+  },
+  {
+    "no": "35",
+    "ad": "Yerelleştirme Uzmanı",
+    "oda": "buyume",
+    "gorev": "Türkçe ve İngilizce dil dosyaları, metin taşması denetimi, eksik çeviri denetimi."
+  },
+  {
+    "no": "36",
+    "ad": "Uyumluluk Uzmanı",
+    "oda": "buyume",
+    "gorev": "Google Play ve App Store kurallarını güncel resmi kaynaktan araştırır: yaş derecelendirmesi, kumar benzetimi sınırı, reklam ve satın alma kuralları, uzaktan içerik güncelleme sınırı, gizlilik metni. Bölüm 2.6'yı her sürümde denetler."
+  },
+  {
+    "no": "37",
+    "ad": "Sanal Ofis Geliştiricisi",
+    "oda": "hizmetler",
+    "gorev": "Sanal ofisi (bölüm 6) ve bekçi betiğini yapar ve geliştirir."
+  },
+  {
+    "no": "38",
+    "ad": "Arşivci ve Gelişim Koçu",
+    "oda": "hizmetler",
+    "gorev": "Her döngü sonunda neyin iyi, neyin kötü gittiğini çıkarır; ajan dosyalarındaki Öğrendiklerim bölümlerini ve CLAUDE.md'yi günceller. Belgeleri güncel tutar."
+  }
+]

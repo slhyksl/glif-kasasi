@@ -1,0 +1,7 @@
+{
+  "_aciklama": "Bekçinin ayarları. ekSecenekler'e izin seçeneklerini SEN eklersin (ofis/IZINLER.md). Boş bırakılırsa Claude Code izin isteyen her adımı yapamaz.",
+  "komut": "devam",
+  "ekSecenekler": [],
+  "beklemeDakika": 10,
+  "normalBitisBeklemeDakika": 10
+}
