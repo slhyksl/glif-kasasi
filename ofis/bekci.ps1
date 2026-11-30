@@ -56,7 +56,11 @@ function Bekle-Kontrollu([datetime]$bitis, [string]$durum, [hashtable]$ek) {
   return $true
 }
 
-if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
+# claude komutu PATH'te yoksa resmi kurucunun koyduğu yere bak (%USERPROFILE%\.local\bin)
+$Claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+$Yerel = Join-Path $HOME '.local\bin\claude.exe'
+if (-not $Claude -and (Test-Path $Yerel)) { $Claude = $Yerel }
+if (-not $Claude) {
   Write-Host ''
   Write-Host 'claude komutu bulunamadi. Once Claude Code kurulmali:' -ForegroundColor Yellow
   Write-Host '  irm https://claude.ai/install.ps1 | iex' -ForegroundColor Cyan
@@ -67,6 +71,16 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
 }
 
 $oturum = 0
+# Giriş yapılmamışsa oturum açmanın anlamı yok: kullanıcıya söyle ve bekle
+$giris = & $Claude auth status 2>$null | Out-String
+if ($giris -match '"loggedIn":\s*false') {
+  Write-Host ''
+  Write-Host 'Claude Code kurulu ama giris yapilmamis. Once su satiri calistir:' -ForegroundColor Yellow
+  Write-Host "  & `"$Claude`" auth login" -ForegroundColor Cyan
+  Durum-Yaz 'durduruldu' @{ neden = 'claude girisi yapilmamis' }
+  Read-Host 'Kapatmak icin Enter'
+  exit 1
+}
 Write-Host "Bekci basladi: $Kok"
 while ($true) {
   $k = Kontrol-Durumu
@@ -81,7 +95,7 @@ while ($true) {
   Write-Host ("[{0:HH:mm:ss}] Oturum {1} basladi. Kayit: {2}" -f (Get-Date), $oturum, $kayit)
 
   $argumanlar = @('-p', $ayar.komut) + $ayar.ekSecenekler
-  & claude @argumanlar 2>&1 | Out-File -FilePath $kayit -Append -Encoding utf8
+  & $Claude @argumanlar 2>&1 | Out-File -FilePath $kayit -Append -Encoding utf8
   $cikis = $LASTEXITCODE
   Write-Host ("[{0:HH:mm:ss}] Oturum {1} bitti (cikis kodu {2})." -f (Get-Date), $oturum, $cikis)
 
