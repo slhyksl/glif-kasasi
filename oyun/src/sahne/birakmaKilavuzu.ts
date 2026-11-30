@@ -29,7 +29,7 @@ export class BirakmaKilavuzu {
     const k = 1 - Math.exp(-dt * 22);
     this.grup.position.x += (this.hedefX - this.grup.position.x) * k;
     this.gorunurluk += (this.hedefGorunurluk - this.gorunurluk) * (1 - Math.exp(-dt * 10));
-    this.cizgiMalz.opacity = 0.12 + this.gorunurluk * 0.35;
-    this.hayaletMalz.opacity = 0.1 + this.gorunurluk * 0.3;
+    this.cizgiMalz.opacity = 0.08 + this.gorunurluk * 0.22;
+    this.hayaletMalz.opacity = 0.06 + this.gorunurluk * 0.18;
   }
 }

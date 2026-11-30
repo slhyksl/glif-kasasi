@@ -128,7 +128,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const metal = new MeshStandardMaterial({ color: t.govde, metalness: 0.7, roughness: 0.45 });
   const karanlik = new MeshStandardMaterial({ color: '#05060b', metalness: 0.3, roughness: 0.8 });
   const zeminMalz = new MeshStandardMaterial({ color: '#ffffff', map: zeminDokusu(t), metalness: 0.55, roughness: 0.38 });
-  const neonMalz = (c: Color, guc = 2.4) => new MeshStandardMaterial({ color: '#000000', emissive: c, emissiveIntensity: guc });
+  const neonMalz = (c: Color, guc = 1.1) => new MeshStandardMaterial({ color: '#000000', emissive: c, emissiveIntensity: guc });
 
   const derinlik = o.zeminOnZ - o.zeminArkaZ;
   // Zemin
@@ -137,13 +137,13 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   zemin.receiveShadow = true;
   grup.add(zemin);
   // Ön kenar altın neon şeridi (kasa ağzı)
-  const onSerit = new Mesh(new BoxGeometry(o.genislik + 0.2, 0.06, 0.06), neonMalz(kasaRengi, 3));
+  const onSerit = new Mesh(new BoxGeometry(o.genislik + 0.2, 0.06, 0.06), neonMalz(kasaRengi, 1.4));
   onSerit.position.set(0, -0.03, o.zeminOnZ + 0.03);
   grup.add(onSerit);
 
   // Yan duvarlar (görünen metal kısım) + üstlerinde camgöbeği şerit + cam
   const yanDerinlik = o.yanDuvarBitisZ - o.zeminArkaZ;
-  const cam = new MeshBasicMaterial({ color: neon, transparent: true, opacity: 0.035, side: DoubleSide, depthWrite: false });
+  const cam = new MeshBasicMaterial({ color: neon, transparent: true, opacity: 0.015, side: DoubleSide, depthWrite: false });
   for (const isaret of [-1, 1]) {
     const duvar = new Mesh(new BoxGeometry(0.2, o.yanDuvarYukseklik, yanDerinlik), metal);
     duvar.position.set(isaret * (o.genislik / 2 + 0.1), o.yanDuvarYukseklik / 2, o.zeminArkaZ + yanDerinlik / 2);
@@ -159,7 +159,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
     grup.add(camPano);
     // Öğütücü ağzı: yan açıklığın altında mor ışıklı oluk
     const olukUzunluk = o.zeminOnZ - o.yanDuvarBitisZ;
-    const oluk = new Mesh(new BoxGeometry(0.5, 0.08, olukUzunluk), neonMalz(ikincil, 1.6));
+    const oluk = new Mesh(new BoxGeometry(0.5, 0.08, olukUzunluk), neonMalz(ikincil, 0.8));
     oluk.position.set(isaret * (o.genislik / 2 + 0.45), -1.2, o.yanDuvarBitisZ + olukUzunluk / 2);
     grup.add(oluk);
   }
@@ -169,11 +169,11 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const panoY = o.arkaDuvarUstY - o.arkaDuvarAltY;
   const arka = new Mesh(
     new BoxGeometry(o.genislik + 0.4, panoY, 0.2),
-    new MeshStandardMaterial({ color: '#ffffff', map: pano.renk, emissive: '#ffffff', emissiveMap: pano.isima, emissiveIntensity: 1.3, metalness: 0.4, roughness: 0.6 }),
+    new MeshStandardMaterial({ color: '#ffffff', map: pano.renk, emissive: '#ffffff', emissiveMap: pano.isima, emissiveIntensity: 0.55, metalness: 0.4, roughness: 0.6 }),
   );
   arka.position.set(0, o.arkaDuvarAltY + panoY / 2, o.arkaDuvarZ - 0.1);
   grup.add(arka);
-  const arkaAltSerit = new Mesh(new BoxGeometry(o.genislik + 0.4, 0.05, 0.05), neonMalz(ikincil, 3));
+  const arkaAltSerit = new Mesh(new BoxGeometry(o.genislik + 0.4, 0.05, 0.05), neonMalz(ikincil, 1.2));
   arkaAltSerit.position.set(0, o.arkaDuvarAltY + 0.02, o.arkaDuvarZ + 0.02);
   grup.add(arkaAltSerit);
 
@@ -187,10 +187,10 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   iticiGovde.castShadow = false;
   iticiGovde.receiveShadow = true;
   itici.add(iticiGovde);
-  const iticiSerit = new Mesh(new BoxGeometry(o.genislik - 0.1, 0.05, 0.05), neonMalz(neon, 3));
+  const iticiSerit = new Mesh(new BoxGeometry(o.genislik - 0.1, 0.05, 0.05), neonMalz(neon, 1.3));
   iticiSerit.position.set(0, it.yukseklik / 2 - 0.03, it.derinlik / 2 + 0.01);
   itici.add(iticiSerit);
-  const iticiAltSerit = new Mesh(new BoxGeometry(o.genislik - 0.1, 0.04, 0.04), neonMalz(neon, 1.2));
+  const iticiAltSerit = new Mesh(new BoxGeometry(o.genislik - 0.1, 0.04, 0.04), neonMalz(neon, 0.6));
   iticiAltSerit.position.set(0, -it.yukseklik / 2 + 0.06, it.derinlik / 2 + 0.01);
   itici.add(iticiAltSerit);
   itici.position.set(0, it.yukseklik / 2, it.merkezArkaZ);
@@ -201,12 +201,12 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const hazne = new Mesh(new BoxGeometry(o.genislik + 0.6, 1.6, 2.2), karanlik);
   hazne.position.set(0, -2.3, o.zeminOnZ + 1.0);
   kasaGrup.add(hazne);
-  const kasaParilti = new MeshBasicMaterial({ color: kasaRengi, transparent: true, opacity: 0.12, blending: AdditiveBlending, depthWrite: false });
+  const kasaParilti = new MeshBasicMaterial({ color: kasaRengi, transparent: true, opacity: 0.06, blending: AdditiveBlending, depthWrite: false });
   const parilti = new Mesh(new PlaneGeometry(o.genislik + 0.4, 1.2), kasaParilti);
   parilti.rotation.x = -Math.PI / 2;
   parilti.position.set(0, -1.48, o.zeminOnZ + 0.7);
   kasaGrup.add(parilti);
-  const kasaSerit = new Mesh(new BoxGeometry(o.genislik + 0.6, 0.08, 0.08), neonMalz(kasaRengi, 2.6));
+  const kasaSerit = new Mesh(new BoxGeometry(o.genislik + 0.6, 0.08, 0.08), neonMalz(kasaRengi, 1.2));
   kasaSerit.position.set(0, -1.5, o.zeminOnZ + 2.1);
   kasaGrup.add(kasaSerit);
   grup.add(kasaGrup);
@@ -225,8 +225,8 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
     },
     guncelle(dt: number) {
       isik = Math.max(0, isik - dt * 2.2);
-      kasaParilti.opacity = 0.1 + isik * 0.45;
-      onSerit.material.emissiveIntensity = 2.2 + isik * 5;
+      kasaParilti.opacity = 0.05 + isik * 0.25;
+      onSerit.material.emissiveIntensity = 1.4 + isik * 2.5;
     },
   };
 }

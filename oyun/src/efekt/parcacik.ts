@@ -23,7 +23,7 @@ void main() {
   float r = length(d);
   if (r > 0.5) discard;
   float a = smoothstep(0.5, 0.0, r) * vOmur;
-  gl_FragColor = vec4(vRenk * (1.5 + vOmur), a);
+  gl_FragColor = vec4(vRenk * (0.8 + 0.5 * vOmur), a * 0.85);
 }`;
 
 export class Parcaciklar {

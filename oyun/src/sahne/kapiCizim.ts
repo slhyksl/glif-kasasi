@@ -24,7 +24,7 @@ function etiketDokusu(metin: string, renk: string): CanvasTexture {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.shadowColor = renk;
-  g.shadowBlur = 12;
+  g.shadowBlur = 6;
   g.fillStyle = '#ffffff';
   g.fillText(metin, 64, 34);
   const t = new CanvasTexture(c);
@@ -43,7 +43,7 @@ export class KapiCizim {
       const grup = new Group();
       grup.position.set(k.merkezX, k.y, z);
       const govde = new Group();
-      const cerceve = new MeshStandardMaterial({ color: '#000000', emissive: renk, emissiveIntensity: 2.4 });
+      const cerceve = new MeshStandardMaterial({ color: '#000000', emissive: renk, emissiveIntensity: 1.2 });
       const ust = new Mesh(new BoxGeometry(1, 0.05, 0.05), cerceve);
       ust.position.y = yukseklik / 2;
       const alt = new Mesh(new BoxGeometry(1, 0.05, 0.05), cerceve);
@@ -55,7 +55,7 @@ export class KapiCizim {
         yan.userData.yan = isaret;
         govde.add(yan);
       }
-      const dolgu = new MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.12, blending: AdditiveBlending, depthWrite: false });
+      const dolgu = new MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.05, blending: AdditiveBlending, depthWrite: false });
       govde.add(new Mesh(new PlaneGeometry(1, yukseklik), dolgu));
       grup.add(govde);
       const etiket = new Mesh(new PlaneGeometry(0.8, 0.4), new MeshBasicMaterial({ map: etiketDokusu(ETIKET[k.tur], renk), transparent: true, depthWrite: false }));
@@ -85,8 +85,8 @@ export class KapiCizim {
         else c.scale.x = genislik;
       }
       g.parlama = Math.max(0, g.parlama - dt * 3.5);
-      g.dolgu.opacity = 0.1 + g.parlama * 0.45;
-      g.cerceve.emissiveIntensity = 2.2 + g.parlama * 4;
+      g.dolgu.opacity = 0.05 + g.parlama * 0.25;
+      g.cerceve.emissiveIntensity = 1.2 + g.parlama * 2;
     }
   }
 }

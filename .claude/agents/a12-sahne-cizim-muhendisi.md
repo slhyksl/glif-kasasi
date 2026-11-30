@@ -47,3 +47,4 @@ Yalnızca bu alana yaz. Başka bir ajanın alanında değişiklik gerekiyorsa `o
 <!-- Ajan 38 doldurur. En fazla 30 satır. Biçim: - [döngü N] ders -->
 - [döngü 1] three r187'de PCFSoftShadowMap kaldırıldı; PCFShadowMap kullan.
 - [döngü 1] Bloom eşiği düşükse para gövdeleri soluk/beyaz görünür; eşik ≥ 0,88 ve para rengini malzemeye ver.
+- [döngü 2] Renkli nokta ışıkları (yan duvarlar) güç 5 civarında tut; 18 duvarlarda parlak sütunlar yapıyordu.

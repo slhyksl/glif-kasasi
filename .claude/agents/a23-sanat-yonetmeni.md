@@ -44,3 +44,4 @@ Yalnızca bu alana yaz. Başka bir ajanın alanında değişiklik gerekiyorsa `o
 
 ## Öğrendiklerim
 <!-- Ajan 38 doldurur. En fazla 30 satır. Biçim: - [döngü N] ders -->
+- [döngü 2] Kullanıcı "ekran çok parlıyor" dedi: bloom gücü ≤ 0,35 ve eşik ≥ 0,95; neon yalnızca ince şeritlerde, geniş yüzeyler koyu. Para gövdesi asla ışımasın.

@@ -49,7 +49,7 @@ export class Sahne {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, secenek.dusukGuc ? 1 : 2));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.toneMappingExposure = 0.85;
     this.renderer.shadowMap.enabled = !secenek.dusukGuc;
     this.renderer.shadowMap.type = PCFShadowMap;
 
@@ -57,7 +57,7 @@ export class Sahne {
     this.sahne.fog = new Fog('#05060d', 18, 36);
     const pmrem = new PMREMGenerator(this.renderer);
     this.sahne.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.sahne.environmentIntensity = 0.55;
+    this.sahne.environmentIntensity = 0.45;
     pmrem.dispose();
 
     this.isiklariKur();
@@ -68,7 +68,7 @@ export class Sahne {
     } else {
       this.composer = new EffectComposer(this.renderer);
       this.composer.addPass(new RenderPass(this.sahne, this.kamera));
-      this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.6, 0.5, 0.88);
+      this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.35, 0.95);
       this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
     }
@@ -93,11 +93,11 @@ export class Sahne {
     ana.shadow.bias = -0.0008;
     ana.shadow.normalBias = 0.02;
     this.sahne.add(ana, ana.target);
-    const sol = new PointLight(t.neon, 18, 14, 1.8);
+    const sol = new PointLight(t.neon, 5, 12, 1.8);
     sol.position.set(-o.genislik / 2 - 0.5, 3.5, -1);
-    const sag = new PointLight(t.ikincil, 18, 14, 1.8);
+    const sag = new PointLight(t.ikincil, 5, 12, 1.8);
     sag.position.set(o.genislik / 2 + 0.5, 3.5, -2.5);
-    const kasa = new PointLight(t.kasa, 3, 6, 1.6);
+    const kasa = new PointLight(t.kasa, 1.8, 6, 1.6);
     kasa.position.set(0, 1.2, o.zeminOnZ + 1.6);
     this.sahne.add(sol, sag, kasa);
   }

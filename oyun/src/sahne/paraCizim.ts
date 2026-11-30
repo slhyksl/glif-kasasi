@@ -37,9 +37,9 @@ export class ParaCizim {
     };
     for (const k of glifler.kademeler) {
       const d = paraDokulariUret(ONAYLI_TOHUMLAR[k.tohumSirasi % ONAYLI_TOHUMLAR.length]);
-      this.kademeKatmanlari.push(katmanKur(d, k.metal, k.isima, 1.5 + k.kademe * 0.18, k.kademe === 8 ? 0.6 : 0.92));
+      this.kademeKatmanlari.push(katmanKur(d, k.metal, k.isima, 0.5 + k.kademe * 0.08, k.kademe === 8 ? 0.6 : 0.92));
     }
-    for (const g of glifler.guc) this.gucKatmanlari.set(g.id, katmanKur(gucDokulariUret(g.id), '#f4f4ff', g.renk, 3, 0.8));
+    for (const g of glifler.guc) this.gucKatmanlari.set(g.id, katmanKur(gucDokulariUret(g.id), '#f4f4ff', g.renk, 1.2, 0.8));
   }
 
   guncelle(paralar: Iterable<ParaCismi>, dt: number): void {
@@ -57,7 +57,7 @@ export class ParaCizim {
       this.m.compose(this.p, this.q, this.s);
       katman.mesh.setMatrixAt(katman.sayi++, this.m);
     }
-    const nabiz = 2.6 + Math.sin(this.zaman * 9) * 1.4;
+    const nabiz = 1.2 + Math.sin(this.zaman * 6) * 0.45;
     for (const k of this.gucKatmanlari.values()) k.yuz.emissiveIntensity = nabiz;
     for (const k of [...this.kademeKatmanlari, ...this.gucKatmanlari.values()]) {
       k.mesh.count = k.sayi;
