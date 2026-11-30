@@ -1,14 +1,21 @@
-// Ajan 13 — Bir makinenin oynanış akışı: bırakma, başlangıç dizilimi, dökülme ve kasaya aktarma.
-import type { CekirdekAyar, MakineTanim } from '../veri';
-import type { FizikDunyasi, DusenPara } from '../fizik/dunya';
+// Ajan 13 — Bir makinenin oynanış akışı: bırakma, kapılar, birleşme, güç paraları, dökülme.
+// Kurallar tasarim/ verisinden okunur; görüntü ve sese yalnızca olaylarla haber verir.
+import { GLIFLER, type CekirdekAyar, type GlifVerisi, type GucTuru, type KapiTanim, type MakineTanim } from '../veri';
+import type { FizikDunyasi, DusenPara, ParaCismi } from '../fizik/dunya';
 import type { Kasa } from '../ilerleme/kasa';
 import { dokulmeYonu } from './dokulme';
+import { kapiAcik, kapiGenisligi, kapidanGectiMi, kapiX, kopyaSayisi } from './kapilar';
+import { birlesmeUcluleri, type BirlesmeAdayi } from './birlesme';
+import { gucSec } from './guc';
 
 export interface MakineOlaylari {
   kasayaGirdi(deger: number, x: number, z: number): void;
-  ogutucuyeDustu(x: number, z: number): void;
-  birakildi(x: number): void;
+  ogutucuyeDustu(x: number, z: number, toz?: number): void;
+  birakildi(x: number, guc?: GucTuru | null): void;
   buyukDokulme(adet: number): void;
+  kapidanGecti?(kapi: KapiTanim, x: number, kopya: number): void;
+  birlesti?(kademe: number, x: number, y: number, z: number): void;
+  gucTetiklendi?(tur: GucTuru, x: number, y: number, z: number): void;
 }
 
 /** Tohumlu, hızlı rastgele sayı üreteci (testler aynı sonucu versin diye). */
@@ -28,9 +35,23 @@ export class MakineOyunu {
   private sonDokulmeler: number[] = [];
   private readonly dusenler: DusenPara[] = [];
   private sonBuyukDokulme = -99;
+  private kare = 0;
+  private miknatisKalan = 0;
+  private yagmurKuyrugu = 0;
+  private yagmurSayaci = 0;
   /** Zeminin içinden düşen para sayısı; 0 kalmalı (test eder). */
   kayipSayisi = 0;
   ogutucuSayisi = 0;
+  birlesmeSayisi = 0;
+  // Yükseltmelerden gelen etkiler (Oturum ayarlar)
+  degerCarpani = 1;
+  tozCarpani = 1;
+  gucSansi = 0;
+  kapiSeviyesi = 0;
+  kapiGenislikCarpani = 1;
+  birlesmeHizSiniri = 2.6;
+  birlesmeTemasPayi = 1.1;
+  birlesmeEnAzKademe = 2;
 
   constructor(
     private readonly fizik: FizikDunyasi,
@@ -39,6 +60,7 @@ export class MakineOyunu {
     private readonly makine: MakineTanim,
     private readonly olaylar: MakineOlaylari,
     private readonly rastgele: () => number = Math.random,
+    private readonly glifler: GlifVerisi = GLIFLER,
   ) {}
 
   /** Bırakma sınırına gelindi mi? (etkin cisim bütçesi) */
@@ -46,8 +68,19 @@ export class MakineOyunu {
     return this.fizik.paraSayisi >= this.ayar.enFazlaEtkinCisim;
   }
 
+  /** Kademenin boyutu ve değeri. */
+  kademe(k: number): { olcek: number; deger: number } {
+    const t = this.glifler.kademeler[Math.min(Math.max(k, 1), this.glifler.kademeler.length) - 1];
+    return { olcek: t.olcek, deger: t.deger };
+  }
+
+  /** Açık kapılar. */
+  acikKapilar(): KapiTanim[] {
+    return this.makine.kapilar.filter((k) => kapiAcik(k, this.kapiSeviyesi));
+  }
+
   /** x dünya koordinatında, makinenin üstünden bir para bırakır. Bırakılamazsa false. */
-  birak(x: number): boolean {
+  birak(x: number, secenek: { guc?: GucTuru | null; olayYok?: boolean } = {}): boolean {
     if (this.dolu) return false;
     const b = this.makine.birakma;
     const bx = Math.min(b.xMax, Math.max(b.xMin, x));
@@ -55,24 +88,26 @@ export class MakineOyunu {
     const egim = this.ayar.birakma.rastgeleEgim;
     const ax = (r() - 0.5) * egim;
     const az = (r() - 0.5) * egim;
-    // Küçük açılı dönüş (yaklaşık quaternion)
-    const n = Math.hypot(ax, az, 1);
-    const donus = { x: ax / (2 * n), y: 0, z: az / (2 * n), w: 1 };
-    const dn = Math.hypot(donus.x, donus.z, donus.w);
-    donus.x /= dn;
-    donus.z /= dn;
-    donus.w /= dn;
+    const n = Math.hypot(ax, az, 2);
     const z = b.z + (r() - 0.5) * this.ayar.birakma.rastgeleDerinlik;
+    let guc: GucTuru | null = secenek.guc ?? null;
+    if (guc === null && secenek.guc === undefined && r() < this.gucSansi) guc = gucSec(this.glifler.guc, r());
+    const k = this.kademe(1);
     this.fizik.paraEkle(bx, this.ayar.birakma.yukseklik, z, {
-      donus,
+      donus: { x: ax / n, y: 0, z: az / n, w: 2 / n },
       hiz: { x: 0, y: -1, z: 0 },
       acisalHiz: { x: (r() - 0.5) * 6, y: (r() - 0.5) * 4, z: (r() - 0.5) * 6 },
+      kademe: 1,
+      olcek: k.olcek,
+      deger: guc ? (this.glifler.guc.find((g) => g.id === guc)?.deger ?? 1) : k.deger,
+      guc,
+      birlesebilir: guc === null,
     });
-    this.olaylar.birakildi(bx);
+    if (!secenek.olayYok) this.olaylar.birakildi(bx, guc);
     return true;
   }
 
-  /** Oyun başında makineyi doldurur: zeminde ve iticinin üstünde katman katman para. */
+  /** Oyun başında makineyi doldurur: zeminde ve iticinin üstünde katman katman para (birleşmez). */
   baslangicDiz(adet = this.ayar.baslangicParaSayisi): void {
     const o = this.makine.olcu;
     const it = this.makine.itici;
@@ -100,7 +135,7 @@ export class MakineOyunu {
       const z = Math.min(zMax, zMin + Math.floor(j / sutun) * ara + kaydir + (r() - 0.5) * 0.08);
       const y = tabanY + kal / 2 + 0.01 + katman * (kal + 0.03);
       const a = r() * Math.PI;
-      this.fizik.paraEkle(x, y, z, { donus: { x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) } });
+      this.fizik.paraEkle(x, y, z, { donus: { x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) }, birlesebilir: false });
     }
   }
 
@@ -112,22 +147,195 @@ export class MakineOyunu {
     this.fizik.dusenleriTopla(this.dusenler);
     this.dusenler.length = 0;
     this.fizik.carpmalar.length = 0;
+    for (const p of this.fizik.paralar.values()) p.oncekiY = p.govde.translation().y;
   }
 
-  /** Her karede bir kez: düşen paraları sınıflandırır ve kasaya aktarır. */
-  guncelle(): void {
+  /** Her karede bir kez. dt: bu karede ilerleyen fizik süresi (sn). */
+  guncelle(dt = 1 / 60): void {
+    this.kare++;
     const t = this.fizik.fizikZamani;
+    this.kapilariIsle(t);
+    this.gucleriIsle(dt);
+    if (this.kare % 3 === 0) this.birlesmeleriIsle();
+    this.dusenleriIsle(t);
+    for (const p of this.fizik.paralar.values()) p.oncekiY = p.govde.translation().y;
+  }
+
+  // ---------- kapılar ----------
+  private kapilariIsle(t: number): void {
+    const kapilar = this.acikKapilar();
+    if (!kapilar.length) return;
+    const islemler: { para: ParaCismi; kapi: KapiTanim; kx: number }[] = [];
+    for (const p of this.fizik.paralar.values()) {
+      const pos = p.govde.translation();
+      if (pos.y >= p.oncekiY || pos.y < 1) continue; // yalnızca düşen paralar
+      for (const k of kapilar) {
+        if (p.gecilenKapilar.includes(k.id)) continue;
+        const kx = kapiX(k, t);
+        if (kapidanGectiMi(k.y, kx, kapiGenisligi(k, this.kapiGenislikCarpani), p.oncekiY, pos.y, pos.x)) islemler.push({ para: p, kapi: k, kx });
+      }
+    }
+    for (const { para, kapi, kx } of islemler) {
+      if (!this.fizik.paralar.has(para.id)) continue;
+      para.gecilenKapilar.push(kapi.id);
+      const pos = para.govde.translation();
+      const v = para.govde.linvel();
+      let uretilen = 0;
+      if (kapi.tur === 'yukseltici') {
+        if (para.guc === null && para.kademe < this.glifler.kademeler.length) {
+          const k = this.kademe(para.kademe + 1);
+          this.fizik.paraYenidenKur(para, { kademe: para.kademe + 1, olcek: k.olcek, deger: k.deger });
+          uretilen = 1;
+        }
+      } else {
+        const n = kopyaSayisi(kapi.tur);
+        for (let i = 0; i < n && !this.dolu; i++) {
+          const yon = i % 2 ? -1 : 1;
+          const kx2 = pos.x + yon * (0.55 + 0.45 * Math.floor(i / 2));
+          const kademe = para.guc ? 1 : para.kademe;
+          const k = this.kademe(kademe);
+          this.fizik.paraEkle(kx2, kapi.y - 0.2, pos.z, {
+            kademe,
+            olcek: k.olcek,
+            deger: k.deger,
+            hiz: { x: v.x + yon * 1.2, y: v.y, z: v.z },
+            acisalHiz: { x: (this.rastgele() - 0.5) * 8, y: 0, z: (this.rastgele() - 0.5) * 8 },
+            gecilenKapilar: para.gecilenKapilar,
+            birlesebilir: true,
+          }).oncekiY = kapi.y - 0.2;
+          uretilen++;
+        }
+      }
+      this.olaylar.kapidanGecti?.(kapi, kx, uretilen);
+    }
+  }
+
+  // ---------- birleşme ----------
+  private birlesmeleriIsle(): void {
+    const enUst = this.glifler.kademeler.length;
+    const adaylar: BirlesmeAdayi[] = [];
+    const hizSiniri2 = this.birlesmeHizSiniri * this.birlesmeHizSiniri;
+    // Birleşme yalnızca itici rafın üstünde olur ("rafta birleştir"): zemin halısı incelmez, dökülme akışı korunur
+    const it = this.makine.itici;
+    const rafOnZ = this.fizik.iticiZ + it.derinlik / 2;
+    for (const p of this.fizik.paralar.values()) {
+      if (!p.birlesebilir || p.guc !== null || p.kademe >= enUst || p.kademe < this.birlesmeEnAzKademe) continue;
+      const pos = p.govde.translation();
+      if (pos.y > 2.6 || pos.y < it.yukseklik - 0.05 || pos.z > rafOnZ + 0.1) continue;
+      const v = p.govde.linvel();
+      if (v.x * v.x + v.y * v.y + v.z * v.z > hizSiniri2) continue;
+      adaylar.push({ id: p.id, x: pos.x, y: pos.y, z: pos.z, r: this.ayar.para.yaricap * p.olcek, anahtar: `${p.aile}:${p.kademe}` });
+    }
+    if (adaylar.length < 3) return;
+    for (const uclu of birlesmeUcluleri(adaylar, this.birlesmeTemasPayi, 2)) {
+      const paralar = uclu.map((id) => this.fizik.paralar.get(id)).filter((p): p is ParaCismi => !!p);
+      if (paralar.length !== 3) continue;
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      for (const p of paralar) {
+        const pos = p.govde.translation();
+        x += pos.x / 3;
+        y += pos.y / 3;
+        z += pos.z / 3;
+      }
+      const yeniKademe = paralar[0].kademe + 1;
+      const k = this.kademe(yeniKademe);
+      const aile = paralar[0].aile;
+      for (const p of paralar) this.fizik.paraKaldir(p);
+      const yeni = this.fizik.paraEkle(x, y + 0.35, z, {
+        aile,
+        kademe: yeniKademe,
+        olcek: k.olcek,
+        deger: k.deger,
+        hiz: { x: 0, y: 2.8, z: 0.4 },
+        acisalHiz: { x: (this.rastgele() - 0.5) * 3, y: 4, z: (this.rastgele() - 0.5) * 3 },
+        birlesebilir: true,
+      });
+      yeni.oncekiY = y + 0.35;
+      this.birlesmeSayisi++;
+      this.olaylar.birlesti?.(yeniKademe, x, y + 0.35, z);
+    }
+  }
+
+  // ---------- güç paraları ----------
+  private gucleriIsle(dt: number): void {
+    const ga = this.glifler.gucAyar;
+    const t = this.fizik.fizikZamani;
+    const tetiklenecek: ParaCismi[] = [];
+    for (const p of this.fizik.paralar.values()) {
+      if (p.guc === null || p.tetiklendi) continue;
+      const pos = p.govde.translation();
+      if (t - p.dogum > 0.45 && pos.y < 1.75) tetiklenecek.push(p);
+    }
+    for (const p of tetiklenecek) {
+      p.tetiklendi = true;
+      const c = p.govde.translation();
+      const tur = p.guc as GucTuru;
+      if (tur === 'dalga') {
+        for (const q of this.fizik.paralar.values()) {
+          if (q === p) continue;
+          const pos = q.govde.translation();
+          if (pos.y > 1.8) continue;
+          this.fizik.hizEkle(q, (this.rastgele() - 0.5) * 0.6, 1.2, ga.dalgaHizi * (0.8 + this.rastgele() * 0.4));
+        }
+      } else if (tur === 'patlama') {
+        for (const q of this.fizik.paralar.values()) {
+          if (q === p) continue;
+          const pos = q.govde.translation();
+          const dx = pos.x - c.x;
+          const dz = pos.z - c.z;
+          const d = Math.hypot(dx, dz);
+          if (d > ga.patlamaYaricapi || pos.y > 2.5) continue;
+          const g = ga.patlamaHizi * (1 - d / ga.patlamaYaricapi);
+          const nx = d > 1e-3 ? dx / d : 0;
+          const nz = d > 1e-3 ? dz / d : 1;
+          this.fizik.hizEkle(q, nx * g, g * 0.7, nz * g + g * 0.25);
+        }
+      } else if (tur === 'miknatis') {
+        this.miknatisKalan = ga.miknatisSuresi;
+      } else if (tur === 'yagmur') {
+        this.yagmurKuyrugu += ga.yagmurAdet;
+      }
+      this.fizik.paraKaldir(p);
+      this.olaylar.gucTetiklendi?.(tur, c.x, c.y, c.z);
+    }
+    if (this.miknatisKalan > 0) {
+      this.miknatisKalan -= dt;
+      const ivme = ga.miknatisIvmesi * dt;
+      const iticiOn = this.fizik.iticiZ + this.makine.itici.derinlik / 2;
+      for (const q of this.fizik.paralar.values()) {
+        const pos = q.govde.translation();
+        if (pos.y < 1.2 && pos.z > iticiOn - 0.2) this.fizik.hizEkle(q, 0, 0, ivme);
+      }
+    }
+    if (this.yagmurKuyrugu > 0) {
+      this.yagmurSayaci -= dt;
+      if (this.yagmurSayaci <= 0) {
+        this.yagmurSayaci = 0.09;
+        this.yagmurKuyrugu--;
+        const b = this.makine.birakma;
+        this.birak(b.xMin + this.rastgele() * (b.xMax - b.xMin), { guc: null, olayYok: true });
+      }
+    }
+  }
+
+  // ---------- dökülme ----------
+  private dusenleriIsle(t: number): void {
     this.dusenler.length = 0;
     this.fizik.dusenleriTopla(this.dusenler);
     for (const d of this.dusenler) {
       const yon = dokulmeYonu(d.x, d.z, this.makine.olcu);
       if (yon === 'kasa') {
-        this.kasa.ekle(d.para.deger);
+        const deger = d.para.deger * this.degerCarpani;
+        this.kasa.ekle(deger);
         this.sonDokulmeler.push(t);
-        this.olaylar.kasayaGirdi(d.para.deger, d.x, d.z);
+        this.olaylar.kasayaGirdi(deger, d.x, d.z);
       } else if (yon === 'ogutucu') {
         this.ogutucuSayisi++;
-        this.olaylar.ogutucuyeDustu(d.x, d.z);
+        const toz = d.para.kademe * this.tozCarpani;
+        this.kasa.tozEkle(toz);
+        this.olaylar.ogutucuyeDustu(d.x, d.z, toz);
       } else {
         this.kayipSayisi++;
       }
@@ -138,5 +346,9 @@ export class MakineOyunu {
       this.sonBuyukDokulme = t;
       this.olaylar.buyukDokulme(this.sonDokulmeler.length);
     }
+  }
+
+  get miknatisEtkin(): boolean {
+    return this.miknatisKalan > 0;
   }
 }

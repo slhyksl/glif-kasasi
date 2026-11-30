@@ -18,7 +18,7 @@ function birlestir<T>(a: T, b: unknown): T {
 }
 
 const ortam = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-const istek = JSON.parse(ortam.GLIF_AYAR ?? '{}') as { cekirdek?: unknown; makine?: unknown; sure?: number; aralik?: number; etiket?: string };
+const istek = JSON.parse(ortam.GLIF_AYAR ?? '{}') as { cekirdek?: unknown; makine?: unknown; sure?: number; aralik?: number; etiket?: string; kapiSeviyesi?: number; birlesmeKapali?: boolean };
 
 it('ilk dakika oynanışı', async () => {
   await rapierHazirla();
@@ -29,6 +29,8 @@ it('ilk dakika oynanışı', async () => {
   const r = tohumluRastgele(11);
   let reddedilen = 0;
   const oyun = new MakineOyunu(fizik, kasa, ayar, makine, { kasayaGirdi() {}, ogutucuyeDustu() {}, birakildi() {}, buyukDokulme() {} }, r);
+  if (istek.kapiSeviyesi !== undefined) oyun.kapiSeviyesi = istek.kapiSeviyesi;
+  if (istek.birlesmeKapali) oyun.birlesmeHizSiniri = 0;
   oyun.baslangicDiz();
   oyun.isit(2.5);
   const sure = istek.sure ?? 40;
@@ -63,7 +65,7 @@ it('ilk dakika oynanışı', async () => {
     const saniye = (i + 1) * adim;
     const tam = Math.round(saniye);
     if (Math.abs(saniye - tam) < adim / 2 && (tam % 10 === 0 || tam === 3 || tam === 6)) {
-      satirlar.push(`t=${Math.round(saniye)}s kasa=${kasa.deger} ogutucu=${oyun.ogutucuSayisi} para=${fizik.paraSayisi} uyanik=${fizik.uyanikParaSayisi()} birakilan=${birakilan} reddedilen=${reddedilen}`);
+      satirlar.push(`t=${Math.round(saniye)}s kasa=${kasa.deger} adet=${kasa.dokulenParaSayisi} birlesme=${oyun.birlesmeSayisi} ogutucu=${oyun.ogutucuSayisi} para=${fizik.paraSayisi} uyanik=${fizik.uyanikParaSayisi()} birakilan=${birakilan} reddedilen=${reddedilen}`);
     }
   }
   // Zemindeki paraların z dağılımı

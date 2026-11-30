@@ -1,6 +1,6 @@
 // Ajan 11 — Fizik Mühendisi. Rapier dünyası: makine gövdesi, itici raf, para cisimleri, düşme algılama.
 import RAPIER from '@dimforge/rapier3d-compat';
-import type { CekirdekAyar, MakineTanim } from '../veri';
+import type { CekirdekAyar, GucTuru, MakineTanim } from '../veri';
 
 export interface ParaCismi {
   id: number;
@@ -13,6 +13,16 @@ export interface ParaCismi {
   deger: number;
   /** Dünyaya eklendiği an (sn, fizik zamanı). */
   dogum: number;
+  /** Güç parasıysa türü. */
+  guc: GucTuru | null;
+  /** Başlangıç yığını paraları birleşmez (zemin halısı); oyuncunun paraları birleşir. */
+  birlesebilir: boolean;
+  /** Bir önceki karedeki yükseklik (kapı geçişi algılamak için). */
+  oncekiY: number;
+  /** Bu paranın içinden geçtiği kapılar (aynı kapı iki kez çoğaltmaz). */
+  gecilenKapilar: string[];
+  /** Güç parası etkisini gösterdi mi. */
+  tetiklendi: boolean;
 }
 
 export interface DusenPara {
@@ -39,6 +49,9 @@ export interface ParaSecenek {
   donus?: { x: number; y: number; z: number; w: number };
   hiz?: { x: number; y: number; z: number };
   acisalHiz?: { x: number; y: number; z: number };
+  guc?: GucTuru | null;
+  birlesebilir?: boolean;
+  gecilenKapilar?: string[];
 }
 
 let rapierSozu: Promise<void> | null = null;
@@ -59,6 +72,9 @@ export class FizikDunyasi {
   private readonly carpiciPara = new Map<number, ParaCismi>();
   private sonrakiId = 1;
   private zaman = 0;
+  private iticiFaz = 0;
+  /** İticinin bir gidiş-geliş süresi (sn). Yükseltmeyle kısalır; faz korunur, sıçrama olmaz. */
+  iticiPeriyot: number;
   /** İticinin şu anki merkez z konumu (çizim için). */
   iticiZ: number;
   /** Bu adımda biriken çarpışmalar; okuyan boşaltır. */
@@ -69,6 +85,7 @@ export class FizikDunyasi {
     this.dunya.timestep = ayar.fizikAdimi;
     this.dunya.integrationParameters.numSolverIterations = ayar.cozucuYinelemesi;
     this.govdeyiKur();
+    this.iticiPeriyot = ayar.itici.periyot;
     const it = makine.itici;
     this.iticiZ = it.merkezArkaZ;
     this.itici = this.dunya.createRigidBody(
@@ -150,6 +167,11 @@ export class FizikDunyasi {
       olcek,
       deger: s.deger ?? 1,
       dogum: this.zaman,
+      guc: s.guc ?? null,
+      birlesebilir: s.birlesebilir ?? true,
+      oncekiY: y,
+      gecilenKapilar: s.gecilenKapilar ? [...s.gecilenKapilar] : [],
+      tetiklendi: false,
     };
     this.paralar.set(para.id, para);
     this.carpiciPara.set(carpici.handle, para);
@@ -163,19 +185,57 @@ export class FizikDunyasi {
     this.paralar.delete(para.id);
   }
 
-  /** İticinin t anındaki merkez z konumu: arka ile ön arasında yumuşak gidip gelme. */
-  iticiKonumu(t: number): number {
+  /** Faz (radyan) için iticinin merkez z konumu: arka ile ön arasında yumuşak gidip gelme. */
+  iticiKonumuFaz(faz: number): number {
     const it = this.makine.itici;
     const orta = (it.merkezArkaZ + it.merkezOnZ) / 2;
     const genlik = (it.merkezOnZ - it.merkezArkaZ) / 2;
-    return orta - genlik * Math.cos((2 * Math.PI * t) / this.ayar.itici.periyot);
+    return orta - genlik * Math.cos(faz);
+  }
+
+  /** Temel periyotla t anındaki konum (testler ve önizleme için). */
+  iticiKonumu(t: number): number {
+    return this.iticiKonumuFaz((2 * Math.PI * t) / this.ayar.itici.periyot);
+  }
+
+  /** Paranın hızına anında ekleme (güç paraları). Kütleden bağımsızdır. */
+  hizEkle(para: ParaCismi, dx: number, dy: number, dz: number): void {
+    const v = para.govde.linvel();
+    para.govde.setLinvel({ x: v.x + dx, y: v.y + dy, z: v.z + dz }, true);
+  }
+
+  /** Parayı aynı konum ve hızla başka bir kademe/boyutta yeniden kurar (yükseltici kapı). */
+  paraYenidenKur(para: ParaCismi, s: ParaSecenek): ParaCismi {
+    const t = para.govde.translation();
+    const r = para.govde.rotation();
+    const v = para.govde.linvel();
+    const w = para.govde.angvel();
+    const yeni = this.paraEkle(t.x, t.y, t.z, {
+      aile: para.aile,
+      kademe: para.kademe,
+      olcek: para.olcek,
+      deger: para.deger,
+      guc: para.guc,
+      birlesebilir: para.birlesebilir,
+      gecilenKapilar: para.gecilenKapilar,
+      ...s,
+      donus: { x: r.x, y: r.y, z: r.z, w: r.w },
+      hiz: { x: v.x, y: v.y, z: v.z },
+      acisalHiz: { x: w.x, y: w.y, z: w.z },
+    });
+    yeni.oncekiY = para.oncekiY;
+    this.paraKaldir(para);
+    return yeni;
   }
 
   /** Sabit bir fizik adımı ilerletir. iticiHareket=false iken itici yerinde durur (ısınma için). */
   adim(iticiHareket = true): void {
     const dt = this.ayar.fizikAdimi;
-    if (iticiHareket) this.zaman += dt;
-    this.iticiZ = this.iticiKonumu(this.zaman);
+    if (iticiHareket) {
+      this.zaman += dt;
+      this.iticiFaz = (this.iticiFaz + (2 * Math.PI * dt) / this.iticiPeriyot) % (2 * Math.PI);
+    }
+    this.iticiZ = this.iticiKonumuFaz(this.iticiFaz);
     this.itici.setNextKinematicTranslation({ x: 0, y: this.makine.itici.yukseklik / 2, z: this.iticiZ });
     this.dunya.step(this.olaylar);
     // Yalnızca yeni başlayan temaslar: sürekli itme sesi üretmez, yalnızca darbeler duyulur.
