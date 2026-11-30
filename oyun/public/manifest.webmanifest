@@ -1,0 +1,12 @@
+{
+  "name": "Glif Kasası",
+  "short_name": "Glif Kasası",
+  "description": "Novaglyph Games — neon glif paralı itme makinesi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060d",
+  "theme_color": "#05060d",
+  "icons": [{ "src": "simge.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
