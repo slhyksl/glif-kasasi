@@ -20,6 +20,7 @@ Yok. Bütün işler güvenli noktada.
 - Paket ~4,9 MB (sıkıştırılmış ~1,8 MB); bütçe sınırında (I-022).
 - Etkin paraların hiçbiri uyumuyor; telefonda kare süresi bilinmiyor.
 - Ekran görüntüsü yalnızca yazılımsal WebGL ile alındı; gerçek ekran kartı ve telefon görüntüsü yok.
+- Paralar yukarıdan bakınca hâlâ biraz soluk (camgöbeği glif ışıması yüzü bastırıyor); altın tonu yalnızca düşen ve yan duran paralarda belirgin (I-019, Ajan 23).
 - Bekçi gerçek bir `claude -p` oturumuyla denenmedi (komut kurulu değil).
 
 ## Son kararlar

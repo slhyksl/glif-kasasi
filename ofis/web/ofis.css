@@ -34,7 +34,7 @@ main { flex: 1; padding: 12px; }
 .pano { display: none; }
 .pano.etkin { display: block; }
 
-.kat-sarmal { position: relative; max-width: 1100px; margin: 0 auto; border: 1px solid var(--cizgi); border-radius: 10px; overflow: hidden; box-shadow: 0 0 30px rgba(61, 245, 255, 0.06); }
+.kat-sarmal { position: relative; max-width: min(1100px, calc((100vh - 250px) * 1.3333)); min-width: min(100%, 360px); margin: 0 auto; border: 1px solid var(--cizgi); border-radius: 10px; overflow: hidden; box-shadow: 0 0 30px rgba(61, 245, 255, 0.06); }
 #kat { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; background: #05060b; }
 #oda-etiketleri { position: absolute; inset: 0; pointer-events: none; }
 .oda-etiket { position: absolute; font-size: clamp(9px, 1.4vw, 13px); font-weight: 700; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; background: rgba(5, 6, 11, 0.75); transform: translateY(-2px); white-space: nowrap; }
@@ -87,6 +87,12 @@ main { flex: 1; padding: 12px; }
 .bildirim { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%); background: var(--yuzey2); border: 1px solid var(--neon); border-radius: 10px; padding: 10px 16px; z-index: 20; box-shadow: 0 0 20px rgba(61, 245, 255, 0.25); }
 
 @media (max-width: 760px) {
+  .ust { flex-direction: column; align-items: stretch; gap: 8px; }
+  .olcular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .olcu { min-width: 0; padding: 4px 6px; }
+  .olcu.genis { grid-column: span 2; min-width: 0; }
+  .olcu b { font-size: 12px; }
+  .kat-sarmal { max-width: 100%; }
   .kolonlar { grid-template-columns: 1fr; }
   .panel { top: auto; height: 78vh; width: 100vw; border-left: none; border-top: 1px solid var(--neon); border-radius: 14px 14px 0 0; }
   .oda-satir { grid-template-columns: 110px 1fr 24px; }
