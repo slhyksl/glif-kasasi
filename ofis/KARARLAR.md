@@ -14,3 +14,5 @@
 - 2026-11-30 [Ajan 24] Glif tohumları göz denetimiyle seçildi; harf/rakam benzeri ve bilinen simgeyi çağrıştıran (üçgen içinde göz) şekiller çıkarıldı.
 - 2026-11-30 [Ajan 22] GitHub Actions sürümleri Vite'ın resmi örneğinden: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5.
 - 2026-11-30 [Ajan 37] Bekçi izin ayarlarını değiştirmez; izin seçenekleri kullanıcının `ofis/bekci-ayar.json` dosyasına yazacağı alandadır (ofis/IZINLER.md).
+- 2026-11-30 [Ajan 22] Depo `slhyksl/glif-kasasi` herkese açık açıldı (ücretsiz hesapta GitHub Pages için gerekli; kullanıcı onayladı). Pages kaynağı: GitHub Actions.
+- 2026-11-30 [Ajan 01] K0 tamamlandı; ilk yayın 0.1.0 canlı adreste açılıyor (https://slhyksl.github.io/glif-kasasi/).

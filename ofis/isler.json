@@ -85,7 +85,7 @@
       "baslik": "GitHub deposu (glif-kasasi) ve GitHub Pages yayını",
       "ajan": "22",
       "kilometreTasi": "K0",
-      "durum": "soru",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [],
       "dosyalar": [
@@ -93,7 +93,7 @@
       ],
       "bittiOlcutu": "Canlı adres açılıyor ve surum.json 0.1.0 gösteriyor",
       "deneme": 0,
-      "notlar": "S-001: GitHub aracı kurulu değil, giriş yapılmadı"
+      "notlar": "Depo herkese açık (kullanıcı onayı). Canlı: https://slhyksl.github.io/glif-kasasi/"
     },
     {
       "id": "I-007",

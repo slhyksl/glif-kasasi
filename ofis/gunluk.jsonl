@@ -18,3 +18,5 @@
 {"zaman": "2026-11-30T17:30:00+03:00", "ajan": "22", "tur": "bitir", "mesaj": "Derleme başarılı; GitHub yayını kullanıcı girişini bekliyor (S-001)"}
 {"zaman": "2026-11-30T17:30:00+03:00", "ajan": "38", "tur": "bitir", "mesaj": "Döngü 1 raporu ve Öğrendiklerim güncellendi"}
 {"zaman": "2026-11-30T17:30:00+03:00", "ajan": "01", "tur": "bilgi", "mesaj": "Kurulum oturumu bitti; stüdyo bekçi ile sürecek"}
+{"zaman": "2026-11-30T17:47:00+03:00", "ajan": "22", "tur": "yayin", "mesaj": "Depo açıldı, ilk yayın başarılı: https://slhyksl.github.io/glif-kasasi/"}
+{"zaman": "2026-11-30T17:47:00+03:00", "ajan": "01", "tur": "bilgi", "mesaj": "K0 tamamlandı. Claude Code ve GitHub girişi yapıldı; sırada bekçi izinleri (S-003)"}
