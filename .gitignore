@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+ofis/raporlar/bekci/*.log
+ofis/bekci-durum.json
+ofis/.sunucu.pid
+.DS_Store
+Thumbs.db
+mobil/android/
+mobil/ios/
+.claude/settings.local.json
+.teslim/
