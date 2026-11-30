@@ -2,12 +2,12 @@
 import './arayuz/hud.css';
 import { Vector3 } from 'three';
 import paket from '../../package.json';
-import { CEKIRDEK, MAKINELER } from './veri';
-import { FizikDunyasi, rapierHazirla } from './fizik/dunya';
-import { MakineOyunu } from './oynanis/makine';
-import { Kasa } from './ilerleme/kasa';
+import { CEKIRDEK, EKONOMI, GLIFLER, MAKINELER, type GucTuru, type YukseltmeId } from './veri';
+import { rapierHazirla } from './fizik/dunya';
+import { Oturum } from './oynanis/oturum';
 import { Sahne } from './sahne/sahne';
 import { ParaCizim } from './sahne/paraCizim';
+import { KapiCizim } from './sahne/kapiCizim';
 import { BirakmaKilavuzu } from './sahne/birakmaKilavuzu';
 import { makineGorunumuKur } from '../../sanat/makineler/makineGorunum';
 import { Parcaciklar } from './efekt/parcacik';
@@ -15,24 +15,43 @@ import { Sarsinti } from './efekt/sarsinti';
 import { AgirCekim } from './efekt/agirCekim';
 import { Ses } from './ses/ses';
 import { Hud } from './arayuz/hud';
+import { Magaza, type KartBilgisi } from './arayuz/magaza';
 import { KareOlcer } from './performans/olcum';
-import { t } from './dil/dil';
+import { KayitDeposu } from './kayit/kayit';
+import { YUKSELTME_SIRASI, etkileriHesapla, type Etkiler } from './ilerleme/yukseltme';
+import { sayiBicimle } from './ilerleme/bicim';
+import { t, sayiBicimi } from './dil/dil';
 
 const SURUM = paket.version;
 const parametreler = new URLSearchParams(location.search);
+const GUC_RENGI = new Map(GLIFLER.guc.map((g) => [g.id, g.renk]));
 
-function yereldenOku(anahtar: string): string | null {
-  try {
-    return localStorage.getItem(anahtar);
-  } catch {
-    return null;
-  }
+/** Ondalıklı sayıyı gereksiz sıfırlar olmadan, dilin ondalık ayırıcısıyla yazar (1.50 → "1,5"). */
+function ondalik(v: number, basamak: number): string {
+  let m = v.toFixed(basamak);
+  if (m.includes('.')) m = m.replace(/0+$/, '').replace(/\.$/, '');
+  return m.replace('.', sayiBicimi().ondalik);
 }
-function yereleYaz(anahtar: string, deger: string): void {
-  try {
-    localStorage.setItem(anahtar, deger);
-  } catch {
-    /* gizli sekme vb.: ayar yalnızca bu oturumda kalır */
+
+/** Bir yükseltmenin şimdiki ve sonraki etkisini oyuncunun okuyacağı biçimde yazar. */
+function etkiMetni(id: YukseltmeId, e: Etkiler, kapiSayisi: (sv: number) => number): string {
+  switch (id) {
+    case 'deger':
+      return ondalik(e.degerCarpani, 2);
+    case 'kapi':
+      return `${kapiSayisi(e.kapiSeviyesi)} ${t('yuk.kapiBirim')} · %${Math.round(e.kapiGenislikCarpani * 100)}`;
+    case 'kapasite':
+      return String(e.kapasite);
+    case 'dolum':
+      return ondalik(e.dolumSaniye, 2);
+    case 'itici':
+      return ondalik(e.iticiPeriyot, 2);
+    case 'ogutucu':
+      return String(e.tozCarpani);
+    case 'guc':
+      return ondalik(e.gucSansi * 100, 1);
+    case 'otomatik':
+      return e.otomatikAralik === null ? t('yuk.kapali') : t('yuk.saniye', { n: ondalik(e.otomatikAralik, 1) });
   }
 }
 
@@ -43,7 +62,8 @@ async function basla(): Promise<void> {
   mesaj.textContent = t('hud.yukleniyor');
   yukleme.appendChild(mesaj);
 
-  await rapierHazirla();
+  const depo = new KayitDeposu();
+  const [, kayit] = await Promise.all([rapierHazirla(), depo.oku()]);
   const ayar = CEKIRDEK;
   const makine = MAKINELER[0];
   const hareketAzalt = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -54,11 +74,13 @@ async function basla(): Promise<void> {
   const sahne = new Sahne(tuval, makine, { dusukGuc });
   const gorunum = makineGorunumuKur(makine);
   sahne.sahne.add(gorunum.grup);
-  const paraCizim = new ParaCizim(ayar.enFazlaEtkinCisim + 20, ayar.para);
-  sahne.sahne.add(paraCizim.mesh);
+  const paraCizim = new ParaCizim(ayar.enFazlaEtkinCisim + 30, ayar.para, GLIFLER);
+  for (const m of paraCizim.meshler) sahne.sahne.add(m);
+  const kapiCizim = new KapiCizim(makine.kapilar, makine.birakma.z);
+  sahne.sahne.add(kapiCizim.grup);
   const kilavuz = new BirakmaKilavuzu(makine.tema.neon, ayar.birakma.yukseklik, makine.itici.yukseklik + 0.1, makine.birakma.z, ayar.para.yaricap);
   sahne.sahne.add(kilavuz.grup);
-  const parcacik = new Parcaciklar();
+  const parcacik = new Parcaciklar(900);
   sahne.sahne.add(parcacik.nesne);
   const sarsinti = new Sarsinti(ayar.his.sarsintiGucu * 4);
   const agirCekim = new AgirCekim();
@@ -68,15 +90,9 @@ async function basla(): Promise<void> {
     parcacik.carpan = 0.5;
   }
   const ses = new Ses();
-  ses.sessizYap(yereldenOku('glif.sesKapali') === '1');
+  let sesKapali = kayit ? kayit.ayarlar.sesKapali : false;
+  ses.sessizYap(sesKapali);
 
-  const hud = new Hud(document.getElementById('hud') as HTMLElement, SURUM, ses.kapali, parametreler.has('olcum'), (kapali) => {
-    ses.sessizYap(kapali);
-    yereleYaz('glif.sesKapali', kapali ? '1' : '0');
-  });
-
-  const fizik = new FizikDunyasi(ayar, makine);
-  const kasa = new Kasa();
   const ekranNoktasi = new Vector3();
   const ekranaCevir = (x: number, y: number, z: number): { x: number; y: number } => {
     ekranNoktasi.set(x, y, z).project(sahne.kamera);
@@ -85,7 +101,15 @@ async function basla(): Promise<void> {
 
   let buKaredeKasa = 0;
   let sonTitresim = 0;
-  const oyun = new MakineOyunu(fizik, kasa, ayar, makine, {
+  const titret = (ms: number) => {
+    const simdi = performance.now();
+    if (hareketAzalt || simdi - sonTitresim < 90) return;
+    sonTitresim = simdi;
+    navigator.vibrate?.(ms);
+  };
+
+  let hud!: Hud;
+  const oturum = new Oturum(ayar, makine, EKONOMI, {
     kasayaGirdi(deger, x) {
       buKaredeKasa++;
       parcacik.sac(x, -1.3, makine.olcu.zeminOnZ + 0.4, 10, makine.tema.kasa, 4.5, 0, 1, 0.3, 0.55, 0.6);
@@ -94,13 +118,16 @@ async function basla(): Promise<void> {
       hud.arti(deger, e.x, e.y);
       sarsinti.ekle(0.05);
     },
-    ogutucuyeDustu(x, z) {
-      parcacik.sac(Math.sign(x) * (makine.olcu.genislik / 2 + 0.4), -1.2, z, 8, makine.tema.ikincil, 2.5, 0, 1, 0, 0.45, 0.5);
+    ogutucuyeDustu(x, z, toz) {
+      const yanX = Math.sign(x) * (makine.olcu.genislik / 2 + 0.4);
+      parcacik.sac(yanX, -1.2, z, 10, makine.tema.ikincil, 2.5, 0, 1, 0, 0.45, 0.5);
       ses.ogutucu();
+      const e = ekranaCevir(yanX, -0.6, z);
+      hud.arti(toz ?? 1, e.x, e.y, true);
     },
-    birakildi(x) {
+    birakildi(x, guc) {
       ses.birakma();
-      parcacik.sac(x, ayar.birakma.yukseklik, makine.birakma.z, 5, makine.tema.neon, 1.5, 0, -0.5, 0, 0.35, 0.35);
+      parcacik.sac(x, ayar.birakma.yukseklik, makine.birakma.z, guc ? 14 : 5, guc ? (GUC_RENGI.get(guc) ?? makine.tema.neon) : makine.tema.neon, 1.5, 0, -0.5, 0, guc ? 0.6 : 0.35, 0.4);
     },
     buyukDokulme() {
       agirCekim.tetikle(ayar.his.agirCekimSuresi, ayar.his.agirCekimOlcegi);
@@ -108,14 +135,111 @@ async function basla(): Promise<void> {
       ses.buyukDokulme();
       gorunum.kasaIsigi(1);
     },
+    kapidanGecti(k, kx, kopya) {
+      kapiCizim.parlat(k.id);
+      const renk = k.tur === 'x2' ? '#3df5ff' : k.tur === 'x3' ? '#ffcf5a' : '#c77dff';
+      parcacik.sac(kx, k.y, makine.birakma.z, 6 + kopya * 4, renk, 2.2, 0, 0.2, 0, 0.4, 0.35);
+      ses.kapi(kopya);
+    },
+    birlesti(kademe, x, y, z) {
+      const renk = GLIFLER.kademeler[kademe - 1]?.isima ?? '#ffffff';
+      parcacik.halka(x, y, z, 18 + kademe * 4, renk, 3 + kademe * 0.4, 0.55, 0.6);
+      ses.birlesme(kademe);
+      if (kademe >= 3) {
+        hud.afis(t('hud.kademe', { k: kademe }), renk);
+        sarsinti.ekle(0.12 + kademe * 0.03);
+        titret(20);
+      }
+    },
+    gucTetiklendi(tur: GucTuru, x, y, z) {
+      const renk = GUC_RENGI.get(tur) ?? '#ffffff';
+      hud.afis(t(`guc.${tur}`), renk);
+      ses.guc(tur);
+      sarsinti.ekle(tur === 'patlama' ? 0.7 : 0.35);
+      titret(30);
+      if (tur === 'patlama') parcacik.halka(x, y, z, 60, renk, 8, 0.8, 0.8);
+      else if (tur === 'dalga') for (let i = -3; i <= 3; i++) parcacik.sac(i, 0.4, z, 8, renk, 5, 0, 0.3, 1, 0.5, 0.6);
+      else parcacik.halka(x, y, z, 30, renk, 4, 0.6, 0.7);
+      gorunum.kasaIsigi(0.6);
+    },
+    zamanBasladi(sure, olcek) {
+      agirCekim.tetikle(sure, olcek);
+    },
   });
-  oyun.baslangicDiz();
-  oyun.isit(2.5);
+
+  const kapiSayisi = (sv: number) => makine.kapilar.filter((k) => k.gerekenSeviye <= sv).length;
+  const kartBilgisi = (): KartBilgisi[] => {
+    const sv = oturum.yukseltmeler.seviyeler;
+    const simdi = oturum.etkiler;
+    return YUKSELTME_SIRASI.map((id) => {
+      const tanim = oturum.yukseltmeler.tanim(id);
+      const sonraki = etkileriHesapla({ ...sv, [id]: Math.min(sv[id] + 1, tanim.enFazla) }, EKONOMI, ayar);
+      return {
+        id,
+        seviye: sv[id],
+        maliyet: oturum.yukseltmeler.sonrakiMaliyet(id),
+        birim: tanim.birim,
+        alinabilir: oturum.yukseltmeler.alinabilirMi(id, oturum.kasa),
+        simdi: etkiMetni(id, simdi, kapiSayisi),
+        sonra: etkiMetni(id, sonraki, kapiSayisi),
+      };
+    });
+  };
+
+  const kaydet = () => void depo.yaz(oturum.kayitOlustur(sesKapali));
+  let magaza: Magaza | null = null;
+  hud = new Hud(document.getElementById('hud') as HTMLElement, {
+    surum: SURUM,
+    sesKapali,
+    olcumGoster: parametreler.has('olcum'),
+    sesDegisti(kapali) {
+      sesKapali = kapali;
+      ses.sessizYap(kapali);
+      kaydet();
+    },
+    yukseltAc() {
+      ses.baslat();
+      magaza?.ac();
+    },
+  });
+  magaza = new Magaza(
+    document.getElementById('hud') as HTMLElement,
+    () => ({ kartlar: kartBilgisi(), bakiye: oturum.kasa.bakiye, toz: oturum.kasa.toz }),
+    (id) => {
+      if (oturum.satinAl(id)) {
+        ses.satinAlma();
+        titret(15);
+        kaydet();
+        return true;
+      }
+      ses.red();
+      return false;
+    },
+  );
+
+  oturum.oyun.baslangicDiz();
+  oturum.oyun.isit(2.5);
+  if (kayit) {
+    const c = oturum.kayittanYukle(kayit);
+    if (c.saniye > 120) {
+      const satirlar = [t('hud.cevrimdisiStok')];
+      if (c.kazanc > 0) satirlar.push(t('hud.cevrimdisiKazanc', { m: sayiBicimle(c.kazanc, sayiBicimi()) }));
+      hud.modal(t('hud.cevrimdisiBaslik'), satirlar);
+    }
+    if (oturum.kasa.dokulenParaSayisi > 0) hud.ipucuGizle();
+  }
 
   // Ekran boyutu
   const boyutla = () => sahne.boyutla(window.innerWidth, window.innerHeight);
   boyutla();
   window.addEventListener('resize', boyutla);
+
+  // Kayıt: düzenli aralıkla ve sayfa gizlenince
+  setInterval(kaydet, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') kaydet();
+  });
+  window.addEventListener('pagehide', kaydet);
 
   // Dokunma / fare
   let basili = false;
@@ -124,14 +248,19 @@ async function basla(): Promise<void> {
   let ilkBirakma = true;
   let sonUyari = -10;
   const birakDene = () => {
-    if (oyun.birak(hedefX)) {
+    const sonuc = oturum.birak(hedefX);
+    if (sonuc === 'tamam') {
       if (ilkBirakma) {
         ilkBirakma = false;
         hud.ipucuGizle();
       }
-    } else if (performance.now() / 1000 - sonUyari > 2) {
-      sonUyari = performance.now() / 1000;
-      hud.uyari(t('hud.makineDolu'));
+      return;
+    }
+    const simdi = performance.now() / 1000;
+    if (simdi - sonUyari > 2) {
+      sonUyari = simdi;
+      hud.uyari(t(sonuc === 'stok' ? 'hud.stokBitti' : 'hud.makineDolu'));
+      ses.red();
     }
   };
   const hedefGuncelle = (e: PointerEvent) => {
@@ -159,14 +288,27 @@ async function basla(): Promise<void> {
   // Otomatik testler ve oynanış botu için (yalnızca ?test ile)
   if (parametreler.has('test')) {
     (window as unknown as Record<string, unknown>).__glif = {
-      birak: (x: number) => oyun.birak(x),
-      durum: () => ({ kasa: kasa.deger, para: fizik.paraSayisi, kayip: oyun.kayipSayisi, ogutucu: oyun.ogutucuSayisi }),
+      birak: (x: number) => oturum.birak(x),
+      durum: () => ({
+        kasa: oturum.kasa.deger,
+        bakiye: oturum.kasa.bakiye,
+        toz: oturum.kasa.toz,
+        para: oturum.fizik.paraSayisi,
+        kayip: oturum.oyun.kayipSayisi,
+        birlesme: oturum.oyun.birlesmeSayisi,
+        stok: oturum.stok.mevcut,
+      }),
+      paraVer: (n: number) => oturum.kasa.kazancEkle(n),
+      tozVer: (n: number) => oturum.kasa.tozEkle(n),
+      magazaAc: () => magaza?.ac(),
+      guc: (tur: GucTuru) => oturum.oyun.birak(0, { guc: tur }),
     };
   }
 
   const olcer = new KareOlcer();
   let son = performance.now();
   let birikim = 0;
+  let rozetSayaci = 0;
   const adim = ayar.fizikAdimi;
   const kare = (simdi: number) => {
     const gercekDt = Math.min(0.1, (simdi - son) / 1000);
@@ -176,13 +318,13 @@ async function basla(): Promise<void> {
     birikim += gercekDt * olcek;
     let n = 0;
     while (birikim >= adim && n < ayar.enFazlaAltAdim) {
-      fizik.adim();
+      oturum.fizik.adim();
       birikim -= adim;
       n++;
     }
     if (n >= ayar.enFazlaAltAdim) birikim = 0;
 
-    if (basili) {
+    if (basili && !magaza?.acik) {
       birakmaSayaci -= gercekDt;
       if (birakmaSayaci <= 0) {
         birakDene();
@@ -191,17 +333,14 @@ async function basla(): Promise<void> {
     }
 
     buKaredeKasa = 0;
-    oyun.guncelle();
+    oturum.guncelle(gercekDt, n * adim);
     if (buKaredeKasa > 0) {
       ses.kasa(buKaredeKasa);
-      if (simdi - sonTitresim > 90 && !hareketAzalt) {
-        sonTitresim = simdi;
-        navigator.vibrate?.(ayar.his.titresimMs);
-      }
+      titret(ayar.his.titresimMs);
     }
 
     // Çarpışma sesleri ve kıvılcımlar: karede en güçlü birkaç tanesi
-    const c = fizik.carpmalar;
+    const c = oturum.fizik.carpmalar;
     if (c.length) {
       c.sort((a, b) => b.hiz - a.hiz);
       const h = ayar.his;
@@ -213,16 +352,27 @@ async function basla(): Promise<void> {
       c.length = 0;
     }
 
-    paraCizim.guncelle(fizik.paralar.values());
-    gorunum.itici.position.z = fizik.iticiZ;
+    paraCizim.guncelle(oturum.fizik.paralar.values(), gercekDt);
+    kapiCizim.guncelle(oturum.fizik.fizikZamani, gercekDt, oturum.etkiler.kapiSeviyesi, oturum.etkiler.kapiGenislikCarpani);
+    gorunum.itici.position.z = oturum.fizik.iticiZ;
+    if (oturum.oyun.miknatisEtkin) gorunum.kasaIsigi(gercekDt * 3);
     gorunum.guncelle(gercekDt);
     kilavuz.guncelle(gercekDt);
     parcacik.guncelle(gercekDt * olcek);
-    hud.kasaAyarla(kasa.deger);
+    hud.kasaAyarla(oturum.kasa.bakiye);
+    hud.tozAyarla(oturum.kasa.toz);
+    hud.stokAyarla(oturum.stok.mevcut, oturum.stok.kapasite, oturum.stok.dolumOrani, oturum.bedavaKalan > 0);
+    hud.durumYazisi(oturum.oyun.miknatisEtkin ? t('hud.miknatis') : null);
+    rozetSayaci -= gercekDt;
+    if (rozetSayaci <= 0) {
+      rozetSayaci = 0.4;
+      hud.rozet(YUKSELTME_SIRASI.filter((id) => oturum.yukseltmeler.alinabilirMi(id, oturum.kasa)).length);
+      magaza?.yenile();
+    }
     hud.guncelle(gercekDt);
     if (olcer.raporZamaniMi(simdi)) {
       const o = olcer.ozet();
-      hud.olcum(`fps ${o.fps.toFixed(0)}  en kötü ${o.enKotuFps.toFixed(0)}\npara ${fizik.paraSayisi}  uyanık ${fizik.uyanikParaSayisi()}\nçizim ${sahne.cizimSayisi()}`);
+      hud.olcum(`fps ${o.fps.toFixed(0)}  en kötü ${o.enKotuFps.toFixed(0)}\npara ${oturum.fizik.paraSayisi}  uyanık ${oturum.fizik.uyanikParaSayisi()}\nçizim ${sahne.cizimSayisi()}`);
     }
     const s = sarsinti.guncelle(gercekDt);
     sahne.ciz(s.x, s.y);

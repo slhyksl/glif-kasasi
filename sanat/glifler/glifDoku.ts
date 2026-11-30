@@ -177,3 +177,95 @@ export function paraDokulariUret(tohum: number, boyut = 256): ParaDokulari {
   kenar.repeat.set(8, 1);
   return { yuz, isima, kenar };
 }
+
+/** Güç parası yüzü: genel, dine/kültüre ait olmayan basit simgeler (dalga, patlama, mıknatıs, yağmur, kum saati). */
+export function gucDokulariUret(tur: 'dalga' | 'patlama' | 'miknatis' | 'yagmur' | 'zaman', boyut = 256): ParaDokulari {
+  const m = boyut / 2;
+  const simge = (g: CanvasRenderingContext2D, kalinlik: number) => {
+    g.lineWidth = kalinlik;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    if (tur === 'dalga') {
+      for (let k = -1; k <= 1; k++) {
+        const y0 = m + k * m * 0.32;
+        for (let x = -0.6; x <= 0.601; x += 0.05) {
+          const px = m + x * m;
+          const py = y0 + Math.sin(x * 9) * m * 0.08;
+          if (x === -0.6) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+      }
+    } else if (tur === 'patlama') {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const r = i % 2 ? m * 0.28 : m * 0.62;
+        const px = m + Math.cos(a) * r;
+        const py = m + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      }
+      g.closePath();
+    } else if (tur === 'miknatis') {
+      g.moveTo(m - m * 0.38, m - m * 0.45);
+      g.lineTo(m - m * 0.38, m + m * 0.05);
+      g.arc(m, m + m * 0.05, m * 0.38, Math.PI, 0, true);
+      g.lineTo(m + m * 0.38, m - m * 0.45);
+    } else if (tur === 'yagmur') {
+      for (const [dx, dy] of [[-0.32, -0.2], [0.05, 0.05], [0.36, -0.28]]) {
+        g.moveTo(m + dx * m + m * 0.12, m + dy * m);
+        g.arc(m + dx * m, m + dy * m, m * 0.12, 0, Math.PI * 2);
+        g.moveTo(m + dx * m, m + dy * m - m * 0.2);
+        g.lineTo(m + dx * m, m + dy * m - m * 0.42);
+      }
+    } else {
+      g.moveTo(m - m * 0.35, m - m * 0.5);
+      g.lineTo(m + m * 0.35, m - m * 0.5);
+      g.lineTo(m - m * 0.35, m + m * 0.5);
+      g.lineTo(m + m * 0.35, m + m * 0.5);
+      g.closePath();
+    }
+    g.stroke();
+  };
+  const [yc, y] = tuval(boyut);
+  const temel = y.createRadialGradient(m * 0.7, m * 0.6, m * 0.05, m, m, m);
+  temel.addColorStop(0, '#ffffff');
+  temel.addColorStop(1, '#9a9aa8');
+  y.fillStyle = temel;
+  y.fillRect(0, 0, boyut, boyut);
+  y.strokeStyle = '#5a5a68';
+  y.lineWidth = boyut * 0.05;
+  y.beginPath();
+  y.arc(m, m, m * 0.86, 0, Math.PI * 2);
+  y.stroke();
+  y.strokeStyle = '#3a3a48';
+  simge(y, boyut * 0.075);
+  const [ic, i] = tuval(boyut);
+  i.fillStyle = '#000';
+  i.fillRect(0, 0, boyut, boyut);
+  i.strokeStyle = '#fff';
+  i.shadowColor = '#fff';
+  i.shadowBlur = boyut * 0.06;
+  simge(i, boyut * 0.06);
+  i.lineWidth = boyut * 0.03;
+  i.beginPath();
+  i.arc(m, m, m * 0.86, 0, Math.PI * 2);
+  i.stroke();
+  const [kc, k] = tuval(64);
+  for (let x = 0; x < 64; x += 4) {
+    k.fillStyle = '#ffffff';
+    k.fillRect(x, 0, 2, 64);
+    k.fillStyle = '#8a8a98';
+    k.fillRect(x + 2, 0, 2, 64);
+  }
+  const yuz = new CanvasTexture(yc);
+  yuz.colorSpace = SRGBColorSpace;
+  yuz.anisotropy = 4;
+  const isima = new CanvasTexture(ic);
+  isima.colorSpace = SRGBColorSpace;
+  const kenar = new CanvasTexture(kc);
+  kenar.colorSpace = SRGBColorSpace;
+  kenar.wrapS = kenar.wrapT = RepeatWrapping;
+  kenar.repeat.set(8, 1);
+  return { yuz, isima, kenar };
+}

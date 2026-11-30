@@ -1,72 +1,67 @@
-// Ajan 12 — Paraları tek çizim çağrısıyla (InstancedMesh) çizer.
-import {
-  Color,
-  CylinderGeometry,
-  DynamicDrawUsage,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
-  Quaternion,
-  Vector3,
-} from 'three';
-import type { ParaAyar } from '../veri';
+// Ajan 12 — Paraları çizer: her kademe ve her güç parası için bir InstancedMesh (en fazla 15 çizim çağrısı).
+import { CylinderGeometry, DynamicDrawUsage, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
+import type { GlifVerisi, GucTuru, ParaAyar } from '../veri';
 import type { ParaCismi } from '../fizik/dunya';
-import { paraDokulariUret, ONAYLI_TOHUMLAR } from '../../../sanat/glifler/glifDoku';
+import { paraDokulariUret, gucDokulariUret, ONAYLI_TOHUMLAR } from '../../../sanat/glifler/glifDoku';
 
-/** K1: tek aile. Aile renkleri K3'te tasarim/glifler.json'dan gelecek. Örnek rengi malzeme rengini çarpar. */
-const PARA_METALI = '#d9982a';
-const AILE_RENKLERI = ['#ffffff', '#7af0ff', '#c79bff', '#7dffb0', '#ff9b7a', '#e8e8f0'];
-const AILE_ISIMA = ['#3df5ff', '#ffd27a', '#ff6bd6', '#3dff9a', '#ffb13d', '#9fb4ff'];
+interface Katman {
+  mesh: InstancedMesh;
+  yuz: MeshStandardMaterial;
+  sayi: number;
+}
 
 export class ParaCizim {
-  readonly mesh: InstancedMesh;
+  readonly meshler: InstancedMesh[] = [];
+  private readonly kademeKatmanlari: Katman[] = [];
+  private readonly gucKatmanlari = new Map<GucTuru, Katman>();
   private readonly m = new Matrix4();
   private readonly p = new Vector3();
   private readonly q = new Quaternion();
   private readonly s = new Vector3();
-  private readonly renkler: Color[] = AILE_RENKLERI.map((c) => new Color(c));
+  private zaman = 0;
 
-  constructor(kapasite: number, ayar: ParaAyar) {
+  constructor(kapasite: number, ayar: ParaAyar, glifler: GlifVerisi) {
     const geo = new CylinderGeometry(ayar.yaricap, ayar.yaricap, ayar.kalinlik, 36, 1);
-    const d = paraDokulariUret(ONAYLI_TOHUMLAR[0]);
-    const yuz = new MeshStandardMaterial({
-      color: PARA_METALI,
-      map: d.yuz,
-      emissive: AILE_ISIMA[0],
-      emissiveMap: d.isima,
-      emissiveIntensity: 1.8,
-      metalness: 0.92,
-      roughness: 0.42,
-      envMapIntensity: 0.45,
-    });
-    const kenar = new MeshStandardMaterial({ color: PARA_METALI, map: d.kenar, metalness: 0.92, roughness: 0.4, envMapIntensity: 0.5 });
-    // CylinderGeometry grupları: 0 yan, 1 üst, 2 alt
-    this.mesh = new InstancedMesh(geo, [kenar, yuz, yuz], kapasite);
-    this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    this.mesh.castShadow = true;
-    this.mesh.receiveShadow = true;
-    this.mesh.frustumCulled = false;
-    this.mesh.count = 0;
-    for (let i = 0; i < kapasite; i++) this.mesh.setColorAt(i, this.renkler[0]);
+    const katmanKur = (d: ReturnType<typeof paraDokulariUret>, metal: string, isima: string, guc: number, metalik: number): Katman => {
+      const yuz = new MeshStandardMaterial({ color: metal, map: d.yuz, emissive: isima, emissiveMap: d.isima, emissiveIntensity: guc, metalness: metalik, roughness: 0.4, envMapIntensity: 0.5 });
+      const kenar = new MeshStandardMaterial({ color: metal, map: d.kenar, metalness: metalik, roughness: 0.4, envMapIntensity: 0.55 });
+      // CylinderGeometry grupları: 0 yan, 1 üst, 2 alt
+      const mesh = new InstancedMesh(geo, [kenar, yuz, yuz], kapasite);
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      this.meshler.push(mesh);
+      return { mesh, yuz, sayi: 0 };
+    };
+    for (const k of glifler.kademeler) {
+      const d = paraDokulariUret(ONAYLI_TOHUMLAR[k.tohumSirasi % ONAYLI_TOHUMLAR.length]);
+      this.kademeKatmanlari.push(katmanKur(d, k.metal, k.isima, 1.5 + k.kademe * 0.18, k.kademe === 8 ? 0.6 : 0.92));
+    }
+    for (const g of glifler.guc) this.gucKatmanlari.set(g.id, katmanKur(gucDokulariUret(g.id), '#f4f4ff', g.renk, 3, 0.8));
   }
 
-  guncelle(paralar: Iterable<ParaCismi>): void {
-    let i = 0;
-    const sinir = this.mesh.instanceMatrix.count;
+  guncelle(paralar: Iterable<ParaCismi>, dt: number): void {
+    this.zaman += dt;
+    for (const k of this.kademeKatmanlari) k.sayi = 0;
+    for (const k of this.gucKatmanlari.values()) k.sayi = 0;
     for (const para of paralar) {
-      if (i >= sinir) break;
+      const katman = para.guc ? this.gucKatmanlari.get(para.guc) : this.kademeKatmanlari[Math.min(para.kademe, this.kademeKatmanlari.length) - 1];
+      if (!katman || katman.sayi >= katman.mesh.instanceMatrix.count) continue;
       const t = para.govde.translation();
       const r = para.govde.rotation();
       this.p.set(t.x, t.y, t.z);
       this.q.set(r.x, r.y, r.z, r.w);
       this.s.setScalar(para.olcek);
       this.m.compose(this.p, this.q, this.s);
-      this.mesh.setMatrixAt(i, this.m);
-      this.mesh.setColorAt(i, this.renkler[para.aile % this.renkler.length]);
-      i++;
+      katman.mesh.setMatrixAt(katman.sayi++, this.m);
     }
-    this.mesh.count = i;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    const nabiz = 2.6 + Math.sin(this.zaman * 9) * 1.4;
+    for (const k of this.gucKatmanlari.values()) k.yuz.emissiveIntensity = nabiz;
+    for (const k of [...this.kademeKatmanlari, ...this.gucKatmanlari.values()]) {
+      k.mesh.count = k.sayi;
+      k.mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 }

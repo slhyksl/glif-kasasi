@@ -162,6 +162,76 @@ export class Ses {
     window.setTimeout(() => f.disconnect(), 800);
   }
 
+  /** Kısa saf ton (arayüz ve kapı sesleri için). */
+  private ton(frekans: number, sure: number, guc: number, gecikme = 0, tur: OscillatorType = 'sine', bitis?: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.ana || this.sessiz) return;
+    const t0 = ctx.currentTime + gecikme;
+    const o = ctx.createOscillator();
+    o.type = tur;
+    o.frequency.setValueAtTime(frekans, t0);
+    if (bitis) o.frequency.exponentialRampToValueAtTime(bitis, t0 + sure);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(guc, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + sure);
+    o.connect(g).connect(this.ana);
+    o.start(t0);
+    o.stop(t0 + sure + 0.02);
+  }
+
+  /** Kapıdan geçiş: yükselen kısa tınlar (kopya sayısı kadar). */
+  kapi(kopya: number): void {
+    if (!this.izinVarMi()) return;
+    for (let i = 0; i <= Math.min(kopya, 3); i++) this.ton(880 * Math.pow(2, (i * 4) / 12), 0.09, 0.12, i * 0.045, 'triangle');
+  }
+
+  /** Birleşme: kademe yükseldikçe tizleşen akor. */
+  birlesme(kademe: number): void {
+    if (!this.ctx || this.sessiz) return;
+    const temel = 440 * Math.pow(2, Math.min(kademe, 10) / 12);
+    [0, 4, 7, 12].forEach((y, i) => this.tin(0.45, temel * Math.pow(2, y / 12) * 2, i * 0.05, 1.6));
+    this.ton(temel / 2, 0.35, 0.18, 0, 'sine', temel);
+  }
+
+  /** Güç parası etkisi. */
+  guc(tur: string): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.ana || this.sessiz) return;
+    if (tur === 'dalga') this.ton(70, 0.6, 0.35, 0, 'sawtooth', 320);
+    else if (tur === 'patlama') {
+      this.ton(160, 0.4, 0.4, 0, 'sine', 40);
+      if (this.gurultu) {
+        const n = ctx.createBufferSource();
+        n.buffer = this.gurultu;
+        n.playbackRate.value = 0.35;
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 1200;
+        const g = ctx.createGain();
+        g.gain.value = 0.9;
+        n.connect(f).connect(g).connect(this.ana);
+        n.start();
+      }
+    } else if (tur === 'miknatis') {
+      for (let i = 0; i < 6; i++) this.ton(300 + (i % 2) * 60, 0.12, 0.12, i * 0.08, 'square');
+    } else if (tur === 'yagmur') {
+      for (let i = 0; i < 8; i++) this.tin(0.3, 1800 + Math.random() * 1600, i * 0.06, 1);
+    } else this.ton(1400, 0.9, 0.25, 0, 'sine', 200);
+  }
+
+  /** Satın alma: parlak iki tın. */
+  satinAlma(): void {
+    if (!this.ctx || this.sessiz) return;
+    this.tin(0.5, 1568, 0, 1.4);
+    this.tin(0.5, 2093, 0.08, 1.8);
+  }
+
+  /** Yetersiz bakiye / stok: kısa alçak uyarı. */
+  red(): void {
+    this.ton(150, 0.15, 0.2, 0, 'square', 110);
+  }
+
   /** Büyük dökülme: yükselen parlak dizi. */
   buyukDokulme(): void {
     if (!this.ctx || this.sessiz) return;

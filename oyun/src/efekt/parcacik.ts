@@ -88,6 +88,31 @@ export class Parcaciklar {
     }
   }
 
+  /** Yatay düzlemde halka biçiminde saçılan kıvılcımlar (birleşme, patlama). */
+  halka(x: number, y: number, z: number, adet: number, renk: string, hizGucu: number, boyut = 0.5, sure = 0.6): void {
+    this.c.set(renk);
+    const n = Math.max(0, Math.round(adet * this.carpan));
+    for (let k = 0; k < n; k++) {
+      const i = this.sira;
+      this.sira = (this.sira + 1) % this.kapasite;
+      const j = i * 3;
+      const a = (k / n) * Math.PI * 2 + Math.random() * 0.2;
+      this.konum[j] = x;
+      this.konum[j + 1] = y;
+      this.konum[j + 2] = z;
+      const h = hizGucu * (0.85 + Math.random() * 0.3);
+      this.hiz[j] = Math.cos(a) * h;
+      this.hiz[j + 1] = 2 + Math.random() * 2;
+      this.hiz[j + 2] = Math.sin(a) * h;
+      this.renk[j] = this.c.r;
+      this.renk[j + 1] = this.c.g;
+      this.renk[j + 2] = this.c.b;
+      this.boyut[i] = boyut;
+      this.sure[i] = sure;
+      this.omur[i] = 1;
+    }
+  }
+
   guncelle(dt: number): void {
     for (let i = 0; i < this.kapasite; i++) {
       if (this.omur[i] <= 0) continue;
