@@ -1,0 +1,40 @@
+{
+  "_aciklama": "Ajan 07 — glif aileleri, 10 kademe ve güç paraları. Semboller uydurmadır; tohumlar sanat/glifler/glifDoku.ts ONAYLI_TOHUMLAR listesinden. K2'de yalnızca 0. aile oyunda; diğer aileler K3'te makinelerle açılır.",
+  "aileler": [
+    { "id": 0, "adAnahtari": "aile.0", "metal": "#d9982a", "isima": "#3df5ff", "sesCarpani": 1.0 },
+    { "id": 1, "adAnahtari": "aile.1", "metal": "#b8c4d6", "isima": "#7fb2ff", "sesCarpani": 1.12 },
+    { "id": 2, "adAnahtari": "aile.2", "metal": "#3fbf8f", "isima": "#b0ffd9", "sesCarpani": 0.9 },
+    { "id": 3, "adAnahtari": "aile.3", "metal": "#9b6bff", "isima": "#e0b3ff", "sesCarpani": 1.25 },
+    { "id": 4, "adAnahtari": "aile.4", "metal": "#e88d7a", "isima": "#ffd2b0", "sesCarpani": 0.8 },
+    { "id": 5, "adAnahtari": "aile.5", "metal": "#4fd8ff", "isima": "#ffffff", "sesCarpani": 1.4 }
+  ],
+  "kademeler": [
+    { "kademe": 1, "deger": 1, "olcek": 1.0, "metal": "#d9982a", "isima": "#3df5ff", "tohumSirasi": 0 },
+    { "kademe": 2, "deger": 3, "olcek": 1.06, "metal": "#c7d0de", "isima": "#7fb2ff", "tohumSirasi": 1 },
+    { "kademe": 3, "deger": 9, "olcek": 1.12, "metal": "#36c08c", "isima": "#b0ffd9", "tohumSirasi": 2 },
+    { "kademe": 4, "deger": 27, "olcek": 1.18, "metal": "#9663ff", "isima": "#f0c8ff", "tohumSirasi": 3 },
+    { "kademe": 5, "deger": 81, "olcek": 1.24, "metal": "#e8826c", "isima": "#ffe0c0", "tohumSirasi": 4 },
+    { "kademe": 6, "deger": 243, "olcek": 1.3, "metal": "#39cfff", "isima": "#ffffff", "tohumSirasi": 5 },
+    { "kademe": 7, "deger": 729, "olcek": 1.36, "metal": "#e0344f", "isima": "#ffb13d", "tohumSirasi": 6 },
+    { "kademe": 8, "deger": 2187, "olcek": 1.42, "metal": "#34344a", "isima": "#ffcf5a", "tohumSirasi": 7 },
+    { "kademe": 9, "deger": 6561, "olcek": 1.48, "metal": "#eceaff", "isima": "#ff6bd6", "tohumSirasi": 8 },
+    { "kademe": 10, "deger": 19683, "olcek": 1.55, "metal": "#ffd25a", "isima": "#ff4dff", "tohumSirasi": 9 }
+  ],
+  "guc": [
+    { "id": "dalga", "renk": "#3df5ff", "deger": 5, "agirlik": 3 },
+    { "id": "patlama", "renk": "#ff7a3d", "deger": 5, "agirlik": 3 },
+    { "id": "miknatis", "renk": "#ff4d8d", "deger": 5, "agirlik": 2 },
+    { "id": "yagmur", "renk": "#ffcf5a", "deger": 5, "agirlik": 2 },
+    { "id": "zaman", "renk": "#b04dff", "deger": 5, "agirlik": 1 }
+  ],
+  "gucAyar": {
+    "dalgaHizi": 4.2,
+    "patlamaYaricapi": 3.2,
+    "patlamaHizi": 7.5,
+    "miknatisSuresi": 3.5,
+    "miknatisIvmesi": 9,
+    "yagmurAdet": 10,
+    "zamanSuresi": 5,
+    "zamanOlcegi": 0.45
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "_aciklama": "Ajan 06 — ekonomi v1. Maliyet = taban × carpan^seviye (aşağı yuvarlanır). Etkiler oyun/src/ilerleme/yukseltme.ts içinde tek yerde hesaplanır. Ajan 29'un bot ölçümüyle ayarlanır.",
+  "stok": {
+    "baslangicKapasite": 60,
+    "dolumSaniye": 1.6
+  },
+  "gucSansi": 0.04,
+  "otomatikAralikSaniye": 3.2,
+  "cevrimdisi": {
+    "enFazlaSaat": 8,
+    "kazancOrani": 0.5,
+    "enFazlaKazancSaat": 2
+  },
+  "birlesme": {
+    "hizSiniri": 2.6,
+    "temasPayi": 1.1,
+    "enAzKademe": 2,
+    "_not": "1. kademe paralar birleşmez: raf halısı incelmesin (bot: birleşme 1. kademede açıkken dökülme 96/dk → 35/dk). Birleşme yükseltici kapıdan gelen paralarla başlar."
+  },
+  "yukseltmeler": [
+    {
+      "id": "deger",
+      "birim": "kasa",
+      "taban": 25,
+      "carpan": 1.55,
+      "enFazla": 50,
+      "etki": 0.25
+    },
+    {
+      "id": "kapasite",
+      "birim": "kasa",
+      "taban": 20,
+      "carpan": 1.45,
+      "enFazla": 30,
+      "etki": 10
+    },
+    {
+      "id": "dolum",
+      "birim": "kasa",
+      "taban": 35,
+      "carpan": 1.5,
+      "enFazla": 25,
+      "etki": 0.88
+    },
+    {
+      "id": "kapi",
+      "birim": "kasa",
+      "taban": 60,
+      "carpan": 2.4,
+      "enFazla": 6,
+      "etki": 0.12
+    },
+    {
+      "id": "itici",
+      "birim": "kasa",
+      "taban": 50,
+      "carpan": 1.75,
+      "enFazla": 10,
+      "etki": 0.93
+    },
+    {
+      "id": "guc",
+      "birim": "toz",
+      "taban": 6,
+      "carpan": 1.6,
+      "enFazla": 15,
+      "etki": 0.015
+    },
+    {
+      "id": "otomatik",
+      "birim": "toz",
+      "taban": 10,
+      "carpan": 1.7,
+      "enFazla": 12,
+      "etki": 0.85
+    },
+    {
+      "id": "ogutucu",
+      "birim": "kasa",
+      "taban": 40,
+      "carpan": 1.65,
+      "enFazla": 20,
+      "etki": 1
+    }
+  ]
+}

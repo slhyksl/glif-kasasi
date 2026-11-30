@@ -21,7 +21,7 @@
   },
   "birakma": {
     "yukseklik": 5.8,
-    "beklemeSaniye": 0.14,
+    "beklemeSaniye": 0.18,
     "rastgeleEgim": 0.4,
     "rastgeleDerinlik": 0.45
   },
