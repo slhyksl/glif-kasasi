@@ -1,8 +1,8 @@
 {
-  "surum": "0.1.0",
+  "surum": "0.2.0",
   "tarih": "2026-11-30",
   "ozet": {
-    "tr": "İlk oynanabilir makine: para bırakma, itici raf, dökülme ve kasa.",
-    "en": "First playable machine: coin drop, pusher shelf, spills and the vault."
+    "tr": "Kapılar, birleşme, 10 kademe, güç paraları, para stoğu, yükseltmeler, glif tozu, otomatik bırakıcı ve kayıt.",
+    "en": "Gates, merging, 10 tiers, power coins, coin stock, upgrades, glyph dust, auto dropper and saving."
   }
 }

@@ -315,7 +315,7 @@
       "baslik": "Ekonomi tabloları v1: para değeri, stok, dolum süresi",
       "ajan": "06",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [],
       "dosyalar": [
@@ -323,14 +323,14 @@
       ],
       "bittiOlcutu": "tasarim/ekonomi/*.json; bot ile ilk gün eğrisi",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "ekonomi.json v1"
     },
     {
       "id": "I-031",
       "baslik": "Para stoğu ve zamanla dolum",
       "ajan": "14",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [
         "I-030"
@@ -340,14 +340,14 @@
       ],
       "bittiOlcutu": "Stok biter, zamanla dolar; testli",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "Stok 60, 1,6 sn dolum"
     },
     {
       "id": "I-032",
       "baslik": "Kapılar: x2, bölücü, dönüştürücü, yükseltici",
       "ajan": "13",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [
         "I-034"
@@ -358,14 +358,14 @@
       ],
       "bittiOlcutu": "Kapı verisi makine JSON'ından; her kapı birim testli",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "x2, x3, yükseltici; salınan kapılar"
     },
     {
       "id": "I-033",
       "baslik": "Birleşme algılama (aynı glif + kademe, 3 para)",
       "ajan": "13",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [],
       "dosyalar": [
@@ -373,14 +373,14 @@
       ],
       "bittiOlcutu": "Birleşme testli; görsel ve ses olayı",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "Rafta, 2. kademeden itibaren"
     },
     {
       "id": "I-034",
       "baslik": "glifler.json: 6 aile, 60 para, 12 güç parası",
       "ajan": "07",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [],
       "dosyalar": [
@@ -388,14 +388,14 @@
       ],
       "bittiOlcutu": "Her aile renk/metal/ışıma/ses; her para kademe/değer/boyut",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "glifler.json: 6 aile, 10 kademe, 5 güç"
     },
     {
       "id": "I-035",
       "baslik": "Öğütücü ve glif tozu",
       "ajan": "13",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 4,
       "bagimlilik": [],
       "dosyalar": [
@@ -404,14 +404,14 @@
       ],
       "bittiOlcutu": "Yan düşen para toz verir; kasada görünür",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "Yana düşen para kademe × öğütücü kadar toz"
     },
     {
       "id": "I-036",
       "baslik": "IndexedDB kayıt, şema v1, geçiş altyapısı",
       "ajan": "15",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 5,
       "bagimlilik": [],
       "dosyalar": [
@@ -419,14 +419,14 @@
       ],
       "bittiOlcutu": "Kayıt/yükleme testli; bozuk kayıt kurtarılıyor",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "IndexedDB + localStorage yedeği, şema v1, geçiş testli"
     },
     {
       "id": "I-037",
       "baslik": "Yükseltmeler v1 (itici hızı, para değeri, bırakma hızı, stok)",
       "ajan": "14",
       "kilometreTasi": "K2",
-      "durum": "bekliyor",
+      "durum": "bitti",
       "oncelik": 4,
       "bagimlilik": [
         "I-030"
@@ -436,7 +436,7 @@
       ],
       "bittiOlcutu": "Fiyatlar ekonomi tablosundan; satın alma testli",
       "deneme": 0,
-      "notlar": ""
+      "notlar": "8 yükseltme, mağaza paneli"
     },
     {
       "id": "I-038",
@@ -465,6 +465,84 @@
         "magaza/uyumluluk/"
       ],
       "bittiOlcutu": "Resmi kaynak bağlantılarıyla rapor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-041",
+      "baslik": "Kademe paralarının renk farkı daha belirgin olsun",
+      "ajan": "24",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Ekran görüntüsünde 1–5. kademe tek bakışta ayırt ediliyor (Ajan 23 onayı)",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-042",
+      "baslik": "Ekonomi: ilk 30 dakika eğrisi ve yükseltme fiyat ayarı",
+      "ajan": "29",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Bot raporu: ilk yükseltme < 60 sn, her 2–3 dk yeni yükseltme",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-043",
+      "baslik": "Güç paraları için ayrı efektler (dalga çizgisi, mıknatıs alanı, zaman bükülmesi)",
+      "ajan": "26",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Her gücün kendine özgü görsel izi var",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-044",
+      "baslik": "Uçtan uca test: dokun-bırak, mağazadan satın al, sayfayı yenile, kayıt korunuyor",
+      "ajan": "28",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Playwright testi geçiyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-045",
+      "baslik": "Ortam müziği (kodla üretilen, kısılabilir)",
+      "ajan": "17",
+      "kilometreTasi": "K4",
+      "durum": "bekliyor",
+      "oncelik": 3,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Ayarlardan açılıp kapanıyor; ses sınırlayıcıyla uyumlu",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-046",
+      "baslik": "Glif albümü: ilk kez görülen kademeler kalıcı küçük bonus",
+      "ajan": "14",
+      "kilometreTasi": "K3",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [],
+      "bittiOlcutu": "Albüm ekranı + bonus testli",
       "deneme": 0,
       "notlar": ""
     }

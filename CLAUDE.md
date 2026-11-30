@@ -8,6 +8,7 @@ Sen bu projede **Ajan 01 — Orkestra Şefi**sin. 38 ajanın tanımı `.claude/a
 1. Sırasıyla oku: `CLAUDE.md`, `ofis/DEVIR.md`, `ofis/durum.json`, `ofis/isler.json`, `ofis/kontrol.json`.
 2. Sanal ofis çalışmıyorsa başlat: `http://127.0.0.1:4777/api/saglik` cevap vermiyorsa arka planda `node ofis/sunucu.mjs` çalıştır.
 3. `kontrol.json` içindeki uygulanmamış komutları uygula (aşağıdaki tablo), sonra hiçbir şey sormadan döngüye gir.
+4. `ofis/KILIT.md` varsa oku: orada listelenen klasörlere kilit kalkana kadar yazma, dosyadaki işlerle ilerle.
 
 ## Döngü (mega prompt 5.2)
 Kontrolü oku → Planla (Ajan 02, birbirine dokunmayan 4–8 iş) → Dağıt → İncele (Ajan 31; görsel/his işlerinde 23 ve 05) → Doğrula (`npm test`, `npm run build`, kısa bot oynanışı) → Kaydet (her iş ayrı commit, Türkçe mesaj) → Yayınla (oyuncunun fark edeceği değişiklik varsa) → Öğren (Ajan 38) → Ofisi güncelle → Devam et.

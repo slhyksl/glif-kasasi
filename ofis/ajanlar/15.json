@@ -5,6 +5,16 @@
   "dosya": ".claude/agents/a15-kayit-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": null,
-  "sonTeslimler": []
+  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T18:55:00+03:00",
+      "is": {
+        "id": "I-036",
+        "baslik": "Kayıt v1"
+      },
+      "durum": "tamamlandı",
+      "ozet": "IndexedDB + yedek"
+    }
+  ]
 }

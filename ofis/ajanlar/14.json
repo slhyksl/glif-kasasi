@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a14-ilerleme-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T18:55:00+03:00",
+      "is": {
+        "id": "I-037",
+        "baslik": "Stok ve yükseltmeler"
+      },
+      "durum": "tamamlandı",
+      "ozet": "8 yükseltme"
+    },
     {
       "zaman": "2026-11-30T17:30:00+03:00",
       "is": {

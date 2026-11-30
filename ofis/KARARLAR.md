@@ -16,3 +16,8 @@
 - 2026-11-30 [Ajan 37] Bekçi izin ayarlarını değiştirmez; izin seçenekleri kullanıcının `ofis/bekci-ayar.json` dosyasına yazacağı alandadır (ofis/IZINLER.md).
 - 2026-11-30 [Ajan 22] Depo `slhyksl/glif-kasasi` herkese açık açıldı (ücretsiz hesapta GitHub Pages için gerekli; kullanıcı onayladı). Pages kaynağı: GitHub Actions.
 - 2026-11-30 [Ajan 01] K0 tamamlandı; ilk yayın 0.1.0 canlı adreste açılıyor (https://slhyksl.github.io/glif-kasasi/).
+- 2026-11-30 [Ajan 13] Birleşme yalnızca itici rafın üstünde ve 2. kademeden itibaren. Neden: 1. kademede açıkken bot ölçümünde dökülme 96/dk'dan 35/dk'ya düştü (raf halısı inceliyordu); 2. kademeden başlayınca 87/dk.
+- 2026-11-30 [Ajan 06] Stok 60 para, 1,6 sn'de bir dolar; basılı tutma aralığı 0,18 sn. Neden: 40/2,5 sn ile stok 6 sn'de bitip uzun bekleme oluyordu.
+- 2026-11-30 [Ajan 08] Kapılar: x2 ve yükseltici baştan açık; x3 Kapı Gücü 1'de, ikinci x2 3'te, ikinci yükseltici 5'te açılır. Kapılar bırakma düzleminde salınır.
+- 2026-11-30 [Ajan 03] "Zaman" güç parası: 5 sn ağır çekim ve bu sürede bırakmalar bedava (mega promptun "zamanı yavaşlatma" gücü oyuncu lehine yorumlandı).
+- 2026-11-30 [Ajan 15] Kayıt IndexedDB'de, localStorage yedeği ile; şema v1, sürüm 0 → 1 geçişi testli. Çevrimdışı süre en fazla 8 saat, otomatik bırakıcı kazancı en fazla 2 saat × %50.

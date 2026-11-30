@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a16-arayuz-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T18:55:00+03:00",
+      "is": {
+        "id": "I-037",
+        "baslik": "Mağaza ve HUD"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Stok çubuğu, afişler"
+    },
     {
       "zaman": "2026-11-30T17:30:00+03:00",
       "is": {

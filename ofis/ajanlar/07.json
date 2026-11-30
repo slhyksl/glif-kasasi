@@ -5,6 +5,16 @@
   "dosya": ".claude/agents/a07-glif-koleksiyon-tasarimcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": null,
-  "sonTeslimler": []
+  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T18:55:00+03:00",
+      "is": {
+        "id": "I-034",
+        "baslik": "glifler.json"
+      },
+      "durum": "tamamlandı",
+      "ozet": "10 kademe, 5 güç"
+    }
+  ]
 }
