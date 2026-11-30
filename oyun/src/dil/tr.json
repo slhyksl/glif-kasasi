@@ -1,0 +1,15 @@
+{
+  "oyun.ad": "Glif Kasası",
+  "hud.kasa": "Kasa",
+  "hud.dokunIpucu": "Para bırakmak için dokun ve basılı tut",
+  "hud.makineDolu": "Makine dolu — paraların dökülmesini bekle",
+  "hud.sesAc": "Sesi aç",
+  "hud.sesKapat": "Sesi kapat",
+  "hud.surum": "sürüm {surum}",
+  "hud.yukleniyor": "Makine hazırlanıyor…",
+  "hud.hata": "Oyun başlatılamadı. Sayfayı yenilemeyi dene.",
+  "makine.m01.ad": "İlk Kasa",
+  "sayi.ekler": "|B|Mn|Mr|Tn|Ka",
+  "sayi.ondalik": ",",
+  "sayi.binlik": "."
+}

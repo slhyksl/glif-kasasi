@@ -1,0 +1,39 @@
+{
+  "_aciklama": "Ajan 05'in fizik ve his hedefleri. Birim: 1 birim ≈ 2 cm. Değiştirirken tasarim/cekirdek.md'deki kabul aralıklarına bak.",
+  "yerCekimi": -28,
+  "fizikAdimi": 0.0166667,
+  "enFazlaAltAdim": 3,
+  "enFazlaEtkinCisim": 180,
+  "cozucuYinelemesi": 2,
+  "yumusakCcd": 0.4,
+  "para": {
+    "yaricap": 0.55,
+    "kalinlik": 0.15,
+    "kenarYuvarlama": 0.03,
+    "yogunluk": 6,
+    "surtunme": 0.32,
+    "sekme": 0.12,
+    "dogrusalSonumleme": 0.08,
+    "acisalSonumleme": 0.35
+  },
+  "itici": {
+    "periyot": 2.6
+  },
+  "birakma": {
+    "yukseklik": 5.8,
+    "beklemeSaniye": 0.14,
+    "rastgeleEgim": 0.4,
+    "rastgeleDerinlik": 0.45
+  },
+  "baslangicParaSayisi": 72,
+  "his": {
+    "agirCekimEsigi": 6,
+    "agirCekimPenceresi": 1.0,
+    "agirCekimOlcegi": 0.35,
+    "agirCekimSuresi": 1.1,
+    "sarsintiGucu": 0.06,
+    "titresimMs": 12,
+    "sesHizEsigi": 1.2,
+    "sesHizTavani": 11
+  }
+}

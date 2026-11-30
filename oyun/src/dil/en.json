@@ -1,0 +1,15 @@
+{
+  "oyun.ad": "Glyph Vault",
+  "hud.kasa": "Vault",
+  "hud.dokunIpucu": "Tap and hold to drop coins",
+  "hud.makineDolu": "Machine is full — wait for coins to spill",
+  "hud.sesAc": "Sound on",
+  "hud.sesKapat": "Sound off",
+  "hud.surum": "version {surum}",
+  "hud.yukleniyor": "Preparing the machine…",
+  "hud.hata": "The game could not start. Try reloading the page.",
+  "makine.m01.ad": "First Vault",
+  "sayi.ekler": "|K|M|B|T|Qa",
+  "sayi.ondalik": ".",
+  "sayi.binlik": ","
+}

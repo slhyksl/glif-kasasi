@@ -1,0 +1,36 @@
+{
+  "_aciklama": "Ajan 08'in makine tanımı. Ölçüler fizik birimidir (1 birim ≈ 2 cm). Sahne de fizik de buradan okur.",
+  "id": "m01",
+  "adAnahtari": "makine.m01.ad",
+  "tema": {
+    "govde": "#0b0d18",
+    "zemin": "#141a2e",
+    "neon": "#3df5ff",
+    "ikincil": "#b04dff",
+    "kasa": "#ffcf5a"
+  },
+  "olcu": {
+    "genislik": 8.0,
+    "zeminOnZ": 3.2,
+    "zeminArkaZ": -6.8,
+    "yanDuvarBitisZ": 0.9,
+    "yanDuvarYukseklik": 3.2,
+    "arkaDuvarZ": -4.6,
+    "arkaDuvarAltY": 0.86,
+    "arkaDuvarUstY": 9.0
+  },
+  "itici": {
+    "derinlik": 5.0,
+    "yukseklik": 0.8,
+    "merkezArkaZ": -4.0,
+    "merkezOnZ": -2.2
+  },
+  "birakma": {
+    "xMin": -3.35,
+    "xMax": 3.35,
+    "z": -3.2
+  },
+  "kapilar": [],
+  "mekanik": null,
+  "acilma": null
+}
