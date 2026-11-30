@@ -1,0 +1,20 @@
+{
+  "no": "08",
+  "ad": "Makine Tasarımcısı",
+  "oda": "tasarim",
+  "dosya": ".claude/agents/a08-makine-tasarimcisi.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-000",
+        "baslik": "İlk Kasa ölçüleri"
+      },
+      "durum": "tamamlandı",
+      "ozet": "m01.json; bot ölçümüyle küçültüldü"
+    }
+  ]
+}

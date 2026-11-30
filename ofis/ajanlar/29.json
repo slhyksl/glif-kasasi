@@ -1,0 +1,20 @@
+{
+  "no": "29",
+  "ad": "Oynanış Botu",
+  "oda": "kalite",
+  "dosya": ".claude/agents/a29-oynanis-botu.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-018",
+        "baslik": "Oynanış botu"
+      },
+      "durum": "tamamlandı",
+      "ozet": "8 ayar karşılaştırması"
+    }
+  ]
+}

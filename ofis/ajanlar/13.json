@@ -1,0 +1,20 @@
+{
+  "no": "13",
+  "ad": "Oynanış Sistemleri Mühendisi",
+  "oda": "muhendislik",
+  "dosya": ".claude/agents/a13-oynanis-sistemleri-muhendisi.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-012",
+        "baslik": "Bırakma ve dökülme"
+      },
+      "durum": "tamamlandı",
+      "ozet": "~100 para/dk"
+    }
+  ]
+}

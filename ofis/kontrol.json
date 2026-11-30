@@ -1,0 +1,17 @@
+{
+  "surum": 1,
+  "durum": "calis",
+  "otomatikGonderim": true,
+  "esZamanliAjan": 6,
+  "odaOnceligi": {
+    "yonetim": 3,
+    "tasarim": 3,
+    "muhendislik": 3,
+    "sanat": 3,
+    "kalite": 3,
+    "buyume": 3,
+    "hizmetler": 3
+  },
+  "dinlenenAjanlar": [],
+  "komutlar": []
+}

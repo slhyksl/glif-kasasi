@@ -1,0 +1,472 @@
+{
+  "isler": [
+    {
+      "id": "I-001",
+      "baslik": "Klasör yapısı, CLAUDE.md, mimari belge",
+      "ajan": "04",
+      "kilometreTasi": "K0",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "CLAUDE.md",
+        "oyun/MIMARI.md"
+      ],
+      "bittiOlcutu": "Klasörler bölüm 3.2'ye uygun; CLAUDE.md devam protokolünü içeriyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-002",
+      "baslik": "38 ajan tanım dosyası",
+      "ajan": "38",
+      "kilometreTasi": "K0",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        ".claude/agents/"
+      ],
+      "bittiOlcutu": "38 dosya, her birinde alan, ölçüt, devir, rapor biçimi ve Öğrendiklerim",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-003",
+      "baslik": "Sanal ofis ilk sürüm (sunucu + piksel ofis + kontroller)",
+      "ajan": "37",
+      "kilometreTasi": "K0",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "ofis/sunucu.mjs",
+        "ofis/web/"
+      ],
+      "bittiOlcutu": "127.0.0.1:4777'de açılıyor; düğmeler kontrol.json'a yazıyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-004",
+      "baslik": "Bekçi betiği, izin listesi, masaüstü kısayolları",
+      "ajan": "37",
+      "kilometreTasi": "K0",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "ofis/bekci.ps1",
+        "ofis/IZINLER.md"
+      ],
+      "bittiOlcutu": "bekci.ps1 DUR/duraklat okuyor; IZINLER.md hazır",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-005",
+      "baslik": "Vite + TypeScript + Three + Rapier iskeleti, testler, yayın iş akışı",
+      "ajan": "22",
+      "kilometreTasi": "K0",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "package.json",
+        "vite.config.ts",
+        ".github/workflows/yayin.yml"
+      ],
+      "bittiOlcutu": "npm run build ve npm test geçiyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-006",
+      "baslik": "GitHub deposu (glif-kasasi) ve GitHub Pages yayını",
+      "ajan": "22",
+      "kilometreTasi": "K0",
+      "durum": "soru",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        ".github/"
+      ],
+      "bittiOlcutu": "Canlı adres açılıyor ve surum.json 0.1.0 gösteriyor",
+      "deneme": 0,
+      "notlar": "S-001: GitHub aracı kurulu değil, giriş yapılmadı"
+    },
+    {
+      "id": "I-007",
+      "baslik": "Oyun adı çakışma araştırması (Glif Kasası / Glyph Vault)",
+      "ajan": "34",
+      "kilometreTasi": "K0",
+      "durum": "bekliyor",
+      "oncelik": 3,
+      "bagimlilik": [],
+      "dosyalar": [
+        "magaza/ad-denetimi.md"
+      ],
+      "bittiOlcutu": "Mağazalarda ve web'de arama; kaynaklarıyla rapor; çakışma varsa 5 alternatif",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-010",
+      "baslik": "Fizik dünyası: makine gövdesi, itici, para cisimleri, düşme algılama",
+      "ajan": "11",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/fizik/"
+      ],
+      "bittiOlcutu": "fizik.test.ts geçiyor: kayıp 0, patlama yok",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-011",
+      "baslik": "Sahne: kamera, ışık, parlama, ekran ölçekleme",
+      "ajan": "12",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/sahne/"
+      ],
+      "bittiOlcutu": "390x844'te makine ve kasa görünüyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-012",
+      "baslik": "Bırakma ve dökülme akışı, kasa",
+      "ajan": "13",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/oynanis/",
+        "oyun/src/ilerleme/"
+      ],
+      "bittiOlcutu": "Bot: ~100 para/dk dökülme, ilk 20 sn içinde kasaya giriş",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-013",
+      "baslik": "1. aile glif parası dokusu",
+      "ajan": "24",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "sanat/glifler/"
+      ],
+      "bittiOlcutu": "Glif özgün; onaylı tohum listesinden",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-014",
+      "baslik": "İlk Kasa makinesinin görünümü",
+      "ajan": "25",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "sanat/makineler/"
+      ],
+      "bittiOlcutu": "Gövde fizik ölçüleriyle örtüşüyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-015",
+      "baslik": "Efektler: kıvılcım, sarsıntı, ağır çekim, sayaç",
+      "ajan": "26",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/efekt/"
+      ],
+      "bittiOlcutu": "Hareket azaltma ayarına uyuyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-016",
+      "baslik": "Metal sesleri ve ses sınırlayıcı",
+      "ajan": "17",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/ses/"
+      ],
+      "bittiOlcutu": "Ses dosyası yok; aynı anda ≤16 ses",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-017",
+      "baslik": "Oyun üstü arayüz ve TR/EN dil dosyaları",
+      "ajan": "16",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/arayuz/",
+        "oyun/src/dil/"
+      ],
+      "bittiOlcutu": "Metinler dil dosyasında; dil.test.ts geçiyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-018",
+      "baslik": "Oynanış botu ilk sürüm",
+      "ajan": "29",
+      "kilometreTasi": "K1",
+      "durum": "bitti",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "test/bot/"
+      ],
+      "bittiOlcutu": "npm run bot dakika başına kasa ve kare süresi raporluyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-019",
+      "baslik": "His incelemesi: gerçek telefonda ekran kaydı, ayar önerileri",
+      "ajan": "05",
+      "kilometreTasi": "K1",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [
+        "I-020"
+      ],
+      "dosyalar": [
+        "tasarim/cekirdek.md"
+      ],
+      "bittiOlcutu": "Ajan 05 ve 23 onayı; bölüm 2.4",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-020",
+      "baslik": "Performans ölçümü: orta Android telefonda kare süresi ve yükleme",
+      "ajan": "18",
+      "kilometreTasi": "K1",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "test/performans/"
+      ],
+      "bittiOlcutu": "?olcum ile fps; 60 hedef, en kötü 45; sonuç raporu",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-021",
+      "baslik": "Etkin cisim uyutma: itici temas zincirini kesecek yöntem araştır",
+      "ajan": "11",
+      "kilometreTasi": "K1",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/fizik/"
+      ],
+      "bittiOlcutu": "Bot ölçümünde uyanık para oranı < %60, dökülme hızı düşmeden",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-022",
+      "baslik": "Paket boyutu: Rapier'i ayrı .wasm ile yükleme ve kod bölme",
+      "ajan": "18",
+      "kilometreTasi": "K4",
+      "durum": "bekliyor",
+      "oncelik": 3,
+      "bagimlilik": [],
+      "dosyalar": [
+        "vite.config.ts",
+        "oyun/src/fizik/"
+      ],
+      "bittiOlcutu": "İlk yükleme < 2,5 MB sıkıştırılmış; ilk etkileşim < 3 sn",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-030",
+      "baslik": "Ekonomi tabloları v1: para değeri, stok, dolum süresi",
+      "ajan": "06",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "tasarim/ekonomi/"
+      ],
+      "bittiOlcutu": "tasarim/ekonomi/*.json; bot ile ilk gün eğrisi",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-031",
+      "baslik": "Para stoğu ve zamanla dolum",
+      "ajan": "14",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [
+        "I-030"
+      ],
+      "dosyalar": [
+        "oyun/src/ilerleme/"
+      ],
+      "bittiOlcutu": "Stok biter, zamanla dolar; testli",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-032",
+      "baslik": "Kapılar: x2, bölücü, dönüştürücü, yükseltici",
+      "ajan": "13",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [
+        "I-034"
+      ],
+      "dosyalar": [
+        "oyun/src/oynanis/",
+        "tasarim/makineler/"
+      ],
+      "bittiOlcutu": "Kapı verisi makine JSON'ından; her kapı birim testli",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-033",
+      "baslik": "Birleşme algılama (aynı glif + kademe, 3 para)",
+      "ajan": "13",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/oynanis/"
+      ],
+      "bittiOlcutu": "Birleşme testli; görsel ve ses olayı",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-034",
+      "baslik": "glifler.json: 6 aile, 60 para, 12 güç parası",
+      "ajan": "07",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "tasarim/glifler.json"
+      ],
+      "bittiOlcutu": "Her aile renk/metal/ışıma/ses; her para kademe/değer/boyut",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-035",
+      "baslik": "Öğütücü ve glif tozu",
+      "ajan": "13",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/oynanis/",
+        "oyun/src/ilerleme/"
+      ],
+      "bittiOlcutu": "Yan düşen para toz verir; kasada görünür",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-036",
+      "baslik": "IndexedDB kayıt, şema v1, geçiş altyapısı",
+      "ajan": "15",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 5,
+      "bagimlilik": [],
+      "dosyalar": [
+        "oyun/src/kayit/"
+      ],
+      "bittiOlcutu": "Kayıt/yükleme testli; bozuk kayıt kurtarılıyor",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-037",
+      "baslik": "Yükseltmeler v1 (itici hızı, para değeri, bırakma hızı, stok)",
+      "ajan": "14",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 4,
+      "bagimlilik": [
+        "I-030"
+      ],
+      "dosyalar": [
+        "oyun/src/ilerleme/"
+      ],
+      "bittiOlcutu": "Fiyatlar ekonomi tablosundan; satın alma testli",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-038",
+      "baslik": "Dünya metinleri: gliflerin kökeni, İlk Kasa'nın hikâyesi",
+      "ajan": "10",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 2,
+      "bagimlilik": [],
+      "dosyalar": [
+        "tasarim/dunya.md"
+      ],
+      "bittiOlcutu": "Kısa, 13+, dil dosyasına geçmiş",
+      "deneme": 0,
+      "notlar": ""
+    },
+    {
+      "id": "I-039",
+      "baslik": "Uyumluluk ilk araştırması: kumar benzetimi sınırı, yaş derecelendirmesi",
+      "ajan": "36",
+      "kilometreTasi": "K2",
+      "durum": "bekliyor",
+      "oncelik": 3,
+      "bagimlilik": [],
+      "dosyalar": [
+        "magaza/uyumluluk/"
+      ],
+      "bittiOlcutu": "Resmi kaynak bağlantılarıyla rapor",
+      "deneme": 0,
+      "notlar": ""
+    }
+  ]
+}

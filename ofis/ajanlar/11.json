@@ -1,0 +1,20 @@
+{
+  "no": "11",
+  "ad": "Fizik Mühendisi",
+  "oda": "muhendislik",
+  "dosya": ".claude/agents/a11-fizik-muhendisi.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-010",
+        "baslik": "Fizik dünyası"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Kayıp 0; adım 1/60, yumuşak CCD"
+    }
+  ]
+}

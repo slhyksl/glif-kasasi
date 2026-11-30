@@ -1,0 +1,20 @@
+{
+  "no": "01",
+  "ad": "Orkestra Şefi",
+  "oda": "yonetim",
+  "dosya": ".claude/agents/a01-orkestra-sefi.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-000",
+        "baslik": "Kurulum oturumunu yönetti"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Varsayılanlarla K0 ve K1 çekirdeği"
+    }
+  ]
+}

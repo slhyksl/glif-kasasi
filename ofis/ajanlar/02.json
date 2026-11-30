@@ -1,0 +1,20 @@
+{
+  "no": "02",
+  "ad": "Yapımcı",
+  "oda": "yonetim",
+  "dosya": ".claude/agents/a02-yapimci.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-000",
+        "baslik": "İş listesi"
+      },
+      "durum": "tamamlandı",
+      "ozet": "31 iş; K0–K2"
+    }
+  ]
+}

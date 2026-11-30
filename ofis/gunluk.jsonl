@@ -1,0 +1,20 @@
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "01", "tur": "bilgi", "mesaj": "Kurulum oturumu başladı: K0"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "04", "tur": "bitir", "mesaj": "Klasör yapısı, CLAUDE.md ve mimari belge yazıldı"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "38", "tur": "bitir", "mesaj": "38 ajan tanım dosyası oluşturuldu"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "22", "tur": "bitir", "mesaj": "Paketler kuruldu: three 0.187, rapier 0.21, vite 8.4, typescript 7.0, vitest 5.1"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "11", "tur": "bitir", "mesaj": "Fizik dünyası: zemin, duvarlar, itici raf, para cisimleri"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "11", "tur": "devir", "mesaj": "Para konumlarını çizim için Ajan 12'ye devretti", "kime": "12"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "13", "tur": "bitir", "mesaj": "Bırakma, başlangıç dizilimi, dökülme ve kasa akışı"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "28", "tur": "hata", "mesaj": "Fizik testi kaldı: 60 sn'de kasaya yalnızca 18 para (beklenen > 30)"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "29", "tur": "bitir", "mesaj": "Oynanış botu 8 ayar denedi; seçilen ayarla dökülme ~100/dk, kayıp 0"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "08", "tur": "karar", "mesaj": "İtici raf kısaltıldı, strok büyütüldü"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "28", "tur": "bitir", "mesaj": "Birim testleri: 17/17 geçti"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "12", "tur": "bitir", "mesaj": "Sahne, kamera, ışık ve parlama; ekran görüntüsüyle denetlendi"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "24", "tur": "karar", "mesaj": "Harfe benzeyen glif (tohum 17) çıkarıldı; onaylı tohum listesi"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "24", "tur": "devir", "mesaj": "Para dokusu Ajan 23 onayına gönderildi", "kime": "23"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "17", "tur": "bitir", "mesaj": "Metal çarpma, kasa, öğütücü ve büyük dökülme sesleri"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "26", "tur": "bitir", "mesaj": "Kıvılcım, sarsıntı, ağır çekim, sayaç"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "37", "tur": "bitir", "mesaj": "Sanal ofis ve bekçi hazır"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "22", "tur": "bitir", "mesaj": "Derleme başarılı; GitHub yayını kullanıcı girişini bekliyor (S-001)"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "38", "tur": "bitir", "mesaj": "Döngü 1 raporu ve Öğrendiklerim güncellendi"}
+{"zaman": "2026-11-30T17:30:00+03:00", "ajan": "01", "tur": "bilgi", "mesaj": "Kurulum oturumu bitti; stüdyo bekçi ile sürecek"}

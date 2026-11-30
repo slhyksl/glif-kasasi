@@ -1,0 +1,20 @@
+{
+  "no": "37",
+  "ad": "Sanal Ofis Geliştiricisi",
+  "oda": "hizmetler",
+  "dosya": ".claude/agents/a37-sanal-ofis-gelistiricisi.md",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-11-30T17:30:00+03:00",
+      "is": {
+        "id": "I-003",
+        "baslik": "Sanal ofis ve bekçi"
+      },
+      "durum": "tamamlandı",
+      "ozet": "4777 kapısı, piksel ofis"
+    }
+  ]
+}

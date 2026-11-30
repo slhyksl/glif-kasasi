@@ -1,0 +1,27 @@
+{
+  "dongu": 1,
+  "oyunSurumu": "0.1.0",
+  "kilometreTasi": "K1",
+  "ilerleme": {
+    "K0": 85,
+    "K1": 75,
+    "K2": 0,
+    "K3": 0,
+    "K4": 0,
+    "K5": 0,
+    "K6": 0
+  },
+  "sonTest": {
+    "gecen": 17,
+    "kalan": 0,
+    "zaman": "2026-11-30T17:30:00+03:00"
+  },
+  "sonDerleme": {
+    "durum": "basarili",
+    "zaman": "2026-11-30T17:30:00+03:00"
+  },
+  "canliAdres": null,
+  "studyo": "beklemede",
+  "guncelleme": "2026-11-30T17:30:00+03:00",
+  "not": "Kurulum oturumu bitti. Stüdyo, bekçi başlatılınca kaldığı yerden sürer."
+}
