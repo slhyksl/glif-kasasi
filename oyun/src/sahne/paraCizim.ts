@@ -14,7 +14,7 @@ import type { ParaCismi } from '../fizik/dunya';
 import { paraDokulariUret, ONAYLI_TOHUMLAR } from '../../../sanat/glifler/glifDoku';
 
 /** K1: tek aile. Aile renkleri K3'te tasarim/glifler.json'dan gelecek. Örnek rengi malzeme rengini çarpar. */
-const PARA_METALI = '#e0a640';
+const PARA_METALI = '#d9982a';
 const AILE_RENKLERI = ['#ffffff', '#7af0ff', '#c79bff', '#7dffb0', '#ff9b7a', '#e8e8f0'];
 const AILE_ISIMA = ['#3df5ff', '#ffd27a', '#ff6bd6', '#3dff9a', '#ffb13d', '#9fb4ff'];
 
@@ -35,10 +35,11 @@ export class ParaCizim {
       emissive: AILE_ISIMA[0],
       emissiveMap: d.isima,
       emissiveIntensity: 1.8,
-      metalness: 1,
-      roughness: 0.34,
+      metalness: 0.92,
+      roughness: 0.42,
+      envMapIntensity: 0.45,
     });
-    const kenar = new MeshStandardMaterial({ color: PARA_METALI, map: d.kenar, metalness: 1, roughness: 0.38 });
+    const kenar = new MeshStandardMaterial({ color: PARA_METALI, map: d.kenar, metalness: 0.92, roughness: 0.4, envMapIntensity: 0.5 });
     // CylinderGeometry grupları: 0 yan, 1 üst, 2 alt
     this.mesh = new InstancedMesh(geo, [kenar, yuz, yuz], kapasite);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);

@@ -97,7 +97,7 @@ export class Sahne {
     sol.position.set(-o.genislik / 2 - 0.5, 3.5, -1);
     const sag = new PointLight(t.ikincil, 18, 14, 1.8);
     sag.position.set(o.genislik / 2 + 0.5, 3.5, -2.5);
-    const kasa = new PointLight(t.kasa, 6, 6, 1.6);
+    const kasa = new PointLight(t.kasa, 3, 6, 1.6);
     kasa.position.set(0, 1.2, o.zeminOnZ + 1.6);
     this.sahne.add(sol, sag, kasa);
   }
