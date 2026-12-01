@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.4.1 — 2026-12-01
+- Glif Patlaması: arka kadran kasaya giren paralarla dolan bir göstergeye dönüştü; 100 parada 9 saniye ×2 kazanç ve üstten para yağmuru. Ödül hep aynı, rastgelelik yok.
+- Nişan: bırakma kılavuzu paranın varacağı kapının rengini alır; art arda kapı isabetleri seri bonusu verir (3/5/10'da ×1,1/×1,2/×1,35).
+
 ## 0.4.0 — 2026-12-01
 - Glif Albümü (Görevler panelinde Albüm sekmesi): 6 aile × 10 kademe, 60 yuva; ilk kez oluşan her para albüme girer.
 - Yeni aileler toplam kazanç ve tozla sırayla açılır, bırakılan paralara karışır; aile ve satır tamamlama ödülleri, tozla cila.

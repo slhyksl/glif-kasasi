@@ -397,6 +397,8 @@ export function nisArkaDokusu(tema: Tema): CanvasTexture {
 /**
  * Döner kadran halkası (toplamalı karışım, düşük opaklıkla kullanılır).
  * Kasa kapısı kadranı: çentikler + rakam yerine uydurma glifler. Mistik/dini bir düzen yok.
+ * 'dis' (Ajan 13, tur 4): çentikler dokuda değil, Glif Patlaması göstergesinde (gosterge.ts) dolar; doku yalnızca
+ * göstergeyi çevreleyen iki halkayı ve içerideki glif sırasını taşır.
  */
 export function kadranDokusu(tema: Tema, tur: 'dis' | 'ic' | 'zemin'): CanvasTexture {
   const S = tur === 'ic' ? 256 : 512;
@@ -409,13 +411,13 @@ export function kadranDokusu(tema: Tema, tur: 'dis' | 'ic' | 'zemin'): CanvasTex
     g.strokeStyle = renk;
     g.globalAlpha = 0.55;
     g.lineWidth = S * 0.006;
-    for (const rr of [0.97, 0.9, 0.7]) {
+    for (const rr of tur === 'dis' ? [0.95, 0.72] : [0.97, 0.9, 0.7]) {
       g.beginPath();
       g.arc(m, m, m * rr, 0, Math.PI * 2);
       g.stroke();
     }
-    // çentikler: her 4.'sü uzun
-    const n = 96;
+    // çentikler: her 4.'sü uzun (yalnızca zemin kadranında; arka kadranda göstergenin çentikleri var)
+    const n = tur === 'zemin' ? 96 : 0;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
       const uzun = k % 4 === 0;
@@ -436,7 +438,8 @@ export function kadranDokusu(tema: Tema, tur: 'dis' | 'ic' | 'zemin'): CanvasTex
       g.fillStyle = g.strokeStyle;
       g.globalAlpha = 0.7;
       g.lineWidth = S * 0.006;
-      glifCiz(g, ONAYLI_TOHUMLAR[k % ONAYLI_TOHUMLAR.length], m + Math.cos(a) * m * 0.76, m + Math.sin(a) * m * 0.76, S * 0.035, a + Math.PI / 2);
+      const gr = tur === 'dis' ? 0.63 : 0.76;
+      glifCiz(g, ONAYLI_TOHUMLAR[k % ONAYLI_TOHUMLAR.length], m + Math.cos(a) * m * gr, m + Math.sin(a) * m * gr, S * 0.035, a + Math.PI / 2);
     }
   } else {
     // iç halka: yarım ay biçimli sürgü dişleri + ortada büyük glif

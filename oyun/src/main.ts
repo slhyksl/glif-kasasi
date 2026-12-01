@@ -14,6 +14,7 @@ import { Parcaciklar } from './efekt/parcacik';
 import { Sarsinti } from './efekt/sarsinti';
 import { AgirCekim } from './efekt/agirCekim';
 import { Ses } from './ses/ses';
+import { OynanisEfekti } from './efekt/oynanisEfekti';
 import { Hud } from './arayuz/hud';
 import { Magaza, type KartBilgisi } from './arayuz/magaza';
 import { GorevPaneli, type GorevSekmesi } from './arayuz/gorevPaneli';
@@ -202,6 +203,13 @@ async function basla(): Promise<void> {
     },
   });
 
+  // Glif Patlaması ve nişan serisi (Ajan 13): olaylar doğrudan MakineOyunu'na bağlanır
+  const oynanisEfekti = new OynanisEfekti({
+    oyun: oturum.oyun, gorunum, parcacik, sarsinti, ses, kilavuz, kapiCizim,
+    kasaRengi: makine.tema.kasa, birakmaZ: makine.birakma.z, afis: (m, r) => hud.afis(m, r), titret,
+  });
+  oturum.oyun.ekOlaylar = oynanisEfekti.olaylar;
+
   const kapiSayisi = (sv: number) => makine.kapilar.filter((k) => k.gerekenSeviye <= sv).length;
   const kartBilgisi = (): KartBilgisi[] => {
     const sv = oturum.yukseltmeler.seviyeler;
@@ -337,6 +345,7 @@ async function basla(): Promise<void> {
   const birakDene = () => {
     const sonuc = oturum.birak(hedefX);
     if (sonuc === 'tamam') {
+      oturum.oyun.oyuncuBirakti();
       if (ilkBirakma) {
         ilkBirakma = false;
         hud.ipucuGizle();
@@ -384,7 +393,31 @@ async function basla(): Promise<void> {
         kayip: oturum.oyun.kayipSayisi,
         birlesme: oturum.oyun.birlesmeSayisi,
         stok: oturum.stok.mevcut,
+        seri: oturum.oyun.seri.sayi,
+        enIyiSeri: oturum.oyun.seri.enIyi,
+        patlamaDolum: oturum.oyun.patlama.dolum,
+        patlamaKalan: oturum.oyun.patlama.kalan,
       }),
+      /** Test: Glif Patlaması göstergesini doldurur (patlama hemen başlar). */
+      patlamaDoldur: () => oturum.oyun.patlamaBaslat(),
+      /** Test: göstergeye n para ekler (patlamaya yakın görüntü için). */
+      gostergeEkle: (n: number) => {
+        for (let i = 0; i < n; i++) if (oturum.oyun.patlama.paraGirdi()) oynanisEfekti.olaylar.glifPatlamasi?.(0, oturum.oyun.patlama.ayar.carpan);
+      },
+      /** Test: şu an bir açık kapıyla hizalı x'i bulup oyuncu gibi bırakır (seriye sayılır; birak=false: yalnız nişan alır). */
+      nisanliBirak: (birakilsin = true, tercihX = -99) => {
+        const b = makine.birakma;
+        let en: number | null = null;
+        for (let i = 0; i <= 40; i++) {
+          const x = b.xMin + ((b.xMax - b.xMin) * i) / 40;
+          if (oturum.oyun.nisanKapisi(x) && (en === null || Math.abs(x - tercihX) < Math.abs(en - tercihX))) en = x;
+        }
+        if (en === null) return null;
+        hedefX = en;
+        kilavuz.hedef(en, true);
+        if (birakilsin) birakDene();
+        return en;
+      },
       paraVer: (n: number) => oturum.kasa.kazancEkle(n),
       tozVer: (n: number) => oturum.kasa.tozEkle(n),
       magazaAc: () => magaza?.ac(),
@@ -457,12 +490,13 @@ async function basla(): Promise<void> {
     gorunum.itici.position.z = oturum.fizik.iticiZ;
     if (oturum.oyun.miknatisEtkin) gorunum.kasaIsigi(gercekDt * 3);
     gorunum.guncelle(gercekDt);
+    oynanisEfekti.guncelle(hedefX);
     kilavuz.guncelle(gercekDt);
     parcacik.guncelle(gercekDt * olcek);
     hud.kasaAyarla(oturum.kasa.bakiye);
     hud.tozAyarla(oturum.kasa.toz);
     hud.stokAyarla(oturum.stok.mevcut, oturum.stok.kapasite, oturum.stok.dolumOrani, oturum.bedavaKalan > 0);
-    hud.durumYazisi(oturum.oyun.miknatisEtkin ? t('hud.miknatis') : null);
+    hud.durumYazisi(oturum.oyun.miknatisEtkin ? t('hud.miknatis') : oynanisEfekti.durumMetni());
     rozetSayaci -= gercekDt;
     if (rozetSayaci <= 0) {
       rozetSayaci = 0.4;

@@ -21,6 +21,10 @@ import type { KapiTanim } from '../veri';
 import { kapiAcik, kapiX } from '../oynanis/kapilar';
 
 const RENK: Record<KapiTanim['tur'], string> = { x2: '#3df5ff', x3: '#ffcf5a', yukseltici: '#c77dff' };
+/** Kapı türünün rengi (kılavuz nişan rengi ve efektler de bunu kullanır). */
+export function kapiRengi(tur: KapiTanim['tur']): string {
+  return RENK[tur];
+}
 const KILITLI = new Color('#4a5272');
 const YUKSEKLIK = 0.5;
 const ACILMA_SURESI = 0.9;
@@ -36,6 +40,45 @@ interface Unlem {
   malz: MeshBasicMaterial;
   t: number;
   y0: number;
+}
+
+/** Ajan 13 — Seri yazısı ("SERİ 3" + eşikte "+%10 değer"): kapının üstünde yaylanarak çıkar, yükselip söner. */
+interface SeriYazisi {
+  mesh: Mesh;
+  malz: MeshBasicMaterial;
+  tuval: HTMLCanvasElement;
+  doku: CanvasTexture;
+  t: number;
+  sure: number;
+  y0: number;
+  esik: boolean;
+}
+const SERI_G = 1.9;
+const SERI_Y = 0.95;
+
+function seriCiz(y: SeriYazisi, renk: string, ust: string, alt: string | null): void {
+  const g = y.tuval.getContext('2d') as CanvasRenderingContext2D;
+  g.clearRect(0, 0, 256, 128);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  const acik = new Color(renk).lerp(new Color('#ffffff'), 0.5).getStyle();
+  const satir = (metin: string, boy: number, cy: number, dolgu: string) => {
+    g.font = `900 ${boy}px system-ui, sans-serif`;
+    // dar tuvale sığdır
+    const w = g.measureText(metin).width;
+    if (w > 236) g.font = `900 ${Math.floor((boy * 236) / w)}px system-ui, sans-serif`;
+    g.lineWidth = Math.max(8, boy * 0.2);
+    g.strokeStyle = 'rgba(5,6,13,0.92)';
+    g.strokeText(metin, 128, cy);
+    g.fillStyle = dolgu;
+    g.fillText(metin, 128, cy);
+  };
+  if (alt) {
+    satir(ust, 60, 46, acik);
+    satir(alt, 34, 100, renk);
+  } else satir(ust, 52, 64, acik);
+  y.doku.needsUpdate = true;
 }
 
 interface KapiGorunumu {
@@ -221,6 +264,10 @@ export class KapiCizim {
   readonly grup = new Group();
   private readonly kapilar: KapiGorunumu[] = [];
   private zaman = 0;
+  private readonly seriYazilari: SeriYazisi[] = [];
+  private seriSira = 0;
+  /** Bu karede seri yazısı çıkan kapı: aynı geçişin "×2!" yazısı bastırılır (üst üste binmesin). */
+  private seriBastir: string | null = null;
 
   constructor(kapilar: KapiTanim[], z: number) {
     const okTemel = okDokusu();
@@ -294,12 +341,51 @@ export class KapiCizim {
     }
   }
 
+  /** Ajan 13 — Seri yazısı kapının üstünde. esik: bonus seviyesine ulaşıldı (daha büyük, alt satırda bonus). */
+  seriGoster(id: string, ust: string, alt: string | null, esik: boolean): void {
+    const g = this.kapilar.find((x) => x.k.id === id);
+    if (!g) return;
+    if (!this.seriYazilari.length) {
+      const geo = new PlaneGeometry(SERI_G, SERI_Y);
+      for (let i = 0; i < 3; i++) {
+        const tuval = document.createElement('canvas');
+        tuval.width = 256;
+        tuval.height = 128;
+        const doku = new CanvasTexture(tuval);
+        doku.colorSpace = SRGBColorSpace;
+        const malz = new MeshBasicMaterial({ map: doku, transparent: true, opacity: 0, depthWrite: false });
+        const mesh = new Mesh(geo, malz);
+        mesh.rotation.x = ETIKET_EGIM;
+        mesh.visible = false;
+        mesh.renderOrder = 3;
+        this.grup.add(mesh);
+        this.seriYazilari.push({ mesh, malz, tuval, doku, t: 1, sure: 1, y0: 0, esik: false });
+      }
+    }
+    // önceki yazılar hızla söner (aynı kapıda art arda çıkınca üst üste binmesin)
+    for (const o of this.seriYazilari) if (o.t < 1) o.t = Math.max(o.t, 0.8);
+    const y = this.seriYazilari[this.seriSira];
+    this.seriSira = (this.seriSira + 1) % this.seriYazilari.length;
+    seriCiz(y, RENK[g.k.tur], ust, alt);
+    y.t = 0;
+    y.esik = esik;
+    y.sure = esik ? 1.5 : 0.9;
+    y.y0 = g.grup.position.y + ETIKET_KONUM_Y + 0.55;
+    y.mesh.position.set(g.grup.position.x, y.y0, g.grup.position.z + 0.15);
+    y.mesh.visible = true;
+    this.seriBastir = id;
+  }
+
   /** Bir para kapıdan geçince kapı kısa süre parlar ve çerçevesinden dışa bir dalga yayılır. */
   parlat(id: string): void {
     const g = this.kapilar.find((x) => x.k.id === id);
     if (!g) return;
     g.parlama = 1;
     g.dalgaT = 0;
+    if (this.seriBastir === id) {
+      this.seriBastir = null;
+      return;
+    }
     // kapının üstünde kısa "×2!" yazısı (kapının o anki yerinde kalır, yükselip söner)
     const u = g.unlemler[g.unlemSira];
     g.unlemSira = (g.unlemSira + 1) % g.unlemler.length;
@@ -311,6 +397,19 @@ export class KapiCizim {
 
   guncelle(t: number, dt: number, kapiSeviyesi: number, genislikCarpani: number): void {
     this.zaman += dt;
+    this.seriBastir = null;
+    for (const y of this.seriYazilari) {
+      if (y.t >= 1) continue;
+      y.t = Math.min(1, y.t + dt / y.sure);
+      // yaylanarak büyür (eşikte daha çok), yükselir; eşikte hafifçe sallanır; son üçte birde söner
+      const a = Math.min(1, y.t / 0.22);
+      const tepe = y.esik ? 1.25 : 1.0;
+      y.mesh.scale.setScalar((0.5 + (tepe - 0.5) * yay(a)) * (y.esik ? 1.15 : 0.85));
+      y.mesh.rotation.z = y.esik ? 0.08 * Math.sin(y.t * 22) * (1 - y.t) : 0;
+      y.mesh.position.y = y.y0 + (y.esik ? 0.45 : 0.55) * (1 - (1 - y.t) * (1 - y.t));
+      y.malz.opacity = y.t < 0.66 ? 1 : 1 - (y.t - 0.66) / 0.34;
+      y.mesh.visible = y.t < 1;
+    }
     for (const g of this.kapilar) {
       for (const u of g.unlemler) {
         if (u.t >= 1) continue;

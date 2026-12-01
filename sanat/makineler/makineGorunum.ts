@@ -36,6 +36,8 @@ import {
 import { KovalayanIsiklar, Percinler, Profiller } from './susler';
 import { ParaYigini } from './yigin';
 import { ortamKur } from './ortam';
+import { GlifGostergesi } from './gosterge';
+import { PATLAMA } from '../../oyun/src/oynanis/patlama';
 
 export interface MakineGorunumu {
   grup: Group;
@@ -46,6 +48,13 @@ export interface MakineGorunumu {
    * yığından para fıskiyesi ve yüzeyde halka dalgası.
    */
   kasaIsigi(guc: number): void;
+  /** Ajan 13 — Glif Patlaması göstergesi: oran 0..1 (doluluk ya da patlamada kalan süre), etkin: patlama sürüyor. */
+  gostergeAyarla(oran: number, etkin: boolean): void;
+  /** Gösterge doldu: çentik halkası dışa açılır, ince halka dalgası yayılır. */
+  gostergePatla(): void;
+  /** Göstergenin merkezi ve yarıçapı (dünya), efektler için. */
+  readonly gostergeMerkez: Vector3;
+  readonly gostergeYaricap: number;
   guncelle(dt: number): void;
 }
 
@@ -170,7 +179,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const baslik = new Mesh(new PlaneGeometry(2 * nisYarim, ustY - nisUst), desenMalz(baslikDokusu(t), 0.55, 0.6, 0.45));
   baslik.position.set(0, (nisUst + ustY) / 2, arkaZ + 0.003);
   grup.add(baslik);
-  // vitrinin arka duvarı (ışıksız, koyu) ve önünde dönen kasa kadranı
+  // vitrinin arka duvarı (ışıksız, koyu) ve önünde SABİT kasa kadranı + Glif Patlaması göstergesi (Ajan 13)
   const nisArka = new Mesh(new PlaneGeometry(2 * nisYarim, nisUst - nisAlt), new MeshBasicMaterial({ map: nisArkaDokusu(t) }));
   nisArka.position.set(0, nisOrtaY, arkaZ - nisDerin);
   grup.add(nisArka);
@@ -184,6 +193,13 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const icKadran = new Mesh(new PlaneGeometry(kadranR * 1.05, kadranR * 1.05), icKadranMalz);
   icKadran.position.set(0, kadranY, arkaZ - nisDerin + 0.05);
   grup.add(icKadran);
+  const gosterge = new GlifGostergesi(kadranR, PATLAMA.centik, { bos: '#5a6890', dolu: t.neon, patlama: t.kasa }, hiz);
+  gosterge.mesh.position.set(0, kadranY, arkaZ - nisDerin + 0.04);
+  grup.add(gosterge.mesh);
+  const gostergeMerkez = new Vector3(0, kadranY, arkaZ - nisDerin + 0.1);
+  let gostergeOran = 0;
+  let gostergeEtkin = false;
+  let gostergeVurus = 0;
   // vitrin camı: çok hafif yansıma çizgileri
   const camOn = new Mesh(
     new PlaneGeometry(2 * nisYarim, nisUst - nisAlt),
@@ -375,14 +391,29 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
         yigin.sicrat(guc >= 0.5 ? 3 : 1, -W / 2 + 0.6, W / 2 - 0.6, -1.45, tArka + 0.35, camArka - 0.25, 0.95, 0.3);
       }
     },
+    gostergeAyarla(oran: number, etkin: boolean) {
+      gostergeOran = oran;
+      gostergeEtkin = etkin;
+      gosterge.ayarla(oran, etkin);
+    },
+    gostergePatla() {
+      gosterge.patla();
+      gostergeVurus = 1;
+    },
+    gostergeMerkez,
+    gostergeYaricap: kadranR,
     guncelle(dt: number) {
       zaman += dt * hiz;
       isik = Math.max(0, isik - dt * 2.2);
       agizMalz.opacity = 0.03 + isik * 0.12;
       onSerit.material.emissiveIntensity = 1.2 + isik * 0.6;
-      disKadran.rotation.z = zaman * 0.045;
-      icKadran.rotation.z = -zaman * 0.08;
-      icKadranMalz.opacity = 0.21 + 0.05 * Math.sin(zaman * 0.8);
+      // Kadran dönmez (sabit gösterge). İç glif doldukça belirginleşir; patlamada bir kez yaylanır, sürerken nefes alır.
+      gosterge.guncelle(dt);
+      gostergeVurus = Math.max(0, gostergeVurus - dt / 0.7);
+      const dolu = gostergeEtkin ? 1 : gostergeOran;
+      icKadranMalz.opacity = 0.15 + 0.13 * dolu + 0.03 * Math.sin(zaman * (gostergeEtkin ? 4 : 0.8));
+      const v = gostergeVurus;
+      icKadran.scale.setScalar(1 + 0.22 * Math.sin(Math.PI * v) * v + (gostergeEtkin ? 0.03 * Math.sin(zaman * 4) : 0));
       if (dalgaT >= 0) {
         dalgaT += dt / 0.9;
         if (dalgaT >= 1) {

@@ -1,8 +1,8 @@
 {
-  "surum": "0.4.0",
+  "surum": "0.4.1",
   "tarih": "2026-12-01",
   "ozet": {
-    "tr": "Glif Albümü: 6 aile × 10 kademe, aileler kazanç ve tozla açılıyor, aile ve satır ödülleri, cila.",
-    "en": "Glyph Album: 6 families × 10 tiers, families unlock with earnings and dust, family and row rewards, polish."
+    "tr": "Glif Patlaması: kasaya giren paralarla dolan kadran, dolunca 9 sn ×2 ve para yağmuru. Nişan serisi: kapıya art arda isabet değer bonusu verir.",
+    "en": "Glyph Burst: a dial that fills as coins enter the vault, then 9 s of ×2 and a coin shower. Aim streak: consecutive gate hits give a value bonus."
   }
 }

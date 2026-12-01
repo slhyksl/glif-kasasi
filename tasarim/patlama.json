@@ -1,0 +1,29 @@
+{
+  "_aciklama": "Ajan 13 — Glif Patlaması (sabit doluluk göstergesi) ve nişan serisi. Rastgelelik YOK: eşik, süre, çarpan ve bonuslar sabittir ve oyuncuya açıklanır.",
+  "gosterge": {
+    "hedefPara": 100,
+    "centik": 50,
+    "_gerekce": "Tempo ölçümü (Oturum, 240 sn, stok bitene dek 0,18 sn'de bir rastgele x bırakma, 2 tohum): kasaya ilk 60 sn'de ~55–120, sonra dakikada ~35–50 para girer. 100 para: ilk patlama ilk 1–1,5 dakikada (yeni oyuncu büyük anı erken görür), sonra yükseltmesiz ~2–2,5 dakikada bir. Yükseltmeler (dolum, kapasite, kapı) akışı artırdıkça patlama kendiliğinden sıklaşır; eşik sabit kalır ki oyuncu ne zaman geleceğini bilsin. 50 çentik: her çentik 2 para, kadran boyunda göz tek tek ayırt edebilir."
+  },
+  "patlama": {
+    "sure": 9,
+    "carpan": 2,
+    "yagmurAdet": 12,
+    "yagmurAralik": 0.1,
+    "_gerekce": "9 sn: dökülme hattının (itici periyodu 2,6 sn) 3 itişi; ×2'nin kasada görünür olmasına yeter, bekleme kadar uzun değil. Para yağmuru 12 para soldan sağa süpürür (konumlar sabit sıra, rastgele değil): ~1,2 sn sürer, iticinin önüne yeni yük koyar ki ×2 süresinde dökülme olsun. Patlama sürerken gösterge dolmaz (zincirleme patlama olmaz), kalan süreyi boşalarak gösterir."
+  },
+  "seri": {
+    "esikler": [
+      { "seri": 3, "carpan": 1.1 },
+      { "seri": 5, "carpan": 1.2 },
+      { "seri": 10, "carpan": 1.35 }
+    ],
+    "yaziEnAz": 2,
+    "_gerekce": "Başlangıçta açık iki kapı bırakma genişliğinin yaklaşık yarısını tarar; rastgele bırakmada isabet ~%50 (3 seri olasılığı ~%12), nişan alınca ~%85 (3 seri ~%60, 10 seri ~%20). 3 = nişanı öğreten kolay ödül, 5 = dikkat, 10 = ustalık. Bonus seri sürdükçe kasaya giren her paraya uygulanır; değer yükseltmesinin bir seviyesi +0,25 olduğundan en yüksek bonus (×1,35) bile ~1,4 seviyeye denk, 'küçük' kalır ve yükseltmeyle çarpılarak geç oyunda da anlamlı olur. Kapıyı kaçıran oyuncu bırakması seriyi sıfırlar; otomatik bırakıcı ve yağmur paraları seriye sayılmaz."
+  },
+  "yedekYazi": {
+    "_not": "Ajan 07 dil dosyalarına 'patlama.afis', 'patlama.durum', 'seri.yazi', 'seri.bonus' anahtarlarını ekleyene dek kullanılır; anahtarlar gelince kod onları okur.",
+    "tr": { "patlama.afis": "GLİF PATLAMASI!", "patlama.durum": "GLİF PATLAMASI ×{n} · {s} sn", "seri.yazi": "SERİ {n}", "seri.bonus": "+%{n} değer" },
+    "en": { "patlama.afis": "GLYPH BURST!", "patlama.durum": "GLYPH BURST ×{n} · {s}s", "seri.yazi": "STREAK {n}", "seri.bonus": "+{n}% value" }
+  }
+}

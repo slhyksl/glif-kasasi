@@ -7,6 +7,8 @@ import { dokulmeYonu } from './dokulme';
 import { kapiAcik, kapiGenisligi, kapidanGectiMi, kapiX, kopyaSayisi } from './kapilar';
 import { baskinAile, birlesmeAnahtari, birlesmeUcluleri, type BirlesmeAdayi } from './birlesme';
 import { gucSec } from './guc';
+import { GlifPatlamasi, yagmurX, type PatlamaOlaylari } from './patlama';
+import { Seri, nisanKapisi } from './seri';
 
 export interface MakineOlaylari {
   kasayaGirdi(deger: number, x: number, z: number): void;
@@ -56,6 +58,12 @@ export class MakineOyunu {
   birlesmeEnAzKademe = 2;
   /** Ajan 07: bırakılan paranın ailesi (Glif Albümü açık aileleri sırayla karıştırır). */
   aileSec: () => number = () => 0;
+  // Glif Patlaması ve nişan serisi (Ajan 13, tur 4). Oturum bu olayları aktarmadığı için main.ts doğrudan bağlar.
+  readonly patlama = new GlifPatlamasi();
+  readonly seri = new Seri();
+  ekOlaylar: PatlamaOlaylari = {};
+  /** Seriye sayılan oyuncu bırakmaları: para kimliği → bırakma anı (fizik zamanı). */
+  private readonly seriTakip = new Map<number, number>();
 
   constructor(
     private readonly fizik: FizikDunyasi,
@@ -162,6 +170,8 @@ export class MakineOyunu {
     this.kare++;
     const t = this.fizik.fizikZamani;
     this.kapilariIsle(t);
+    this.seriTakibiIsle(t);
+    this.patlamaIsle(dt);
     this.gucleriIsle(dt);
     if (this.kare % 3 === 0) this.birlesmeleriIsle();
     this.dusenleriIsle(t);
@@ -185,6 +195,7 @@ export class MakineOyunu {
     for (const { para, kapi, kx } of islemler) {
       if (!this.fizik.paralar.has(para.id)) continue;
       para.gecilenKapilar.push(kapi.id);
+      if (this.seriTakip.delete(para.id)) this.seriIsabet(kapi, kx);
       const pos = para.govde.translation();
       const v = para.govde.linvel();
       let uretilen = 0;
@@ -337,10 +348,11 @@ export class MakineOyunu {
     for (const d of this.dusenler) {
       const yon = dokulmeYonu(d.x, d.z, this.makine.olcu);
       if (yon === 'kasa') {
-        const deger = d.para.deger * this.degerCarpani;
+        const deger = d.para.deger * this.degerCarpani * this.anlikCarpan;
         this.kasa.ekle(deger);
         this.sonDokulmeler.push(t);
         this.olaylar.kasayaGirdi(deger, d.x, d.z);
+        if (this.patlama.paraGirdi()) this.ekOlaylar.glifPatlamasi?.(this.patlama.ayar.sure, this.patlama.ayar.carpan);
       } else if (yon === 'ogutucu') {
         this.ogutucuSayisi++;
         const toz = d.para.kademe * this.tozCarpani;
@@ -360,5 +372,68 @@ export class MakineOyunu {
 
   get miknatisEtkin(): boolean {
     return this.miknatisKalan > 0;
+  }
+
+  // ---------- Glif Patlaması ve nişan serisi ----------
+  /** Kasaya girişlerin anlık ek çarpanı: patlama (×2) ve seri bonusu çarpılır. */
+  get anlikCarpan(): number {
+    return this.patlama.carpan * this.seri.carpan;
+  }
+
+  /**
+   * Oyuncu az önce bir para bıraktı (birak() true döndükten hemen sonra çağrılır): o para seriye sayılır.
+   * Otomatik bırakıcı ve yağmur paraları bunu çağırmaz, seriyi ne artırır ne bozar.
+   */
+  oyuncuBirakti(): void {
+    let son: ParaCismi | null = null;
+    for (const p of this.fizik.paralar.values()) son = p;
+    if (son && this.acikKapilar().length) this.seriTakip.set(son.id, this.fizik.fizikZamani);
+  }
+
+  /** x'ten şimdi bırakılan para hangi açık kapıdan geçer (kılavuz rengi için). */
+  nisanKapisi(x: number): KapiTanim | null {
+    const b = this.makine.birakma;
+    const bx = Math.min(b.xMax, Math.max(b.xMin, x));
+    return nisanKapisi(this.acikKapilar(), bx, this.fizik.fizikZamani, this.ayar.birakma.yukseklik, -1, this.ayar.yerCekimi, this.kapiGenislikCarpani);
+  }
+
+  /** Göstergeyi hemen doldurur ve patlamayı başlatır (test kancası). */
+  patlamaBaslat(): void {
+    if (this.patlama.etkin) return;
+    this.patlama.baslat();
+    this.ekOlaylar.glifPatlamasi?.(this.patlama.ayar.sure, this.patlama.ayar.carpan);
+  }
+
+  private seriIsabet(kapi: KapiTanim, kx: number): void {
+    const esik = this.seri.isabet();
+    this.ekOlaylar.seriArtti?.(this.seri.sayi, kapi, kx, esik);
+  }
+
+  /** Takipteki bırakmalar: en alttaki açık kapının altına kapıdan geçmeden inen bırakma seriyi bozar. */
+  private seriTakibiIsle(t: number): void {
+    if (!this.seriTakip.size) return;
+    let enAltY = Infinity;
+    for (const k of this.acikKapilar()) enAltY = Math.min(enAltY, k.y);
+    for (const [id, dogum] of this.seriTakip) {
+      const p = this.fizik.paralar.get(id);
+      // Kaybolan (birleşen/kaldırılan) ya da uzun süre havada kalan para sayılmaz
+      if (!p || t - dogum > 4) {
+        this.seriTakip.delete(id);
+        continue;
+      }
+      if (p.govde.translation().y < enAltY - 0.3) {
+        this.seriTakip.delete(id);
+        const onceki = this.seri.kacirdi();
+        if (onceki > 0) this.ekOlaylar.seriKirildi?.(onceki);
+      }
+    }
+  }
+
+  /** Patlama süresi ve yağmuru: paralar soldan sağa sabit sırayla, kapılardan geçebilir. */
+  private patlamaIsle(dt: number): void {
+    const cikan = this.patlama.guncelle(dt);
+    if (!cikan.length) return;
+    const b = this.makine.birakma;
+    for (const i of cikan) this.birak(yagmurX(i, this.patlama.ayar.yagmurAdet, b.xMin + 0.3, b.xMax - 0.3), { guc: null, olayYok: true });
   }
 }
