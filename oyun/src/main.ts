@@ -16,6 +16,7 @@ import { AgirCekim } from './efekt/agirCekim';
 import { Ses } from './ses/ses';
 import { Hud } from './arayuz/hud';
 import { Magaza, type KartBilgisi } from './arayuz/magaza';
+import { GorevPaneli, type GorevSekmesi } from './arayuz/gorevPaneli';
 import { KareOlcer } from './performans/olcum';
 import { KayitDeposu } from './kayit/kayit';
 import { YUKSELTME_SIRASI, etkileriHesapla, type Etkiler } from './ilerleme/yukseltme';
@@ -104,11 +105,19 @@ async function basla(): Promise<void> {
   const titret = (ms: number) => {
     const simdi = performance.now();
     if (hareketAzalt || simdi - sonTitresim < 90) return;
+    // Kullanıcı sayfaya hiç dokunmadıysa tarayıcı titreşimi engeller ve konsola hata yazar (B13)
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     sonTitresim = simdi;
     navigator.vibrate?.(ms);
   };
 
   let hud!: Hud;
+  /** Günlük görevin oyuncuya görünen metni (kısa bildirim için). */
+  const gorevAdi = (id: string): string => {
+    const g = oturum.gorev.gorevTanim(id);
+    const hedef = oturum.gorev.durum.gunluk.gorevler.find((x) => x.id === id)?.hedef ?? g?.hedef ?? 0;
+    return g ? t(`gorev.g.${g.olcu}`, { n: sayiBicimle(hedef, sayiBicimi()) }) : id;
+  };
   const oturum = new Oturum(ayar, makine, EKONOMI, {
     kasayaGirdi(deger, x) {
       buKaredeKasa++;
@@ -165,6 +174,14 @@ async function basla(): Promise<void> {
     zamanBasladi(sure, olcek) {
       agirCekim.tetikle(sure, olcek);
     },
+    gorevTamamlandi(idler) {
+      hud.bildirim(t('gorev.tamamlandi', { ad: gorevAdi(idler[idler.length - 1]) }));
+      ses.kapi(2);
+    },
+    basarimAcildi(idler) {
+      hud.bildirim(idler.length === 1 ? t('gorev.basarimAcildi', { ad: t(`basarim.${idler[0]}.ad`) }) : t('gorev.basarimCok', { n: idler.length }));
+      ses.kapi(3);
+    },
   });
 
   const kapiSayisi = (sv: number) => makine.kapilar.filter((k) => k.gerekenSeviye <= sv).length;
@@ -188,6 +205,7 @@ async function basla(): Promise<void> {
 
   const kaydet = () => void depo.yaz(oturum.kayitOlustur(sesKapali));
   let magaza: Magaza | null = null;
+  let gorevPaneli: GorevPaneli | null = null;
   hud = new Hud(document.getElementById('hud') as HTMLElement, {
     surum: SURUM,
     sesKapali,
@@ -199,7 +217,14 @@ async function basla(): Promise<void> {
     },
     yukseltAc() {
       ses.baslat();
+      gorevPaneli?.kapat();
       magaza?.ac();
+    },
+    gorevAc() {
+      ses.baslat();
+      magaza?.kapat();
+      if (oturum.gunKontrol()) hud.bildirim(t('gorev.devir'));
+      gorevPaneli?.ac();
     },
   });
   magaza = new Magaza(
@@ -217,17 +242,48 @@ async function basla(): Promise<void> {
     },
   );
 
-  oturum.oyun.baslangicDiz();
-  oturum.oyun.isit(2.5);
+  gorevPaneli = new GorevPaneli(document.getElementById('hud') as HTMLElement, {
+    bilgi: () => ({ ...oturum.panelVerisi(), bakiye: oturum.kasa.bakiye, toz: oturum.kasa.toz }),
+    girisAl: () => oturum.girisAl(),
+    gorevAl: (id) => oturum.gorevAl(id),
+    basarimAl: (id) => oturum.basarimAl(id),
+    odulAlindi(o, x, y, tur, gun) {
+      ses.satinAlma();
+      titret(15);
+      if (o.para > 0) hud.arti(o.para, x, y - 10, false, true);
+      if (o.toz > 0) hud.arti(o.toz, x, y + 14, true, true);
+      if (tur === 'giris' && gun) hud.afis(t('gorev.girisAfis', { n: gun }), makine.tema.neon, true);
+      kaydet();
+    },
+    alinamadi() {
+      ses.red();
+    },
+  });
+
+  // Tahta: kayıttaki paralar geri kurulur; başlangıç yığını yalnızca yeni oyunda (B05)
+  oturum.tahtayiKur(kayit);
+  // Açılışta alınmamış giriş ödülü varsa Görevler paneli bir kez, sessizce açılır (yalnızca geri dönen oyuncuya;
+  // ilk açılışta oyuncu önce makineyi görsün — rozet yeterli). Çevrimdışı penceresi açıksa o kapanınca.
+  let gorevKendiliginden = false;
+  const gorevPaneliniGoster = () => {
+    if (gorevKendiliginden) return;
+    gorevKendiliginden = true;
+    if (!magaza?.acik && oturum.girisDurumu().alinabilir) gorevPaneli?.ac('giris');
+  };
   if (kayit) {
     const c = oturum.kayittanYukle(kayit);
+    const gunlukVar = oturum.girisDurumu().alinabilir;
     if (c.saniye > 120) {
       const satirlar = [t('hud.cevrimdisiStok')];
       if (c.kazanc > 0) satirlar.push(t('hud.cevrimdisiKazanc', { m: sayiBicimle(c.kazanc, sayiBicimi()) }));
-      hud.modal(t('hud.cevrimdisiBaslik'), satirlar);
+      hud.modal(t('hud.cevrimdisiBaslik'), satirlar, gunlukVar ? () => window.setTimeout(gorevPaneliniGoster, 350) : undefined);
+    } else if (gunlukVar) {
+      window.setTimeout(gorevPaneliniGoster, 900);
     }
     if (oturum.kasa.dokulenParaSayisi > 0) hud.ipucuGizle();
   }
+  if (oturum.gunKontrol()) hud.bildirim(t('gorev.devir'));
+  oturum.basarimKontrol();
 
   // Ekran boyutu
   const boyutla = () => sahne.boyutla(window.innerWidth, window.innerHeight);
@@ -301,7 +357,14 @@ async function basla(): Promise<void> {
       paraVer: (n: number) => oturum.kasa.kazancEkle(n),
       tozVer: (n: number) => oturum.kasa.tozEkle(n),
       magazaAc: () => magaza?.ac(),
+      gorevAc: (sekme?: GorevSekmesi) => gorevPaneli?.ac(sekme),
+      gorev: () => oturum.gorev.kayitKopya(),
       guc: (tur: GucTuru) => oturum.oyun.birak(0, { guc: tur }),
+      /** Test: belirli kademeden bir parayı (x, z) noktasına yukarıdan bırakır. */
+      paraEkle: (kademe: number, x = 0, z = -1) => {
+        const k = oturum.oyun.kademe(kademe);
+        oturum.fizik.paraEkle(x, 2.2, z, { kademe, olcek: k.olcek, deger: k.deger, birlesebilir: false });
+      },
     };
   }
 
@@ -324,7 +387,7 @@ async function basla(): Promise<void> {
     }
     if (n >= ayar.enFazlaAltAdim) birikim = 0;
 
-    if (basili && !magaza?.acik) {
+    if (basili && !magaza?.acik && !gorevPaneli?.acik) {
       birakmaSayaci -= gercekDt;
       if (birakmaSayaci <= 0) {
         birakDene();
@@ -368,6 +431,10 @@ async function basla(): Promise<void> {
       rozetSayaci = 0.4;
       hud.rozet(YUKSELTME_SIRASI.filter((id) => oturum.yukseltmeler.alinabilirMi(id, oturum.kasa)).length);
       magaza?.yenile();
+      const saat = Date.now();
+      if (oturum.gunKontrol(saat)) hud.bildirim(t('gorev.devir'));
+      hud.gorevRozet(oturum.alinabilirSayisi(saat));
+      gorevPaneli?.yenile();
     }
     hud.guncelle(gercekDt);
     if (olcer.raporZamaniMi(simdi)) {

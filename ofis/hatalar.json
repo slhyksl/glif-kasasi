@@ -1,3 +1,130 @@
 {
-  "hatalar": []
+  "hatalar": [
+    {
+      "id": "B01",
+      "oncelik": "P0",
+      "baslik": "Mağaza satın alma düğmesi basışların ~%42'sinde çalışmıyor",
+      "adimlar": "Para ver, Yükselt'i aç, fiyat düğmesine 40-350 ms basılı tutup bırak",
+      "beklenen": "Her basış satın alır",
+      "gorulen": "24 basışta 14 satın alma",
+      "kokNeden": "main.ts her 0,4 sn magaza.yenile() çağırıyor; yenile() düğmeleri silip yeniden kuruyor, pointerdown/pointerup farklı öğeye düşünce click yok",
+      "sahip": [
+        "16",
+        "04"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B02",
+      "oncelik": "P1",
+      "baslik": "Kamera çerçevesi 360x640, 768x1024, 1280x720'de kasa ağzını göstermiyor",
+      "adimlar": "Bu boyutlarda aç",
+      "beklenen": "Kasa ağzı HUD üstünde görünür",
+      "gorulen": "Kasa HUD altında ya da ekran dışında; arka pano üstten kesik; 1280x720'de ipucu paraların üstünde",
+      "kokNeden": "sahne.boyutla en-boy oranına göre kasa ağzını korumuyor",
+      "sahip": [
+        "12",
+        "16"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B03",
+      "oncelik": "P1",
+      "baslik": "Stok ~18 sn'de bitiyor, dakikanın kalanı bekleme",
+      "adimlar": "Gerçek zamanlı fizikle 60 sn bas-bırak oyna",
+      "beklenen": "İlk dakika sürekli etkileşim",
+      "gorulen": "60 stok 18 sn'de bitti, 18 kez 'Stok doluyor'",
+      "kokNeden": "Bırakma 5,5/sn, dolum 0,6/sn",
+      "sahip": [
+        "06",
+        "14",
+        "13"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B04",
+      "oncelik": "P1",
+      "baslik": "Kapanış/yenilemede son kazanç kayboluyor",
+      "adimlar": "paraVer(12345), 100 ms sonra yenile",
+      "beklenen": "Kazanç korunur",
+      "gorulen": "12345 kayboldu",
+      "kokNeden": "pagehide'da yaz() önce IndexedDB'yi bekliyor, localStorage yedeği await sonrası",
+      "sahip": [
+        "15",
+        "04"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B05",
+      "oncelik": "P1",
+      "baslik": "Yenileme sömürüsü: her yüklemede bedava ~17 kasa",
+      "adimlar": "Bırakmadan 15 sn bekle, yenile, tekrarla",
+      "beklenen": "Stoksuz kazanç olmaz",
+      "gorulen": "3 yenilemede 51 bedava",
+      "kokNeden": "baslangicDiz her açılışta dolu ön kenarlı taze yığın kuruyor; tahta kaydedilmiyor",
+      "sahip": [
+        "13",
+        "15",
+        "06"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B06",
+      "oncelik": "P1",
+      "baslik": "Kapılar ve para kademeleri okunmuyor",
+      "adimlar": "Açılışa bak; paraEkle(1..10)",
+      "beklenen": "Kapı türü ve para kademesi bir bakışta anlaşılır",
+      "gorulen": "Kapı etiketi ~12 px, geçiş yazısı yok; kademe 1/10 ikisi altın, 2/9 ve 5/7 benzer",
+      "kokNeden": "Görsel tasarım",
+      "sahip": [
+        "25",
+        "12",
+        "26",
+        "24"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    },
+    {
+      "id": "B07",
+      "oncelik": "P1",
+      "baslik": "Parlama sınırı aşılıyor (afiş ve kasa ışığına yakın paralar)",
+      "adimlar": "Birleşme afişi anı; 768x1024 açılış",
+      "beklenen": "ort <= 0,24, beyaz% <= 0,6",
+      "gorulen": "0,272/1,07 ve 0,270/0,97; uyarı anında beyaz %0,84-0,86",
+      "kokNeden": "KADEME afiş rengi #b0ffd9 + gölge; kasa ışığı ön paraları yakıyor",
+      "sahip": [
+        "16",
+        "27",
+        "12",
+        "25",
+        "24"
+      ],
+      "durum": "acik",
+      "bulan": "30",
+      "tarih": "2026-11-30",
+      "rapor": "ofis/raporlar/test/tur-1.md"
+    }
+  ]
 }

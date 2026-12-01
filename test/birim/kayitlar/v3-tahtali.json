@@ -1,0 +1,113 @@
+{
+  "surum": 3,
+  "bakiye": 4935,
+  "toplam": 9200,
+  "toz": 190,
+  "dokulen": 610,
+  "stok": 52,
+  "seviyeler": {
+    "deger": 2,
+    "kapasite": 1,
+    "dolum": 0,
+    "kapi": 0,
+    "itici": 0,
+    "guc": 0,
+    "otomatik": 1,
+    "ogutucu": 0
+  },
+  "zaman": 1764590000000,
+  "ayarlar": {
+    "sesKapali": false
+  },
+  "gorev": {
+    "enIleriGun": 20422,
+    "giris": {
+      "sonGun": 20422,
+      "seri": 3,
+      "toplamGun": 5
+    },
+    "gunluk": {
+      "gun": 20422,
+      "gorevler": [
+        {
+          "id": "birak",
+          "ilerleme": 40,
+          "hedef": 150,
+          "alindi": false
+        }
+      ]
+    },
+    "basarimlar": {
+      "acilan": [
+        "ilkBirlesme"
+      ],
+      "alinan": [
+        "ilkBirlesme"
+      ]
+    },
+    "ist": {
+      "birakilan": 180
+    }
+  },
+  "tahta": {
+    "faz": 1.571,
+    "paralar": [
+      [
+        -1.2,
+        0.076,
+        1.1,
+        0,
+        0.383,
+        0,
+        0.924,
+        1,
+        0,
+        1,
+        "",
+        0
+      ],
+      [
+        0.4,
+        0.076,
+        0.9,
+        0,
+        0.0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        "",
+        0
+      ],
+      [
+        0.1,
+        1.18,
+        -1.3,
+        0.02,
+        0.7,
+        0.01,
+        0.714,
+        3,
+        0,
+        9,
+        "",
+        1
+      ],
+      [
+        0.0,
+        2.5,
+        -1.0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        5,
+        "dalga",
+        0
+      ]
+    ]
+  }
+}

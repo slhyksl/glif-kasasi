@@ -1,0 +1,11 @@
+{
+  "surum": 1,
+  "bakiye": 8123,
+  "toplam": 25000,
+  "toz": 37,
+  "dokulen": 4200,
+  "stok": 41,
+  "seviyeler": { "deger": 4, "kapasite": 2, "dolum": 1, "kapi": 3, "itici": 0, "guc": 1, "otomatik": 2, "ogutucu": 0 },
+  "zaman": 1764500000000,
+  "ayarlar": { "sesKapali": true }
+}

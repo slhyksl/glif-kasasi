@@ -110,3 +110,71 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .modal-kutu h2 { margin: 0 0 8px; color: #3df5ff; }
 .modal-kutu p { margin: 6px 0; color: #d5daf5; }
 .modal-kutu button { margin-top: 12px; min-width: 120px; min-height: 44px; border-radius: 12px; border: 1px solid #3df5ff; background: #0f2a33; color: #e9fdff; font: 800 15px system-ui; cursor: pointer; }
+
+/* --- Tur 1 (Ajan 14): Görevler düğmesi, bildirim, görev paneli. Mağaza çekmecesinin görünümünü izler. --- */
+/* Ödül geri bildirimi panelin üstünde görünür; kasaya düşen paraların "+N" yazıları panelin altında kalır. */
+.arti.ust, .afis.ust { z-index: 6; }
+.gorev-dugme { pointer-events: auto; position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(61, 245, 255, 0.6); background: linear-gradient(180deg, #0c2a33, #071820); color: var(--neon); cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 0 12px rgba(61, 245, 255, 0.18); }
+.gorev-dugme svg { width: 24px; height: 24px; }
+.gorev-dugme:focus-visible, .gorev-sekme:focus-visible, .gorev-al:focus-visible, .gorev-al-buyuk:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.gorev-dugme .rozet { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff4d6d; color: #fff;
+  font: 700 12px system-ui, sans-serif; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 8px #ff4d6d; }
+.gorev-dugme .rozet[hidden] { display: none; }
+.gorev-dugme.hazir { animation: nabizMavi 1.6s ease-in-out infinite; }
+@keyframes nabizMavi { 50% { box-shadow: 0 0 20px rgba(61, 245, 255, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .gorev-dugme.hazir, .yukselt-dugme.hazir { animation: none; } }
+
+.bildirim { position: absolute; left: 50%; top: calc(108px + var(--guvenli-ust)); transform: translate(-50%, -6px); max-width: calc(100vw - 24px);
+  padding: 7px 14px; border-radius: 999px; background: rgba(8, 22, 30, 0.9); border: 1px solid rgba(61, 245, 255, 0.55); color: #dffbff;
+  font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; z-index: 6;
+  transition: opacity 0.3s, transform 0.3s; }
+.bildirim.gorunur { opacity: 1; transform: translate(-50%, 0); }
+
+.gorev-kutu { display: flex; flex-direction: column; overflow: hidden; border-color: rgba(61, 245, 255, 0.5); }
+.gorev-kutu .magaza-ust h2 { color: #bff8ff; }
+.gorev-sekmeler { display: flex; gap: 6px; margin-bottom: 10px; flex: none; }
+.gorev-sekme { flex: 1 1 auto; min-width: 0; min-height: 44px; position: relative; border-radius: 12px; border: 1px solid #222a4a; background: #11152a; color: #aab1d8;
+  font: 700 14px system-ui, sans-serif; cursor: pointer; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gorev-sekme.secili { border-color: rgba(61, 245, 255, 0.7); background: #0c2129; color: #e9fdff; }
+.sekme-rozet { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px;
+  background: #ff4d6d; color: #fff; font-size: 11px; vertical-align: 1px; }
+.sekme-rozet[hidden] { display: none; }
+.gorev-icerik { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.takvim { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gun-hucre { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px;
+  padding: 6px 4px; border-radius: 12px; background: #11152a; border: 1px solid #222a4a; font-size: 12px; color: #aab1d8; overflow: hidden; }
+.gun-hucre.son { grid-column: span 2; border-color: rgba(255, 207, 90, 0.45); background: linear-gradient(180deg, #1d1806, #11152a); }
+.gun-ad { font-weight: 800; color: #e9ecff; font-size: 12px; }
+.gun-para { color: #fff1b8; font-weight: 700; }
+.gun-toz { color: #ecd6ff; font-weight: 700; min-height: 1em; }
+.gun-hucre.alindi { opacity: 0.55; }
+.gun-tik { position: absolute; top: 3px; right: 6px; color: #3df5ff; font-weight: 900; font-size: 13px; }
+.gun-hucre.bugun { border-color: #3df5ff; background: #0c2129; box-shadow: inset 0 0 10px rgba(61, 245, 255, 0.18); opacity: 1; }
+.gorev-durum { margin: 10px 2px 0; font-size: 13px; color: #bff8ff; text-align: center; }
+.gorev-durum.uyar { color: #ffb3c4; }
+.gorev-durum[hidden] { display: none; }
+.gorev-al-buyuk { display: block; width: 100%; min-height: 48px; margin-top: 10px; border-radius: 14px; border: 1px solid #3df5ff; background: #0f2a33;
+  color: #e9fdff; font: 800 15px system-ui, sans-serif; cursor: pointer; }
+.gorev-al-buyuk:disabled { opacity: 0.4; cursor: default; }
+.gorev-not { margin: 10px 2px 2px; font-size: 12px; line-height: 1.4; color: #8b93c0; }
+.gorev-ozet { margin: 0 2px 8px; font-size: 13px; font-weight: 700; color: #bff8ff; }
+
+.gorev-kart { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px; margin-bottom: 8px; border-radius: 12px;
+  background: #11152a; border: 1px solid #222a4a; }
+.gorev-kart.hazir { border-color: rgba(61, 245, 255, 0.65); background: #0c1d28; }
+.gorev-kart.alindi { opacity: 0.55; }
+.gorev-yazi { min-width: 0; }
+.gorev-kart h3 { margin: 0 0 2px; font-size: 14px; color: #e9ecff; }
+.gorev-aciklama { margin: 0; font-size: 13px; color: #cfd5f5; overflow-wrap: anywhere; }
+.cubuk { height: 6px; margin: 7px 0 5px; border-radius: 3px; background: #1a2040; overflow: hidden; }
+.cubuk-dolgu { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(61, 245, 255, 0.5), #3df5ff); transition: width 0.25s; }
+.gorev-kart.alindi .cubuk-dolgu { background: #4b557f; }
+.gorev-alt { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #8b93c0; font-variant-numeric: tabular-nums; }
+.gorev-odul { color: #fff1b8; font-weight: 700; white-space: nowrap; }
+.gorev-al { min-width: 72px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(61, 245, 255, 0.75); background: #0f2a33; color: #e9fdff;
+  font: 800 14px system-ui, sans-serif; cursor: pointer; }
+.gorev-al:disabled { opacity: 0.35; cursor: default; }
+.gorev-kart.alindi .gorev-al { border-color: #2d3558; background: transparent; color: #3df5ff; opacity: 1; }

@@ -78,6 +78,13 @@ function ajanlar() {
 }
 
 function ogrendiklerim(no) {
+  // Tur notları ofis/ogrendiklerim/NN.md içinde tutulur (uzaktan .claude klasörüne yazılamıyor)
+  const ek = metinOku(path.join(OFIS, 'ogrendiklerim', `${no}.md`)).trim();
+  const ana = ogrendiklerimAjanDosyasi(no);
+  return [ana, ek].filter(Boolean).join('\n');
+}
+
+function ogrendiklerimAjanDosyasi(no) {
   const klasor = path.join(KOK, '.claude', 'agents');
   try {
     const dosya = fs.readdirSync(klasor).find((f) => f.startsWith(`a${no}-`));
@@ -95,6 +102,15 @@ function dengeRaporlari() {
   const klasor = path.join(OFIS, 'raporlar', 'denge');
   try {
     return fs.readdirSync(klasor).filter((f) => f.endsWith('.md')).sort().reverse().slice(0, 10).map((f) => ({ ad: f, icerik: metinOku(path.join(klasor, f)).slice(0, 20000) }));
+  } catch {
+    return [];
+  }
+}
+
+function ajanRaporlari(no) {
+  const klasor = path.join(OFIS, 'raporlar', 'ajan', no);
+  try {
+    return fs.readdirSync(klasor).filter((f) => f.endsWith('.md')).sort().reverse().slice(0, 3).map((f) => ({ ad: f, icerik: metinOku(path.join(klasor, f)).slice(0, 20000) }));
   } catch {
     return [];
   }
@@ -251,7 +267,7 @@ const sunucu = http.createServer(async (istek, yanit) => {
     const ajanEslesme = url.pathname.match(/^\/api\/ajan\/(\d\d)$/);
     if (istek.method === 'GET' && ajanEslesme) {
       const no = ajanEslesme[1];
-      return gonder(yanit, 200, { ajan: jsonOku(path.join(OFIS, 'ajanlar', `${no}.json`), null), ogrendiklerim: ogrendiklerim(no) });
+      return gonder(yanit, 200, { ajan: jsonOku(path.join(OFIS, 'ajanlar', `${no}.json`), null), ogrendiklerim: ogrendiklerim(no), raporlar: ajanRaporlari(no) });
     }
     if (istek.method === 'POST' && url.pathname === '/api/kontrol') {
       const koken = String(istek.headers.origin || '');

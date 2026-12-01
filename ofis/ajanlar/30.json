@@ -5,6 +5,16 @@
   "dosya": ".claude/agents/a30-hata-avcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": null,
-  "sonTeslimler": []
+  "sonGuncelleme": "2026-12-01T09:09:38+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T09:09:38+03:00",
+      "is": {
+        "id": "T1-30",
+        "baslik": "Oyunu oyuncu gibi oyna, bulguları raporla"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Oyun testi: 1 P0 (mağaza basışı), 6 P1, 11 P2; rapor ofis/raporlar/test/tur-1.md"
+    }
+  ]
 }

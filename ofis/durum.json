@@ -1,6 +1,6 @@
 {
-  "dongu": 1,
-  "oyunSurumu": "0.2.0",
+  "dongu": 2,
+  "oyunSurumu": "0.3.0",
   "kilometreTasi": "K2",
   "ilerleme": {
     "K0": 100,
@@ -12,16 +12,16 @@
     "K6": 0
   },
   "sonTest": {
-    "gecen": 41,
+    "gecen": 118,
     "kalan": 0,
-    "zaman": "2026-11-30T18:55:00+03:00"
+    "zaman": "2026-12-01T09:40:00+03:00"
   },
   "sonDerleme": {
     "durum": "basarili",
-    "zaman": "2026-11-30T18:55:00+03:00"
+    "zaman": "2026-12-01T09:40:00+03:00"
   },
   "canliAdres": "https://slhyksl.github.io/glif-kasasi/",
-  "studyo": "beklemede",
-  "guncelleme": "2026-11-30T18:55:00+03:00",
-  "not": "K2 oynanış güncellemesi yayında. Stüdyo, bekçi başlatılınca kaldığı yerden sürer."
+  "studyo": "calisiyor",
+  "guncelleme": "2026-12-01T09:40:00+03:00",
+  "not": "Tur 1 (Meteor düzeni): 6 ajan aynı anda çalışıyor; test ajanı oynayıp yöneticiye raporluyor."
 }

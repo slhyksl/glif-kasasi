@@ -98,6 +98,50 @@ describe('oturum', () => {
     expect(o.stok.mevcut).toBe(2);
   });
 
+  it('görevler oyun olaylarıyla sayılır; ödül kasaya çarpanla eklenir; kayıtla korunur', () => {
+    const { o } = kur(11);
+    const t0 = new Date(2026, 10, 30, 12).getTime();
+    o.gunKontrol(t0);
+    o.stok.mevcut = 200;
+    let tamam = 0;
+    for (let i = 0; i < 20; i++) {
+      if (o.birak(-2 + (i % 5)) === 'tamam') tamam++;
+      calistir(o, 0.2);
+    }
+    calistir(o, 2);
+    const ist = o.gorev.durum.ist;
+    expect(tamam).toBeGreaterThan(0);
+    expect(ist.birakilan).toBe(tamam);
+    expect(ist.kapi).toBeGreaterThan(0); // başlangıç kapıları açık: bırakılan paralar geçer
+    // Giriş ödülü: kasaya eklenir, aynı gün ikinci kez verilmez
+    const once = { bakiye: o.kasa.bakiye, toz: o.kasa.toz };
+    const a = o.girisAl(t0)!;
+    expect(a.gun).toBe(1);
+    expect(o.kasa.bakiye).toBe(once.bakiye + a.odul.para);
+    expect(o.kasa.toz).toBe(once.toz + a.odul.toz);
+    expect(o.girisAl(t0)).toBeNull();
+    // Para Değeri yükseltmesi ödülü büyütür
+    o.kasa.kazancEkle(1000);
+    expect(o.satinAl('deger')).toBe(true);
+    expect(o.odulDegeri({ para: 100, toz: 1 })).toEqual({ para: Math.floor(100 * o.etkiler.degerCarpani), toz: 1 });
+    expect(o.etkiler.degerCarpani).toBeGreaterThan(1);
+    expect(o.gorev.durum.basarimlar.acilan).not.toContain('kazanc1');
+    o.basarimKontrol();
+    expect(o.gorev.basarimHali('kazanc1')).toBe('acik');
+    expect(o.gorev.basarimHali('ilkYukseltme')).toBe('acik');
+    const b = o.basarimAl('kazanc1')!;
+    expect(b.para).toBeGreaterThan(0);
+    expect(o.basarimAl('kazanc1')).toBeNull();
+    // Kayıt ve geri yükleme
+    const k = o.kayitOlustur(false);
+    const { o: o2 } = kur(12);
+    o2.kayittanYukle(k, k.zaman);
+    expect(o2.gorev.kayitKopya()).toEqual(o.gorev.kayitKopya());
+    expect(o2.girisAl(t0)).toBeNull();
+    expect(o2.girisAl(t0 + 24 * 3600 * 1000)?.gun).toBe(2);
+    expect(o2.gorev.basarimHali('kazanc1')).toBe('alindi');
+  });
+
   it('kayıt oluşturulup geri yüklenince ilerleme korunur', () => {
     const { o } = kur(9);
     o.kasa.kazancEkle(5000);

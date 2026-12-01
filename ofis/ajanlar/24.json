@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a24-para-glif-sanatcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonGuncelleme": "2026-12-01T09:28:03+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T09:28:03+03:00",
+      "is": {
+        "id": "T1-24",
+        "baslik": "10 para kademesini ve güç paralarını ayırt edilir yap"
+      },
+      "durum": "tamamlandı",
+      "ozet": "10 kademe yeniden tasarlandı (bakır→prizma, taş kakmalar, çentikler), altıgen güç paraları"
+    },
     {
       "zaman": "2026-11-30T17:30:00+03:00",
       "is": {

@@ -1,0 +1,54 @@
+{
+  "_aciklama": "Ajan 09/14 — giriş takvimi, günlük görevler ve başarımlar (tur 1). Para ödülleri oyunda o anki 'Para Değeri' çarpanıyla (degerCarpani) çarpılır, toz ödülleri sabittir. 'olcekli' görevlerin hedefi de gün başında bu çarpanla büyür (2 anlamlı basamağa yuvarlanır). Etik: kaçırınca kaybettiren sayaç yok; seri bozulursa takvim 1. güne döner, kazanılan hiçbir şey geri alınmaz; tamamlanıp alınmamış görev ödülleri gün değişince kendiliğinden eklenir.",
+  "_olcum": "Bot ölçümü (yükseltmesiz, stokla sınırlı, dakikada): ~37 bırakma, ~50 kasaya para (~60 kazanç), ~20 kapı geçişi, ~3 birleşme, ~7 toz, ~2,5 büyük dökülme, ~1 güç parası / 40 bırakma; 1. dakikada kademe 4'e ulaşıldı. Günlük üç görev yaklaşık 5-10 dakikalık oyunla biter.",
+  "giris": {
+    "gunler": [
+      { "para": 50, "toz": 1 },
+      { "para": 100, "toz": 2 },
+      { "para": 150, "toz": 3 },
+      { "para": 250, "toz": 4 },
+      { "para": 400, "toz": 6 },
+      { "para": 600, "toz": 8 },
+      { "para": 1000, "toz": 15 }
+    ]
+  },
+  "gunluk": {
+    "adet": 3,
+    "havuz": [
+      { "id": "birak", "olcu": "birak", "hedef": 150, "para": 100, "toz": 2, "agirlik": 3, "grup": "birak" },
+      { "id": "birlesme", "olcu": "birlesme", "hedef": 10, "para": 120, "toz": 3, "agirlik": 3, "grup": "birlesme" },
+      { "id": "kapi", "olcu": "kapi", "hedef": 80, "para": 100, "toz": 2, "agirlik": 3, "grup": "kapi" },
+      { "id": "kazanc", "olcu": "kazanc", "hedef": 300, "olcekli": true, "para": 120, "toz": 2, "agirlik": 3, "grup": "kasa" },
+      { "id": "dokulme", "olcu": "dokulme", "hedef": 200, "para": 100, "toz": 2, "agirlik": 2, "grup": "kasa" },
+      { "id": "guc", "olcu": "guc", "hedef": 3, "para": 100, "toz": 4, "agirlik": 2, "grup": "guc" },
+      { "id": "yukseltme", "olcu": "yukseltme", "hedef": 1, "para": 80, "toz": 3, "agirlik": 2, "grup": "yukseltme" },
+      { "id": "toz", "olcu": "toz", "hedef": 25, "para": 150, "toz": 0, "agirlik": 2, "grup": "toz" },
+      { "id": "kademe", "olcu": "kademe", "hedef": 4, "para": 150, "toz": 4, "agirlik": 2, "grup": "birlesme" },
+      { "id": "buyukDokulme", "olcu": "buyukDokulme", "hedef": 3, "para": 150, "toz": 3, "agirlik": 2, "grup": "dokulme" }
+    ]
+  },
+  "basarimlar": [
+    { "id": "ilkBirlesme", "olcu": "birlesme", "hedef": 1, "para": 50, "toz": 3 },
+    { "id": "birlesme100", "olcu": "birlesme", "hedef": 100, "para": 1500, "toz": 15 },
+    { "id": "kademe5", "olcu": "enYuksekKademe", "hedef": 5, "para": 500, "toz": 10 },
+    { "id": "kademe7", "olcu": "enYuksekKademe", "hedef": 7, "para": 5000, "toz": 25 },
+    { "id": "kademe10", "olcu": "enYuksekKademe", "hedef": 10, "para": 50000, "toz": 60 },
+    { "id": "birak100", "olcu": "birakilan", "hedef": 100, "para": 100, "toz": 2 },
+    { "id": "birak1000", "olcu": "birakilan", "hedef": 1000, "para": 1000, "toz": 10 },
+    { "id": "birak10000", "olcu": "birakilan", "hedef": 10000, "para": 10000, "toz": 40 },
+    { "id": "kazanc1", "olcu": "toplamKazanc", "hedef": 1000, "para": 100, "toz": 3 },
+    { "id": "kazanc2", "olcu": "toplamKazanc", "hedef": 100000, "para": 5000, "toz": 20 },
+    { "id": "kazanc3", "olcu": "toplamKazanc", "hedef": 10000000, "para": 200000, "toz": 60 },
+    { "id": "kapi100", "olcu": "kapi", "hedef": 100, "para": 200, "toz": 4 },
+    { "id": "kapi5000", "olcu": "kapi", "hedef": 5000, "para": 5000, "toz": 25 },
+    { "id": "tumKapilar", "olcu": "acikKapi", "hedef": null, "para": 3000, "toz": 30 },
+    { "id": "guc10", "olcu": "guc", "hedef": 10, "para": 300, "toz": 6 },
+    { "id": "guc200", "olcu": "guc", "hedef": 200, "para": 6000, "toz": 30 },
+    { "id": "ilkYukseltme", "olcu": "yukseltme", "hedef": 1, "para": 50, "toz": 2 },
+    { "id": "yukseltme40", "olcu": "yukseltme", "hedef": 40, "para": 8000, "toz": 30 },
+    { "id": "ilkBuyukDokulme", "olcu": "buyukDokulme", "hedef": 1, "para": 150, "toz": 3 },
+    { "id": "toz500", "olcu": "tozToplam", "hedef": 500, "para": 2000, "toz": 0 },
+    { "id": "gorev10", "olcu": "gorevTamam", "hedef": 10, "para": 2000, "toz": 20 },
+    { "id": "giris7", "olcu": "girisGunu", "hedef": 7, "para": 3000, "toz": 25 }
+  ]
+}

@@ -3,9 +3,12 @@
   "ad": "Arayüz Mühendisi",
   "oda": "muhendislik",
   "dosya": ".claude/agents/a16-arayuz-muhendisi.md",
-  "durum": "bekliyor",
-  "is": null,
-  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
+  "durum": "calisiyor",
+  "is": {
+    "id": "T2-16",
+    "baslik": "Mağaza basış hatası (P0), afiş parlaması, arayüz düzeltmeleri"
+  },
+  "sonGuncelleme": "2026-12-01T09:09:39+03:00",
   "sonTeslimler": [
     {
       "zaman": "2026-11-30T18:55:00+03:00",

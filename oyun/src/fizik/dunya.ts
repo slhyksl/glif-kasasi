@@ -133,6 +133,11 @@ export class FizikDunyasi {
     return this.zaman;
   }
 
+  /** İticinin fazı (radyan, 0..2π). Kayıt tahtayı geri kurarken okur (Ajan 15). */
+  get iticiFazi(): number {
+    return this.iticiFaz;
+  }
+
   paraEkle(x: number, y: number, z: number, s: ParaSecenek = {}): ParaCismi {
     const p = this.ayar.para;
     const olcek = s.olcek ?? 1;

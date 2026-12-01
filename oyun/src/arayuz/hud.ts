@@ -1,9 +1,11 @@
 // Ajan 16 — Ana oyun ekranının üst katmanı: kasa, toz, stok, yükselt düğmesi, afişler, artı yazıları.
+// Ajan 14 (tur 1): Görevler düğmesi + rozet, kısa bildirim şeridi, modal kapanınca geri çağrı.
 import { t, sayiBicimi } from '../dil/dil';
 import { sayiBicimle } from '../ilerleme/bicim';
 import { Sayac } from '../efekt/sayac';
 
 const SES_ACIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const GOREV_SIMGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 const SES_KAPALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 
 interface ArtiYazi {
@@ -19,6 +21,7 @@ export interface HudSecenek {
   olcumGoster: boolean;
   sesDegisti(kapali: boolean): void;
   yukseltAc(): void;
+  gorevAc(): void;
 }
 
 export class Hud {
@@ -34,6 +37,11 @@ export class Hud {
   private readonly stokYazi: HTMLDivElement;
   private readonly yukseltEl: HTMLButtonElement;
   private readonly rozetEl: HTMLSpanElement;
+  private readonly gorevEl: HTMLButtonElement;
+  private readonly gorevRozetEl: HTMLSpanElement;
+  private readonly bildirimEl: HTMLDivElement;
+  private bildirimSure = 0;
+  private modalKapaninca: (() => void) | null = null;
   private readonly afisEl: HTMLDivElement;
   private readonly durumEl: HTMLDivElement;
   private readonly modalEl: HTMLDivElement;
@@ -104,6 +112,11 @@ export class Hud {
     this.uyariEl.className = 'uyari';
     kok.appendChild(this.uyariEl);
 
+    this.bildirimEl = document.createElement('div');
+    this.bildirimEl.className = 'bildirim';
+    this.bildirimEl.setAttribute('role', 'status');
+    kok.appendChild(this.bildirimEl);
+
     const alt = document.createElement('div');
     alt.className = 'alt-serit';
     this.stokEl = document.createElement('div');
@@ -124,7 +137,21 @@ export class Hud {
       e.stopPropagation();
       s.yukseltAc();
     });
-    alt.append(this.stokEl, this.yukseltEl);
+    this.gorevEl = document.createElement('button');
+    this.gorevEl.className = 'gorev-dugme';
+    this.gorevEl.innerHTML = GOREV_SIMGE;
+    this.gorevEl.setAttribute('aria-label', t('gorev.ac'));
+    this.gorevEl.title = t('gorev.ac');
+    this.gorevRozetEl = document.createElement('span');
+    this.gorevRozetEl.className = 'rozet';
+    this.gorevRozetEl.hidden = true;
+    this.gorevEl.appendChild(this.gorevRozetEl);
+    this.gorevEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.gorevEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      s.gorevAc();
+    });
+    alt.append(this.gorevEl, this.stokEl, this.yukseltEl);
     kok.appendChild(alt);
 
     const surumEl = document.createElement('div');
@@ -171,19 +198,39 @@ export class Hud {
     this.yukseltEl.classList.toggle('hazir', n > 0);
   }
 
-  /** Ekran koordinatında "+N" yazısı çıkarır. */
-  arti(miktar: number, x: number, y: number, toz = false): void {
+  /** Alınmayı bekleyen görev/başarım/giriş ödülü sayısı (Görevler düğmesinde rozet). */
+  gorevRozet(n: number): void {
+    this.gorevRozetEl.hidden = n <= 0;
+    this.gorevRozetEl.textContent = String(n);
+    this.gorevEl.classList.toggle('hazir', n > 0);
+  }
+
+  /** Üstte kısa, sakin bilgi şeridi (görev tamamlandı, başarım açıldı). */
+  bildirim(metin: string): void {
+    this.bildirimEl.textContent = metin;
+    this.bildirimEl.classList.add('gorunur');
+    this.bildirimSure = 2.6;
+  }
+
+  get modalAcik(): boolean {
+    return !this.modalEl.hidden;
+  }
+
+  /** Ekran koordinatında "+N" yazısı çıkarır. ust: açık panellerin üstünde (ödül geri bildirimi). */
+  arti(miktar: number, x: number, y: number, toz = false, ust = false): void {
     const a = this.artilar[this.artiSira];
     this.artiSira = (this.artiSira + 1) % this.artilar.length;
     a.el.textContent = `+${sayiBicimle(miktar, sayiBicimi())}`;
     a.el.classList.toggle('toz-arti', toz);
+    a.el.classList.toggle('ust', ust);
     a.yas = 0;
     a.x = x + (Math.random() - 0.5) * 40;
     a.y = y;
   }
 
-  /** Ekranın ortasında büyük, kısa süreli yazı (güç, birleşme). */
-  afis(metin: string, renk: string): void {
+  /** Ekranın ortasında büyük, kısa süreli yazı (güç, birleşme). ust: açık panellerin üstünde. */
+  afis(metin: string, renk: string, ust = false): void {
+    this.afisEl.classList.toggle('ust', ust);
     this.afisEl.textContent = metin;
     this.afisEl.style.color = renk;
     this.afisSure = 1.3;
@@ -204,7 +251,8 @@ export class Hud {
     this.uyariSure = 1.8;
   }
 
-  modal(baslik: string, satirlar: string[]): void {
+  modal(baslik: string, satirlar: string[], kapaninca?: () => void): void {
+    this.modalKapaninca = kapaninca ?? null;
     this.modalEl.textContent = '';
     const kutu = document.createElement('div');
     kutu.className = 'modal-kutu';
@@ -219,7 +267,12 @@ export class Hud {
     const d = document.createElement('button');
     d.textContent = t('hud.tamam');
     d.addEventListener('pointerdown', (e) => e.stopPropagation());
-    d.addEventListener('click', () => (this.modalEl.hidden = true));
+    d.addEventListener('click', () => {
+      this.modalEl.hidden = true;
+      const f = this.modalKapaninca;
+      this.modalKapaninca = null;
+      f?.();
+    });
     kutu.appendChild(d);
     this.modalEl.appendChild(kutu);
     this.modalEl.hidden = false;
@@ -261,6 +314,10 @@ export class Hud {
     if (this.uyariSure > 0) {
       this.uyariSure -= dt;
       if (this.uyariSure <= 0) this.uyariEl.classList.remove('gorunur');
+    }
+    if (this.bildirimSure > 0) {
+      this.bildirimSure -= dt;
+      if (this.bildirimSure <= 0) this.bildirimEl.classList.remove('gorunur');
     }
   }
 }

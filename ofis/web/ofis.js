@@ -297,9 +297,14 @@
     try {
       const y = await fetch(`/api/ajan/${no}`);
       const j = await y.json();
-      if (durum.secili === no) $('pa-ogrendikleri').textContent = j.ogrendiklerim || 'Henüz bir şey öğrenmedi.';
+      if (durum.secili === no) {
+        $('pa-ogrendikleri').textContent = j.ogrendiklerim || 'Henüz bir şey öğrenmedi.';
+        const r = Array.isArray(j.raporlar) && j.raporlar[0];
+        $('pa-rapor').textContent = r ? `${r.ad}\n\n${r.icerik}` : 'Henüz raporu yok.';
+      }
     } catch {
       $('pa-ogrendikleri').textContent = 'Okunamadı.';
+      $('pa-rapor').textContent = 'Okunamadı.';
     }
   }
   $('panel-kapat').addEventListener('click', () => {

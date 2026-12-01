@@ -1,7 +1,7 @@
 {
   "name": "glif-kasasi",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Glif Kasası (Glyph Vault) — Novaglyph Games",
   "scripts": {

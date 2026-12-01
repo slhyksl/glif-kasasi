@@ -1,0 +1,18 @@
+{
+  "surum": 2,
+  "bakiye": 4935,
+  "toplam": 9200,
+  "toz": 190,
+  "dokulen": 610,
+  "stok": 52,
+  "seviyeler": { "deger": 2, "kapasite": 1, "dolum": 0, "kapi": 0, "itici": 0, "guc": 0, "otomatik": 1, "ogutucu": 0 },
+  "zaman": 1764540000000,
+  "ayarlar": { "sesKapali": false },
+  "gorev": {
+    "enIleriGun": 20422,
+    "giris": { "sonGun": 20422, "seri": 3, "toplamGun": 5 },
+    "gunluk": { "gun": 20422, "gorevler": [{ "id": "birak", "ilerleme": 40, "hedef": 150, "alindi": false }] },
+    "basarimlar": { "acilan": ["ilkBirlesme"], "alinan": ["ilkBirlesme"] },
+    "ist": { "birakilan": 180 }
+  }
+}

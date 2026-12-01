@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Ajan 07 — glif aileleri, 10 kademe ve güç paraları. Semboller uydurmadır; tohumlar sanat/glifler/glifDoku.ts ONAYLI_TOHUMLAR listesinden. K2'de yalnızca 0. aile oyunda; diğer aileler K3'te makinelerle açılır.",
+  "_aciklama": "Ajan 07 — glif aileleri, 10 kademe ve güç paraları. Semboller uydurmadır; tohumlar sanat/glifler/glifDoku.ts ONAYLI_TOHUMLAR listesinden. K2'de yalnızca 0. aile oyunda; diğer aileler K3'te makinelerle açılır. Görünüm (Ajan 24): 'metal' baskın renk, 'isima' glif ışıması ve birleşme rengi, 'gorunum' kademe başına malzeme/süs düzeni (sanat/glifler/paraStili.ts). 1–3 tek parça metal (bakır, gümüş, altın); 4–10 altın/platin halka + taş (yeşim, yakut, safir, ametist, obsidyen, akuamarin, prizma); 8–10 fistolu kenar. Güç paraları altıgen.",
   "aileler": [
     { "id": 0, "adAnahtari": "aile.0", "metal": "#d9982a", "isima": "#3df5ff", "sesCarpani": 1.0 },
     { "id": 1, "adAnahtari": "aile.1", "metal": "#b8c4d6", "isima": "#7fb2ff", "sesCarpani": 1.12 },
@@ -9,16 +9,16 @@
     { "id": 5, "adAnahtari": "aile.5", "metal": "#4fd8ff", "isima": "#ffffff", "sesCarpani": 1.4 }
   ],
   "kademeler": [
-    { "kademe": 1, "deger": 1, "olcek": 1.0, "metal": "#d9982a", "isima": "#3df5ff", "tohumSirasi": 0 },
-    { "kademe": 2, "deger": 3, "olcek": 1.06, "metal": "#c7d0de", "isima": "#7fb2ff", "tohumSirasi": 1 },
-    { "kademe": 3, "deger": 9, "olcek": 1.12, "metal": "#36c08c", "isima": "#b0ffd9", "tohumSirasi": 2 },
-    { "kademe": 4, "deger": 27, "olcek": 1.18, "metal": "#9663ff", "isima": "#f0c8ff", "tohumSirasi": 3 },
-    { "kademe": 5, "deger": 81, "olcek": 1.24, "metal": "#e8826c", "isima": "#ffe0c0", "tohumSirasi": 4 },
-    { "kademe": 6, "deger": 243, "olcek": 1.3, "metal": "#39cfff", "isima": "#ffffff", "tohumSirasi": 5 },
-    { "kademe": 7, "deger": 729, "olcek": 1.36, "metal": "#e0344f", "isima": "#ffb13d", "tohumSirasi": 6 },
-    { "kademe": 8, "deger": 2187, "olcek": 1.42, "metal": "#34344a", "isima": "#ffcf5a", "tohumSirasi": 7 },
-    { "kademe": 9, "deger": 6561, "olcek": 1.48, "metal": "#eceaff", "isima": "#ff6bd6", "tohumSirasi": 8 },
-    { "kademe": 10, "deger": 19683, "olcek": 1.55, "metal": "#ffd25a", "isima": "#ff4dff", "tohumSirasi": 9 }
+    { "kademe": 1, "deger": 1, "olcek": 1.0, "metal": "#c96a3a", "isima": "#3df5ff", "tohumSirasi": 7, "gorunum": { "ad": "bakir", "kenarRengi": "#c96a3a", "icRengi": "#b85d32", "icRengi2": "#f0a070", "ic": "metal", "tirtik": 0, "bant": 0, "boncuk": 0, "kakma": 0, "susleme": 0, "dilim": 0 } },
+    { "kademe": 2, "deger": 3, "olcek": 1.06, "metal": "#b4bcc8", "isima": "#d6ecff", "tohumSirasi": 1, "gorunum": { "ad": "gumus", "kenarRengi": "#b4bcc8", "icRengi": "#9ca6b4", "icRengi2": "#dde4ee", "ic": "metal", "tirtik": 36, "bant": 0, "boncuk": 0, "kakma": 0, "susleme": 0, "dilim": 0 } },
+    { "kademe": 3, "deger": 9, "olcek": 1.12, "metal": "#f4b72e", "isima": "#fff0a0", "tohumSirasi": 2, "gorunum": { "ad": "altin", "kenarRengi": "#f4b72e", "icRengi": "#e3a420", "icRengi2": "#ffe08a", "ic": "metal", "tirtik": 48, "bant": 0, "boncuk": 24, "kakma": 0, "susleme": 0, "dilim": 0 } },
+    { "kademe": 4, "deger": 27, "olcek": 1.18, "metal": "#1f9e62", "isima": "#9dffc8", "tohumSirasi": 0, "gorunum": { "ad": "yesim", "kenarRengi": "#e6b03a", "icRengi": "#1f9e62", "icRengi2": "#7fe3b0", "ic": "yesim", "tirtik": 48, "bant": 1, "boncuk": 24, "kakma": 0, "susleme": 4, "dilim": 0 } },
+    { "kademe": 5, "deger": 81, "olcek": 1.24, "metal": "#c4102f", "isima": "#ff9aa8", "tohumSirasi": 5, "gorunum": { "ad": "yakut", "kenarRengi": "#bcc4d0", "icRengi": "#c4102f", "icRengi2": "#ff6a82", "ic": "tas", "tirtik": 48, "bant": 1, "boncuk": 28, "kakma": 0, "susleme": 6, "dilim": 0 } },
+    { "kademe": 6, "deger": 243, "olcek": 1.3, "metal": "#1b4fd4", "isima": "#a8c8ff", "tohumSirasi": 6, "gorunum": { "ad": "safir", "kenarRengi": "#e6b03a", "icRengi": "#1b4fd4", "icRengi2": "#7aa8ff", "ic": "tas", "tirtik": 56, "bant": 1, "boncuk": 28, "kakma": 4, "susleme": 4, "dilim": 0 } },
+    { "kademe": 7, "deger": 729, "olcek": 1.36, "metal": "#7a2ee0", "isima": "#dcb8ff", "tohumSirasi": 10, "gorunum": { "ad": "ametist", "kenarRengi": "#bcc4d0", "icRengi": "#7a2ee0", "icRengi2": "#c79bff", "ic": "tas", "tirtik": 56, "bant": 2, "boncuk": 32, "kakma": 6, "susleme": 6, "dilim": 0 } },
+    { "kademe": 8, "deger": 2187, "olcek": 1.42, "metal": "#15121c", "isima": "#ffd36a", "tohumSirasi": 4, "gorunum": { "ad": "obsidyen", "kenarRengi": "#e6b03a", "icRengi": "#15121c", "icRengi2": "#5a4680", "ic": "obsidyen", "tirtik": 64, "bant": 2, "boncuk": 32, "kakma": 8, "susleme": 8, "dilim": 12 } },
+    { "kademe": 9, "deger": 6561, "olcek": 1.48, "metal": "#13b5ad", "isima": "#b0fff6", "tohumSirasi": 9, "gorunum": { "ad": "akuamarin", "kenarRengi": "#bcc4d0", "icRengi": "#13b5ad", "icRengi2": "#9ef9ee", "ic": "kristal", "tirtik": 64, "bant": 2, "boncuk": 36, "kakma": 8, "susleme": 8, "dilim": 14 } },
+    { "kademe": 10, "deger": 19683, "olcek": 1.55, "metal": "#c060e0", "isima": "#ffc8f0", "tohumSirasi": 8, "gorunum": { "ad": "prizma", "kenarRengi": "#e6b03a", "icRengi": "#c060e0", "icRengi2": "#ffffff", "ic": "prizma", "tirtik": 72, "bant": 2, "boncuk": 40, "kakma": 10, "susleme": 10, "dilim": 16 } }
   ],
   "guc": [
     { "id": "dalga", "renk": "#3df5ff", "deger": 5, "agirlik": 3 },

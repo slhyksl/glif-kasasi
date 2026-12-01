@@ -97,8 +97,10 @@ export class Sahne {
     sol.position.set(-o.genislik / 2 - 0.5, 3.5, -1);
     const sag = new PointLight(t.ikincil, 5, 12, 1.8);
     sag.position.set(o.genislik / 2 + 0.5, 3.5, -2.5);
-    const kasa = new PointLight(t.kasa, 1.8, 6, 1.6);
-    kasa.position.set(0, 1.2, o.zeminOnZ + 1.6);
+    // Kasa ışığı: ödül yönünü gösterir ama ön sıradaki ve düşen paraları beyaza yakmasın
+    // (1.8 → 0.9, zeminin altında ve önde: düşen paraya yandan, yığına üstten vurur; parlama kuralı, test bulgusu B07)
+    const kasa = new PointLight(t.kasa, 0.9, 6, 1.6);
+    kasa.position.set(0, -0.2, o.zeminOnZ + 2.4);
     this.sahne.add(sol, sag, kasa);
   }
 

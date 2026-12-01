@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a14-ilerleme-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
+  "sonGuncelleme": "2026-12-01T09:05:34+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T09:05:34+03:00",
+      "is": {
+        "id": "T1-14",
+        "baslik": "Günlük ödül, günlük görevler, başarımlar"
+      },
+      "durum": "tamamlandı",
+      "ozet": "7 günlük giriş takvimi, günlük 3 görev (10'luk havuz), 22 başarım, Görevler paneli, kayıt v2; 80/80 test"
+    },
     {
       "zaman": "2026-11-30T18:55:00+03:00",
       "is": {
