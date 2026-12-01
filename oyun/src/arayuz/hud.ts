@@ -1,18 +1,83 @@
 // Ajan 16 — Ana oyun ekranının üst katmanı: kasa, toz, stok, yükselt düğmesi, afişler, artı yazıları.
 // Ajan 14 (tur 1): Görevler düğmesi + rozet, kısa bildirim şeridi, modal kapanınca geri çağrı.
+// Ajan 16 (tur 2): üst mesajlar tek sütunda (çakışmaz), "+N" birleşir, kademe 3-4 küçük / 5+ büyük afiş,
+// afiş rengi doygun ve koyu (parlama sınırı), değişmeyen değer DOM'a yeniden yazılmaz.
 import { t, sayiBicimi } from '../dil/dil';
 import { sayiBicimle } from '../ilerleme/bicim';
 import { Sayac } from '../efekt/sayac';
+import { metinYaz, stilYaz } from './dom';
 
 const SES_ACIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const GOREV_SIMGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 const SES_KAPALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 
+type ArtiTuru = 'kasa' | 'toz' | 'kasa-ust' | 'toz-ust' | 'kademe';
+
 interface ArtiYazi {
   el: HTMLDivElement;
   yas: number;
+  /** Ömür (sn) ve yükselme mesafesi (px). */
+  omur: number;
+  yukselme: number;
+  /** Yazının çıktığı nokta (birleştirme için) ve titreşimli çizim noktası. */
+  x0: number;
+  y0: number;
   x: number;
   y: number;
+  tur: ArtiTuru;
+  miktar: number;
+  vurgu: number;
+}
+
+/** Kısa sürede, yakın yerde çıkan aynı tür "+N" yazıları birleşir (B09). */
+const BIRLESME_SURESI = 0.45;
+const BIRLESME_X = 90;
+const BIRLESME_Y = 60;
+/** Bu kademeden itibaren büyük afiş; altı küçük, kısa bildirim (B10). */
+const BUYUK_AFIS_KADEMESI = 5;
+const AFIS_SURESI = 1.3;
+
+function hslRgb(h: number, s: number, l: number): [number, number, number] {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r + m, g + m, b + m];
+}
+
+/**
+ * Afiş rengi: beyaza yakın renkleri doygun ve orta parlaklıkta bir renge çeker (B07, parlama sınırı).
+ * Tonu korur; tonsuz (beyaz/gri) renk buz mavisine döner. Parlaklık (ekran ölçütündeki gibi) en çok `enFazla`.
+ */
+export function doygunRenk(renk: string, enFazla = 0.6): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(renk.trim());
+  if (!m) return renk;
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const ust = Math.max(r, g, b);
+  const alt = Math.min(r, g, b);
+  const fark = ust - alt;
+  let l = (ust + alt) / 2;
+  let s = fark === 0 ? 0 : fark / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (fark > 0) {
+    h = ust === r ? ((g - b) / fark) % 6 : ust === g ? (b - r) / fark + 2 : (r - g) / fark + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  if (s < 0.12) {
+    h = 215;
+    s = 0.7;
+  }
+  s = Math.max(s, 0.85);
+  l = Math.min(l, 0.6);
+  let rgb = hslRgb(h, s, l);
+  while (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > enFazla && l > 0.3) {
+    l -= 0.02;
+    rgb = hslRgb(h, s, l);
+  }
+  return `rgb(${rgb.map((v) => Math.round(v * 255)).join(', ')})`;
 }
 
 export interface HudSecenek {
@@ -43,6 +108,7 @@ export class Hud {
   private bildirimSure = 0;
   private modalKapaninca: (() => void) | null = null;
   private readonly afisEl: HTMLDivElement;
+  private readonly ustYigin: HTMLDivElement;
   private readonly durumEl: HTMLDivElement;
   private readonly modalEl: HTMLDivElement;
   private readonly sayac = new Sayac();
@@ -54,6 +120,10 @@ export class Hud {
   private sonMetin = '';
   private sonToz = '';
   private sonStok = '';
+  private sonDurum: string | null = null;
+  private sonRozet = -1;
+  private sonGorevRozet = -1;
+  private readonly gizleZamanlayici = new Map<HTMLElement, number>();
 
   constructor(kok: HTMLElement, s: HudSecenek) {
     kok.innerHTML = '';
@@ -64,16 +134,28 @@ export class Hud {
     this.degerEl = panel.querySelector('.kasa-deger') as HTMLDivElement;
     kok.appendChild(panel);
 
-    const toz = document.createElement('div');
+    // Toz hapı: anlamı dokunmatikte de görünsün diye etiketli; dokununca kısa açıklama çıkar (B12)
+    const toz = document.createElement('button');
+    toz.type = 'button';
     toz.className = 'toz-pill';
     toz.title = t('hud.toz');
-    toz.innerHTML = '<i></i><span>0</span>';
-    this.tozEl = toz.querySelector('span') as HTMLSpanElement;
+    toz.innerHTML = '<i aria-hidden="true"></i><span class="toz-yazi"><span class="toz-etiket"></span><span class="toz-deger">0</span></span>';
+    (toz.querySelector('.toz-etiket') as HTMLElement).textContent = t('hud.tozKisa');
+    this.tozEl = toz.querySelector('.toz-deger') as HTMLSpanElement;
+    toz.addEventListener('pointerdown', (e) => e.stopPropagation());
+    toz.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.bildirim(t('hud.tozBilgi'));
+    });
     kok.appendChild(toz);
 
+    // Üst mesajlar tek sütunda: durum (mıknatıs), uyarı, ipucu, bildirim. Görünmeyen yer kaplamaz, hiçbiri çakışmaz (B08).
+    this.ustYigin = document.createElement('div');
+    this.ustYigin.className = 'ust-yigin';
+    kok.appendChild(this.ustYigin);
     this.durumEl = document.createElement('div');
     this.durumEl.className = 'durum-yazi';
-    kok.appendChild(this.durumEl);
+    this.durumEl.hidden = true;
 
     this.sesEl = document.createElement('button');
     this.sesEl.className = 'ses-dugme';
@@ -95,8 +177,9 @@ export class Hud {
     for (let i = 0; i < 18; i++) {
       const el = document.createElement('div');
       el.className = 'arti';
+      el.setAttribute('aria-hidden', 'true');
       kok.appendChild(el);
-      this.artilar.push({ el, yas: 99, x: 0, y: 0 });
+      this.artilar.push({ el, yas: 99, omur: 1.2, yukselme: 90, x0: 0, y0: 0, x: 0, y: 0, tur: 'kasa', miktar: 0, vurgu: 0 });
     }
 
     this.afisEl = document.createElement('div');
@@ -106,16 +189,17 @@ export class Hud {
     this.ipucuEl = document.createElement('div');
     this.ipucuEl.className = 'ipucu';
     this.ipucuEl.textContent = t('hud.dokunIpucu');
-    kok.appendChild(this.ipucuEl);
 
     this.uyariEl = document.createElement('div');
     this.uyariEl.className = 'uyari';
-    kok.appendChild(this.uyariEl);
+    this.uyariEl.setAttribute('role', 'status');
+    this.uyariEl.hidden = true;
 
     this.bildirimEl = document.createElement('div');
     this.bildirimEl.className = 'bildirim';
     this.bildirimEl.setAttribute('role', 'status');
-    kok.appendChild(this.bildirimEl);
+    this.bildirimEl.hidden = true;
+    this.ustYigin.append(this.durumEl, this.uyariEl, this.ipucuEl, this.bildirimEl);
 
     const alt = document.createElement('div');
     alt.className = 'alt-serit';
@@ -163,6 +247,12 @@ export class Hud {
     this.modalEl.className = 'modal';
     this.modalEl.hidden = true;
     kok.appendChild(this.modalEl);
+    document.addEventListener('keydown', (e) => {
+      if (!this.modalEl.hidden && e.key === 'Escape') {
+        e.preventDefault();
+        this.modalKapat();
+      }
+    });
 
     this.olcumEl = s.olcumGoster ? document.createElement('div') : null;
     if (this.olcumEl) {
@@ -185,14 +275,16 @@ export class Hud {
       this.stokYazi.textContent = metin;
       this.sonStok = metin;
     }
-    this.stokDolgu.style.width = `${bedava ? 100 : (mevcut / Math.max(1, kapasite)) * 100}%`;
-    this.stokSonraki.style.width = `${bedava || mevcut >= kapasite ? 0 : sonrakiOran * 100}%`;
+    stilYaz(this.stokDolgu, 'width', `${bedava ? 100 : ((mevcut / Math.max(1, kapasite)) * 100).toFixed(1)}%`);
+    stilYaz(this.stokSonraki, 'width', `${bedava || mevcut >= kapasite ? 0 : (sonrakiOran * 100).toFixed(1)}%`);
     this.stokEl.classList.toggle('bedava', bedava);
     this.stokEl.classList.toggle('bos', !bedava && mevcut < 1);
   }
 
   /** Alınabilir yükseltme sayısı (düğmede rozet). */
   rozet(n: number): void {
+    if (n === this.sonRozet) return;
+    this.sonRozet = n;
     this.rozetEl.hidden = n <= 0;
     this.rozetEl.textContent = String(n);
     this.yukseltEl.classList.toggle('hazir', n > 0);
@@ -200,16 +292,41 @@ export class Hud {
 
   /** Alınmayı bekleyen görev/başarım/giriş ödülü sayısı (Görevler düğmesinde rozet). */
   gorevRozet(n: number): void {
+    if (n === this.sonGorevRozet) return;
+    this.sonGorevRozet = n;
     this.gorevRozetEl.hidden = n <= 0;
     this.gorevRozetEl.textContent = String(n);
     this.gorevEl.classList.toggle('hazir', n > 0);
   }
 
+  /** Üst sütundaki bir mesajı gösterir/gizler; gizlenen solup sonra yer kaplamaz. */
+  private goster(el: HTMLElement, acik: boolean, sinif = 'gorunur'): void {
+    const z = this.gizleZamanlayici.get(el);
+    if (z !== undefined) {
+      clearTimeout(z);
+      this.gizleZamanlayici.delete(el);
+    }
+    if (acik) {
+      el.hidden = false;
+      el.classList.add(sinif);
+      return;
+    }
+    if (el.hidden || !el.classList.contains(sinif)) return;
+    el.classList.remove(sinif);
+    this.gizleZamanlayici.set(
+      el,
+      window.setTimeout(() => {
+        this.gizleZamanlayici.delete(el);
+        el.hidden = true;
+      }, 350),
+    );
+  }
+
   /** Üstte kısa, sakin bilgi şeridi (görev tamamlandı, başarım açıldı). */
   bildirim(metin: string): void {
-    this.bildirimEl.textContent = metin;
-    this.bildirimEl.classList.add('gorunur');
-    this.bildirimSure = 2.6;
+    metinYaz(this.bildirimEl, metin);
+    this.goster(this.bildirimEl, true);
+    this.bildirimSure = Math.max(2.6, metin.length * 0.06);
   }
 
   get modalAcik(): boolean {
@@ -218,37 +335,96 @@ export class Hud {
 
   /** Ekran koordinatında "+N" yazısı çıkarır. ust: açık panellerin üstünde (ödül geri bildirimi). */
   arti(miktar: number, x: number, y: number, toz = false, ust = false): void {
+    const tur: ArtiTuru = toz ? (ust ? 'toz-ust' : 'toz') : ust ? 'kasa-ust' : 'kasa';
+    if (!ust) {
+      // Kısa sürede yakında çıkan aynı tür yazı varsa ona eklenir: on tane "+1" yerine tek "+10"
+      for (const a of this.artilar) {
+        if (a.tur === tur && a.yas < BIRLESME_SURESI && Math.abs(a.x0 - x) < BIRLESME_X && Math.abs(a.y0 - y) < BIRLESME_Y) {
+          a.miktar += miktar;
+          a.el.textContent = `+${sayiBicimle(a.miktar, sayiBicimi())}`;
+          a.yas = Math.min(a.yas, 0.12);
+          a.vurgu = 1;
+          return;
+        }
+      }
+    }
+    this.yaziBaslat(tur, `+${sayiBicimle(miktar, sayiBicimi())}`, x, y, miktar, 1.2, 90, '');
+  }
+
+  private yaziBaslat(tur: ArtiTuru, metin: string, x: number, y: number, miktar: number, omur: number, yukselme: number, renk: string): void {
     const a = this.artilar[this.artiSira];
     this.artiSira = (this.artiSira + 1) % this.artilar.length;
-    a.el.textContent = `+${sayiBicimle(miktar, sayiBicimi())}`;
-    a.el.classList.toggle('toz-arti', toz);
-    a.el.classList.toggle('ust', ust);
+    const toz = tur === 'toz' || tur === 'toz-ust';
+    const ust = tur === 'kasa-ust' || tur === 'toz-ust';
+    a.el.className = `arti${toz ? ' toz-arti' : ''}${ust ? ' ust' : ''}${tur === 'kademe' ? ' kademe-cip' : ''}`;
+    a.el.textContent = metin;
+    a.el.style.color = renk;
+    a.tur = tur;
+    a.miktar = miktar;
     a.yas = 0;
-    a.x = x + (Math.random() - 0.5) * 40;
+    a.omur = omur;
+    a.yukselme = yukselme;
+    a.vurgu = 0;
+    a.x0 = x;
+    a.y0 = y;
+    // Ekran kenarında taşmasın (öğütücü yanındaki "+N" sağ/sol kenara çok yakın çıkabiliyor)
+    const kenar = Math.min(48, window.innerWidth / 4);
+    a.x = Math.min(window.innerWidth - kenar, Math.max(kenar, tur === 'kademe' ? x : x + (Math.random() - 0.5) * 40));
     a.y = y;
   }
 
-  /** Ekranın ortasında büyük, kısa süreli yazı (güç, birleşme). ust: açık panellerin üstünde. */
+  /** Ekranın ortasında büyük, kısa süreli yazı (güç, büyük birleşme). ust: açık panellerin üstünde. */
   afis(metin: string, renk: string, ust = false): void {
     this.afisEl.classList.toggle('ust', ust);
     this.afisEl.textContent = metin;
-    this.afisEl.style.color = renk;
-    this.afisSure = 1.3;
+    this.afisEl.style.color = doygunRenk(renk);
+    this.afisSure = AFIS_SURESI;
+  }
+
+  /**
+   * Birleşme kademesi bildirimi (B10): 5 ve üstü büyük afiş; daha küçükler birleşmenin yanında küçük, kısa yazı.
+   * konum: birleşmenin ekran koordinatı.
+   */
+  kademe(k: number, renk: string, konum: { x: number; y: number }): void {
+    const metin = t('hud.kademe', { k });
+    if (k >= BUYUK_AFIS_KADEMESI) {
+      this.afis(metin, renk);
+      return;
+    }
+    const x = Math.min(window.innerWidth - 64, Math.max(64, konum.x));
+    const y = Math.min(window.innerHeight - 120, Math.max(130, konum.y - 18));
+    this.yaziBaslat('kademe', metin, x, y, 0, 0.9, 36, doygunRenk(renk, 0.62));
   }
 
   durumYazisi(metin: string | null): void {
-    if (metin) this.durumEl.textContent = metin;
-    this.durumEl.classList.toggle('gorunur', !!metin);
+    if (metin === this.sonDurum) return;
+    this.sonDurum = metin;
+    if (metin) metinYaz(this.durumEl, metin);
+    this.goster(this.durumEl, !!metin);
   }
 
   ipucuGizle(): void {
+    if (this.ipucuEl.classList.contains('gizli')) return;
     this.ipucuEl.classList.add('gizli');
+    window.setTimeout(() => {
+      this.ipucuEl.hidden = true;
+    }, 800);
   }
 
   uyari(metin: string): void {
-    this.uyariEl.textContent = metin;
-    this.uyariEl.classList.add('gorunur');
+    // Uyarı ancak oyuncu dokununca çıkar: ipucu artık gereksiz, üst sütunu kalabalıklaştırmasın
+    this.ipucuGizle();
+    metinYaz(this.uyariEl, metin);
+    this.goster(this.uyariEl, true);
     this.uyariSure = 1.8;
+  }
+
+  private modalKapat(): void {
+    if (this.modalEl.hidden) return;
+    this.modalEl.hidden = true;
+    const f = this.modalKapaninca;
+    this.modalKapaninca = null;
+    f?.();
   }
 
   modal(baslik: string, satirlar: string[], kapaninca?: () => void): void {
@@ -256,7 +432,11 @@ export class Hud {
     this.modalEl.textContent = '';
     const kutu = document.createElement('div');
     kutu.className = 'modal-kutu';
+    kutu.setAttribute('role', 'dialog');
+    kutu.setAttribute('aria-modal', 'true');
+    kutu.setAttribute('aria-labelledby', 'modal-baslik');
     const h = document.createElement('h2');
+    h.id = 'modal-baslik';
     h.textContent = baslik;
     kutu.appendChild(h);
     for (const s of satirlar) {
@@ -267,15 +447,11 @@ export class Hud {
     const d = document.createElement('button');
     d.textContent = t('hud.tamam');
     d.addEventListener('pointerdown', (e) => e.stopPropagation());
-    d.addEventListener('click', () => {
-      this.modalEl.hidden = true;
-      const f = this.modalKapaninca;
-      this.modalKapaninca = null;
-      f?.();
-    });
+    d.addEventListener('click', () => this.modalKapat());
     kutu.appendChild(d);
     this.modalEl.appendChild(kutu);
     this.modalEl.hidden = false;
+    d.focus({ preventScroll: true });
   }
 
   olcum(metin: string): void {
@@ -295,29 +471,30 @@ export class Hud {
       this.sonToz = tm;
     }
     const n = this.sayac.nabiz;
-    this.degerEl.style.transform = n > 0 ? `scale(${1 + n * 0.18})` : '';
+    stilYaz(this.degerEl, 'transform', n > 0 ? `scale(${(1 + n * 0.18).toFixed(3)})` : '');
     for (const a of this.artilar) {
-      if (a.yas > 1.2) continue;
+      if (a.yas > a.omur) continue;
       a.yas += dt;
-      const k = a.yas / 1.2;
+      a.vurgu = Math.max(0, a.vurgu - dt * 5);
+      const k = Math.min(1, a.yas / a.omur);
       a.el.style.opacity = String(k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85);
-      a.el.style.transform = `translate(-50%, 0) translate(${a.x}px, ${a.y - k * 90}px) scale(${1 + (1 - k) * 0.3})`;
-      if (a.yas > 1.2) a.el.style.opacity = '0';
+      a.el.style.transform = `translate(-50%, 0) translate(${a.x}px, ${a.y - k * a.yukselme}px) scale(${1 + (1 - k) * 0.3 + a.vurgu * 0.25})`;
+      if (a.yas > a.omur) a.el.style.opacity = '0';
     }
     if (this.afisSure > 0) {
       this.afisSure -= dt;
-      const k = 1 - this.afisSure / 1.3;
+      const k = 1 - this.afisSure / AFIS_SURESI;
       this.afisEl.style.opacity = String(k < 0.12 ? k / 0.12 : Math.max(0, 1 - (k - 0.6) / 0.4));
       this.afisEl.style.transform = `translate(-50%, -50%) scale(${k < 0.12 ? 0.6 + (k / 0.12) * 0.5 : 1.1 - k * 0.1})`;
       if (this.afisSure <= 0) this.afisEl.style.opacity = '0';
     }
     if (this.uyariSure > 0) {
       this.uyariSure -= dt;
-      if (this.uyariSure <= 0) this.uyariEl.classList.remove('gorunur');
+      if (this.uyariSure <= 0) this.goster(this.uyariEl, false);
     }
     if (this.bildirimSure > 0) {
       this.bildirimSure -= dt;
-      if (this.bildirimSure <= 0) this.bildirimEl.classList.remove('gorunur');
+      if (this.bildirimSure <= 0) this.goster(this.bildirimEl, false);
     }
   }
 }

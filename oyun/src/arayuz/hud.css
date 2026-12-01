@@ -24,8 +24,8 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .kasa-simge::after { content: ''; position: absolute; inset: 8px; border: 2px solid rgba(61, 245, 255, 0.9); border-radius: 3px; transform: rotate(45deg);
   box-shadow: 0 0 6px var(--neon); }
 .kasa-yazi { display: flex; flex-direction: column; line-height: 1; }
-.kasa-etiket { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 207, 90, 0.8); }
-.kasa-deger { font-size: 28px; font-weight: 800; color: #fff4cf; text-shadow: 0 0 10px rgba(255, 207, 90, 0.8); font-variant-numeric: tabular-nums;
+.kasa-etiket { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 207, 90, 0.8); }
+.kasa-deger { font-size: 28px; font-weight: 800; color: #ffe7a0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 190, 60, 0.45); font-variant-numeric: tabular-nums;
   transform-origin: left center; }
 
 .ses-dugme { position: absolute; top: calc(10px + var(--guvenli-ust)); right: 10px; width: 48px; height: 48px; border-radius: 50%;
@@ -34,18 +34,27 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .ses-dugme svg { width: 24px; height: 24px; }
 .ses-dugme:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
 
-.arti { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 22px; color: #fff1b8; text-shadow: 0 0 10px rgba(255, 207, 90, 0.9);
-  opacity: 0; transform: translate(-50%, 0); will-change: transform, opacity; }
+/* "+N": altın, beyaza kaçmayan renk; parlak hale yerine koyu gölge (parlama sınırı) */
+.arti { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 22px; color: #ffd36e; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(255, 170, 40, 0.4); opacity: 0; transform: translate(-50%, 0); will-change: transform, opacity; }
+/* Kademe 3-4: birleşmenin yanında küçük, kısa yazı (5+ büyük afiş) */
+.arti.kademe-cip { font-size: 15px; font-weight: 900; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 8px; background: rgba(8, 10, 22, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 
-.ipucu { position: absolute; left: 50%; bottom: calc(18px + var(--guvenli-alt)); transform: translateX(-50%); font-size: 14px;
-  color: rgba(233, 236, 255, 0.75); text-shadow: 0 0 8px rgba(61, 245, 255, 0.5); transition: opacity 0.8s; white-space: nowrap; }
+/* Üst mesaj sütunu (Ajan 16, B08/B18/B02): kasa panelinin altında, arka pano üzerinde; paraları ve alt şeridi örtmez.
+   Görünmeyen öğe [hidden] ile yer kaplamaz; görünenler alt alta dizilir, hiçbiri çakışmaz. */
+.ust-yigin { position: absolute; left: 50%; top: calc(74px + var(--guvenli-ust)); transform: translateX(-50%); width: max-content;
+  max-width: calc(100vw - 24px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.ust-yigin > [hidden] { display: none !important; }
+.ipucu { max-width: min(360px, calc(100vw - 24px)); padding: 6px 14px; border-radius: 12px; font-size: 13px; line-height: 1.35; text-align: center;
+  color: #d4dcf5; background: rgba(8, 10, 22, 0.72); border: 1px solid rgba(61, 245, 255, 0.35); transition: opacity 0.8s; }
 .ipucu.gizli { opacity: 0; }
-.uyari { position: absolute; left: 50%; top: calc(70px + var(--guvenli-ust)); transform: translateX(-50%); font-size: 13px;
-  padding: 6px 12px; border-radius: 8px; background: rgba(176, 77, 255, 0.25); border: 1px solid rgba(176, 77, 255, 0.6);
-  opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
+.uyari { max-width: calc(100vw - 24px); font-size: 13px; text-align: center; color: #e6dcff;
+  padding: 6px 12px; border-radius: 8px; background: rgba(40, 14, 64, 0.82); border: 1px solid rgba(176, 77, 255, 0.6);
+  opacity: 0; transition: opacity 0.3s; }
 .uyari.gorunur { opacity: 1; }
-.surum { position: absolute; left: 8px; bottom: calc(4px + var(--guvenli-alt)); font-size: 10px; color: rgba(233, 236, 255, 0.35); }
-.olcum { position: absolute; left: 8px; top: calc(70px + var(--guvenli-ust)); font: 11px/1.4 ui-monospace, monospace; color: #9ff;
+.surum { position: absolute; left: 8px; bottom: calc(2px + var(--guvenli-alt)); font-size: 12px; line-height: 14px; color: rgba(233, 236, 255, 0.35); }
+.olcum { position: absolute; left: 8px; top: calc(70px + var(--guvenli-ust)); font: 12px/1.4 ui-monospace, monospace; color: #9ff;
   background: rgba(0, 0, 0, 0.5); padding: 4px 6px; border-radius: 4px; white-space: pre; }
 
 #yukleniyor { position: fixed; inset: 0; display: grid; place-items: center; background: var(--zemin); transition: opacity 0.5s; z-index: 5; }
@@ -57,14 +66,23 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 @media (prefers-reduced-motion: reduce) { #yukleniyor .halka { animation-duration: 3s; } }
 
 /* --- K2: toz, stok, yükselt, afiş, mağaza --- */
-.toz-pill { position: absolute; top: calc(16px + var(--guvenli-ust)); left: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px;
-  border-radius: 999px; background: rgba(10, 12, 26, 0.72); border: 1px solid rgba(176, 77, 255, 0.5); font-weight: 700; font-size: 15px; color: #ecd6ff; }
-.toz-pill i { width: 14px; height: 14px; transform: rotate(45deg); background: linear-gradient(135deg, #f0c8ff, #b04dff); box-shadow: 0 0 8px #b04dff; }
-.alt-serit { position: absolute; left: 10px; right: 10px; bottom: calc(14px + var(--guvenli-alt)); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+/* Toz hapı: etiketli (anlamı dokunmatikte de görünür), dokununca açıklama bildirimi */
+.toz-pill { position: absolute; top: calc(12px + var(--guvenli-ust)); left: 10px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 10px;
+  border-radius: 999px; background: rgba(10, 12, 26, 0.72); border: 1px solid rgba(176, 77, 255, 0.5); font: 700 15px system-ui, sans-serif; color: #ecd6ff;
+  pointer-events: auto; cursor: pointer; }
+.toz-pill i { flex: none; width: 14px; height: 14px; transform: rotate(45deg); background: linear-gradient(135deg, #f0c8ff, #b04dff); box-shadow: 0 0 8px #b04dff; }
+.toz-yazi { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.toz-etiket { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(214, 170, 255, 0.85); }
+.toz-deger { font-variant-numeric: tabular-nums; }
+.toz-pill:focus-visible, .yukselt-dugme:focus-visible, .magaza-kapat:focus-visible, .kart button:focus-visible, .modal-kutu button:focus-visible {
+  outline: 2px solid var(--neon); outline-offset: 2px; }
+/* Alt şerit: geniş ekranda makul genişlikte ortada (1280x720'de 1144 px'lik stok çubuğu olmasın) */
+.alt-serit { position: absolute; left: max(10px, calc(50% - 300px)); right: max(10px, calc(50% - 300px)); bottom: calc(18px + var(--guvenli-alt));
+  display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .stok { flex: 1; position: relative; height: 34px; border-radius: 17px; background: rgba(10, 12, 26, 0.78); border: 1px solid rgba(61, 245, 255, 0.4); overflow: hidden; }
 .stok-dolgu { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(90deg, rgba(61, 245, 255, 0.35), rgba(61, 245, 255, 0.7)); transition: width 0.15s; }
 .stok-sonraki { position: absolute; left: 0; bottom: 0; height: 3px; background: #ffffff; opacity: 0.7; }
-.stok-yazi { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000; }
+.stok-yazi { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #dbe6ff; text-shadow: 0 1px 3px #000; }
 .stok.bedava .stok-dolgu { background: linear-gradient(90deg, #b04dff, #ff6bd6, #ffcf5a); }
 .stok.bos { border-color: rgba(255, 77, 109, 0.8); }
 .yukselt-dugme { pointer-events: auto; position: relative; min-width: 104px; height: 48px; border-radius: 24px; border: 1px solid rgba(255, 207, 90, 0.8);
@@ -74,16 +92,18 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .yukselt-dugme .rozet[hidden] { display: none; }
 .yukselt-dugme.hazir { animation: nabiz 1.2s ease-in-out infinite; }
 @keyframes nabiz { 50% { box-shadow: 0 0 24px rgba(255, 207, 90, 0.75); } }
-.ipucu { bottom: calc(60px + var(--guvenli-alt)); }
+/* Afiş: renk JS'te doygun ve orta parlaklığa çekilir (beyaza yakın değil); hale kısık, koyu kontur okunurluğu taşır (B07) */
 .afis { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(1); font: 900 clamp(26px, 9vw, 44px) system-ui, sans-serif; letter-spacing: 0.04em;
-  color: #fff; opacity: 0; white-space: nowrap; pointer-events: none; text-shadow: 0 0 16px currentColor, 0 0 3px #000; }
-.durum-yazi { position: absolute; left: 50%; top: calc(66px + var(--guvenli-ust)); transform: translateX(-50%); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
-  color: #ff8fc0; text-shadow: 0 0 8px #ff4d8d; opacity: 0; transition: opacity 0.3s; }
+  color: #c9a640; opacity: 0; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.55), 0 0 8px color-mix(in srgb, currentColor 30%, transparent); }
+.durum-yazi { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; padding: 2px 10px; border-radius: 8px; background: rgba(8, 10, 22, 0.6);
+  color: #ff8fc0; text-shadow: 0 0 6px rgba(255, 77, 141, 0.6); opacity: 0; transition: opacity 0.3s; }
 .durum-yazi.gorunur { opacity: 1; }
 .arti.toz-arti { color: #ecd6ff; text-shadow: 0 0 10px #b04dff; font-size: 18px; }
 
 .magaza { position: absolute; inset: 0; background: rgba(3, 4, 10, 0.55); pointer-events: auto; display: flex; align-items: flex-end; justify-content: center; z-index: 3; }
 .magaza[hidden] { display: none; }
+.magaza-kutu:focus { outline: none; }
 .magaza-kutu { width: min(560px, 100%); max-height: 78vh; overflow-y: auto; background: #0b0e1c; border: 1px solid rgba(255, 207, 90, 0.5); border-bottom: none;
   border-radius: 18px 18px 0 0; padding: 14px 14px calc(16px + var(--guvenli-alt)); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6); }
 .magaza-ust { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -98,6 +118,7 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .kart .simge.toz { color: #d9a6ff; }
 .kart h3 { margin: 0; font-size: 15px; }
 .kart h3 small { color: #8b93c0; font-weight: 600; margin-left: 6px; }
+.kart.en-ust h3 small { color: #ffcf5a; }
 .kart p { margin: 2px 0 0; font-size: 12.5px; color: #aab1d8; }
 .kart button { min-width: 92px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(255, 207, 90, 0.7); background: #2a1f06; color: #ffe7a6;
   font: 800 14px system-ui, sans-serif; cursor: pointer; }
@@ -106,6 +127,7 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 
 .modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3, 4, 10, 0.6); pointer-events: auto; z-index: 4; }
 .modal[hidden] { display: none; }
+.modal-kutu:focus { outline: none; }
 .modal-kutu { width: min(340px, 88vw); background: #0b0e1c; border: 1px solid rgba(61, 245, 255, 0.5); border-radius: 16px; padding: 18px; text-align: center; }
 .modal-kutu h2 { margin: 0 0 8px; color: #3df5ff; }
 .modal-kutu p { margin: 6px 0; color: #d5daf5; }
@@ -126,11 +148,12 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 @keyframes nabizMavi { 50% { box-shadow: 0 0 20px rgba(61, 245, 255, 0.55); } }
 @media (prefers-reduced-motion: reduce) { .gorev-dugme.hazir, .yukselt-dugme.hazir { animation: none; } }
 
-.bildirim { position: absolute; left: 50%; top: calc(108px + var(--guvenli-ust)); transform: translate(-50%, -6px); max-width: calc(100vw - 24px);
-  padding: 7px 14px; border-radius: 999px; background: rgba(8, 22, 30, 0.9); border: 1px solid rgba(61, 245, 255, 0.55); color: #dffbff;
-  font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; z-index: 6;
+/* Bildirim üst mesaj sütununda (Ajan 16); uzun metin iki satıra iner */
+.bildirim { position: relative; max-width: min(400px, calc(100vw - 24px)); transform: translateY(-6px);
+  padding: 7px 14px; border-radius: 14px; background: rgba(8, 22, 30, 0.9); border: 1px solid rgba(61, 245, 255, 0.55); color: #bff0fb;
+  font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center; opacity: 0; z-index: 6;
   transition: opacity 0.3s, transform 0.3s; }
-.bildirim.gorunur { opacity: 1; transform: translate(-50%, 0); }
+.bildirim.gorunur { opacity: 1; transform: translateY(0); }
 
 .gorev-kutu { display: flex; flex-direction: column; overflow: hidden; border-color: rgba(61, 245, 255, 0.5); }
 .gorev-kutu .magaza-ust h2 { color: #bff8ff; }
@@ -139,7 +162,7 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
   font: 700 14px system-ui, sans-serif; cursor: pointer; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gorev-sekme.secili { border-color: rgba(61, 245, 255, 0.7); background: #0c2129; color: #e9fdff; }
 .sekme-rozet { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px;
-  background: #ff4d6d; color: #fff; font-size: 11px; vertical-align: 1px; }
+  background: #ff4d6d; color: #fff; font-size: 12px; vertical-align: 1px; }
 .sekme-rozet[hidden] { display: none; }
 .gorev-icerik { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 

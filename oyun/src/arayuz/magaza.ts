@@ -2,6 +2,7 @@
 import { t, sayiBicimi } from '../dil/dil';
 import { sayiBicimle } from '../ilerleme/bicim';
 import type { YukseltmeId } from '../veri';
+import { diyalogYap, metinYaz, ozellikYaz, type Diyalog } from './dom';
 
 export interface KartBilgisi {
   id: YukseltmeId;
@@ -24,11 +25,30 @@ const SIMGE: Record<YukseltmeId, string> = {
   otomatik: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
 };
 
+/** Kartın açıklama satırı. En üst seviyede (ya da değer değişmiyorsa) yalnızca şimdiki değer yazılır. */
+export function kartAciklamasi(k: Pick<KartBilgisi, 'id' | 'maliyet' | 'simdi' | 'sonra'>): string {
+  const d = k.maliyet === null || k.simdi === k.sonra ? k.simdi : `${k.simdi} → ${k.sonra}`;
+  return t(`yuk.${k.id}.aciklama`, { d });
+}
+
+interface KartOgeleri {
+  kart: HTMLDivElement;
+  sv: HTMLElement;
+  aciklama: HTMLParagraphElement;
+  dugme: HTMLButtonElement;
+}
+
+/**
+ * Mağaza çekmecesi. Kartlar ve düğmeler bir kez kurulur, sonra yerinde güncellenir (yalnızca değişen metin/özellik
+ * yazılır). Böylece basılı tutulan düğme yenilemede yok olmaz (B01), odak ve kaydırma korunur.
+ */
 export class Magaza {
   private readonly kok: HTMLDivElement;
   private readonly liste: HTMLDivElement;
   private readonly bakiyeEl: HTMLSpanElement;
   private readonly tozEl: HTMLSpanElement;
+  private readonly kartlar = new Map<YukseltmeId, KartOgeleri>();
+  private readonly diyalog: Diyalog;
 
   constructor(
     ust: HTMLElement,
@@ -55,8 +75,10 @@ export class Magaza {
     kapat.addEventListener('click', () => this.kapat());
     bas.append(h, this.bakiyeEl, this.tozEl, kapat);
     this.liste = document.createElement('div');
+    this.liste.className = 'magaza-liste';
     kutu.append(bas, this.liste);
     this.kok.appendChild(kutu);
+    this.diyalog = diyalogYap(this.kok, kutu, h, () => this.kapat());
     // Arka plana dokununca kapanır; olay oyuna geçmez
     this.kok.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -70,50 +92,63 @@ export class Magaza {
   }
 
   ac(): void {
+    if (this.acik) return;
     this.kok.hidden = false;
     this.yenile();
+    this.diyalog.acildi();
   }
 
   kapat(): void {
+    if (!this.acik) return;
     this.kok.hidden = true;
+    this.diyalog.kapandi();
+  }
+
+  private kartKur(id: YukseltmeId, birim: KartBilgisi['birim']): KartOgeleri {
+    const kart = document.createElement('div');
+    kart.className = 'kart';
+    kart.dataset.id = id;
+    const simge = document.createElement('div');
+    simge.className = `simge${birim === 'toz' ? ' toz' : ''}`;
+    simge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIMGE[id]}</svg>`;
+    const yazi = document.createElement('div');
+    const h = document.createElement('h3');
+    const ad = document.createElement('span');
+    ad.textContent = t(`yuk.${id}.ad`);
+    const sv = document.createElement('small');
+    h.append(ad, sv);
+    const aciklama = document.createElement('p');
+    yazi.append(h, aciklama);
+    const dugme = document.createElement('button');
+    if (birim === 'toz') dugme.className = 'toz';
+    // Tek dinleyici, düğme kalıcı: yenileme basışı bölmez
+    dugme.addEventListener('click', () => {
+      if (this.satinAl(id)) this.yenile();
+    });
+    kart.append(simge, yazi, dugme);
+    this.liste.appendChild(kart);
+    const o = { kart, sv, aciklama, dugme };
+    this.kartlar.set(id, o);
+    return o;
   }
 
   yenile(): void {
     if (!this.acik) return;
     const b = sayiBicimi();
     const v = this.bilgi();
-    this.bakiyeEl.textContent = `● ${sayiBicimle(v.bakiye, b)}`;
-    this.tozEl.textContent = `◆ ${sayiBicimle(v.toz, b)}`;
-    this.liste.textContent = '';
+    metinYaz(this.bakiyeEl, `● ${sayiBicimle(v.bakiye, b)}`);
+    metinYaz(this.tozEl, `◆ ${sayiBicimle(v.toz, b)}`);
     for (const k of v.kartlar) {
-      const kart = document.createElement('div');
-      kart.className = 'kart';
-      const simge = document.createElement('div');
-      simge.className = `simge${k.birim === 'toz' ? ' toz' : ''}`;
-      simge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SIMGE[k.id]}</svg>`;
-      const yazi = document.createElement('div');
-      const h = document.createElement('h3');
-      h.textContent = t(`yuk.${k.id}.ad`);
-      const sv = document.createElement('small');
-      sv.textContent = t('yuk.seviye', { n: k.seviye });
-      h.appendChild(sv);
-      const p = document.createElement('p');
-      p.textContent = t(`yuk.${k.id}.aciklama`, { simdi: k.simdi, sonra: k.sonra });
-      yazi.append(h, p);
-      const d = document.createElement('button');
-      d.className = k.birim === 'toz' ? 'toz' : '';
-      if (k.maliyet === null) {
-        d.textContent = t('yuk.enUst');
-        d.disabled = true;
-      } else {
-        d.textContent = `${k.birim === 'toz' ? '◆' : '●'} ${sayiBicimle(k.maliyet, b)}`;
-        d.disabled = !k.alinabilir;
-        d.addEventListener('click', () => {
-          if (this.satinAl(k.id)) this.yenile();
-        });
-      }
-      kart.append(simge, yazi, d);
-      this.liste.appendChild(kart);
+      const o = this.kartlar.get(k.id) ?? this.kartKur(k.id, k.birim);
+      const enUst = k.maliyet === null;
+      metinYaz(o.sv, t('yuk.seviye', { n: k.seviye }));
+      metinYaz(o.aciklama, kartAciklamasi(k));
+      const fiyat = k.maliyet === null ? t('yuk.enUst') : `${k.birim === 'toz' ? '◆' : '●'} ${sayiBicimle(k.maliyet, b)}`;
+      metinYaz(o.dugme, fiyat);
+      ozellikYaz(o.dugme, 'aria-label', `${t(`yuk.${k.id}.ad`)}: ${fiyat}`);
+      const kapali = enUst || !k.alinabilir;
+      if (o.dugme.disabled !== kapali) o.dugme.disabled = kapali;
+      if (o.kart.classList.contains('en-ust') !== enUst) o.kart.classList.toggle('en-ust', enUst);
     }
   }
 }

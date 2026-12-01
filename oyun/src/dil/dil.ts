@@ -14,8 +14,15 @@ function varsayilanDil(): DilKodu {
 
 let etkin: DilKodu = varsayilanDil();
 
+/** Ajan 16 (B12): ekran okuyucu ve tarayıcı (büyük harf, tireleme) doğru dili bilsin: <html lang> etkin dile uyar. */
+function sayfaDiliniYaz(): void {
+  if (typeof document !== 'undefined') document.documentElement.lang = etkin;
+}
+sayfaDiliniYaz();
+
 export function dilSec(kod: DilKodu): void {
   etkin = kod;
+  sayfaDiliniYaz();
 }
 
 export function etkinDil(): DilKodu {

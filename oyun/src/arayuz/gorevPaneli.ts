@@ -5,6 +5,7 @@ import { t, sayiBicimi } from '../dil/dil';
 import { sayiBicimle } from '../ilerleme/bicim';
 import type { Odul } from '../gorev/veri';
 import type { BasarimSatiri, GorevSatiri, PanelVerisi } from '../gorev/gorunum';
+import { diyalogYap, metinYaz, ozellikYaz, stilYaz, type Diyalog } from './dom';
 
 export type GorevSekmesi = 'giris' | 'gorev' | 'basarim';
 const SEKMELER: GorevSekmesi[] = ['giris', 'gorev', 'basarim'];
@@ -53,6 +54,7 @@ export class GorevPaneli {
   private sekme: GorevSekmesi = 'giris';
   private yapi = '';
   private guncelleyiciler: ((v: PanelVerisi) => void)[] = [];
+  private readonly diyalog: Diyalog;
 
   constructor(
     ust: HTMLElement,
@@ -60,8 +62,6 @@ export class GorevPaneli {
   ) {
     this.kok = el('div', 'magaza gorev-panel');
     this.kok.hidden = true;
-    this.kok.setAttribute('role', 'dialog');
-    this.kok.setAttribute('aria-label', t('gorev.baslik'));
     const kutu = el('div', 'magaza-kutu gorev-kutu');
     const bas = el('div', 'magaza-ust');
     this.bakiyeEl = el('span', 'bakiye');
@@ -69,7 +69,8 @@ export class GorevPaneli {
     const kapat = el('button', 'magaza-kapat', '×');
     kapat.setAttribute('aria-label', t('gorev.kapat'));
     kapat.addEventListener('click', () => this.kapat());
-    bas.append(el('h2', undefined, t('gorev.baslik')), this.bakiyeEl, this.tozEl, kapat);
+    const baslik = el('h2', undefined, t('gorev.baslik'));
+    bas.append(baslik, this.bakiyeEl, this.tozEl, kapat);
 
     const sekmeler = el('div', 'gorev-sekmeler');
     sekmeler.setAttribute('role', 'tablist');
@@ -93,6 +94,8 @@ export class GorevPaneli {
     this.icerik.setAttribute('role', 'tabpanel');
     kutu.append(bas, sekmeler, this.icerik);
     this.kok.appendChild(kutu);
+    // Ajan 16: role="dialog" + aria-modal, Escape ile kapanma, odak panelde kalır ve kapanınca geri döner
+    this.diyalog = diyalogYap(this.kok, kutu, baslik, () => this.kapat());
     // Arka plana dokununca kapanır; olay oyuna geçmez
     this.kok.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation();
@@ -111,27 +114,31 @@ export class GorevPaneli {
 
   ac(sekme?: GorevSekmesi): void {
     if (sekme) this.sekme = sekme;
+    const yeniAcildi = !this.acik;
     this.kok.hidden = false;
     this.yenile(true);
+    if (yeniAcildi) this.diyalog.acildi();
   }
 
   kapat(): void {
+    if (!this.acik) return;
     this.kok.hidden = true;
+    this.diyalog.kapandi();
   }
 
   yenile(zorla = false): void {
     if (!this.acik) return;
     const v = this.e.bilgi();
     const b = sayiBicimi();
-    this.bakiyeEl.textContent = `● ${sayiBicimle(v.bakiye, b)}`;
-    this.tozEl.textContent = `◆ ${sayiBicimle(v.toz, b)}`;
+    metinYaz(this.bakiyeEl, `● ${sayiBicimle(v.bakiye, b)}`);
+    metinYaz(this.tozEl, `◆ ${sayiBicimle(v.toz, b)}`);
     const sayi: Record<GorevSekmesi, number> = { giris: v.sayilar.giris, gorev: v.sayilar.gorev, basarim: v.sayilar.basarim };
     for (const [s, { dugme, rozet }] of this.sekmeEl) {
       const secili = s === this.sekme;
       dugme.classList.toggle('secili', secili);
-      dugme.setAttribute('aria-selected', secili ? 'true' : 'false');
-      rozet.hidden = sayi[s] <= 0;
-      rozet.textContent = String(sayi[s]);
+      ozellikYaz(dugme, 'aria-selected', secili ? 'true' : 'false');
+      if (rozet.hidden !== sayi[s] <= 0) rozet.hidden = sayi[s] <= 0;
+      metinYaz(rozet, String(sayi[s]));
     }
     const yapi = this.yapiAnahtari(v);
     if (zorla || yapi !== this.yapi) {
@@ -183,8 +190,8 @@ export class GorevPaneli {
       this.guncelleyiciler.push((y) => {
         const g = y.giris.hucreler[i];
         if (!g) return;
-        para.textContent = `● ${sayiBicimle(g.para, sayiBicimi())}`;
-        toz.textContent = g.toz > 0 ? `◆ ${sayiBicimle(g.toz, sayiBicimi())}` : '';
+        metinYaz(para, `● ${sayiBicimle(g.para, sayiBicimi())}`);
+        metinYaz(toz, g.toz > 0 ? `◆ ${sayiBicimle(g.toz, sayiBicimi())}` : '');
       });
     });
     const durum = el('p', `gorev-durum${d.saatGeri ? ' uyar' : ''}`);
@@ -218,7 +225,7 @@ export class GorevPaneli {
     const ozet = el('p', 'gorev-ozet');
     this.icerik.appendChild(ozet);
     this.guncelleyiciler.push((y) => {
-      ozet.textContent = t('gorev.basarimSayi', { a: y.acilanBasarim, b: y.basarimlar.length });
+      metinYaz(ozet, t('gorev.basarimSayi', { a: y.acilanBasarim, b: y.basarimlar.length }));
     });
     for (const b of v.basarimlar) {
       const satir = this.satirKur(b, t(`basarim.${b.id}.ad`), t(`basarim.${b.id}.aciklama`, { n: tamSayi(b.hedef) }), () => this.e.basarimAl(b.id), 'basarim');
@@ -269,9 +276,9 @@ export class GorevPaneli {
       kart,
       guncelle: (x) => {
         const oran = x.hedef > 0 ? Math.min(1, x.ilerleme / x.hedef) : 1;
-        dolgu.style.width = `${(oran * 100).toFixed(1)}%`;
-        sayac.textContent = `${sayiBicimle(Math.floor(x.ilerleme), b)}/${sayiBicimle(x.hedef, b)}`;
-        odul.textContent = odulMetni(x.para, x.toz);
+        stilYaz(dolgu, 'width', `${(oran * 100).toFixed(1)}%`);
+        metinYaz(sayac, `${sayiBicimle(Math.floor(x.ilerleme), b)}/${sayiBicimle(x.hedef, b)}`);
+        metinYaz(odul, odulMetni(x.para, x.toz));
       },
     };
   }

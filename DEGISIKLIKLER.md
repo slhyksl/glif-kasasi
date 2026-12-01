@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 0.3.1 — 2026-12-01
+- Mağazada satın alma düğmesi artık her basışta çalışıyor (önceden basışların bir kısmı boşa gidiyordu).
+- Kademe afişleri daha koyu ve daha az parlak; küçük kademeler kısa bildirimle, 5 ve üstü büyük afişle.
+- Art arda gelen "+1" yazıları tek "+N" olarak gösteriliyor; üst üste binen uyarılar ayrıldı.
+- Mağaza metinleri sadeleşti; en üst seviyede yalnızca şimdiki değer. Sayı kısaltmaları karışmıyor.
+- Escape ile paneller kapanıyor, dil ayarı sayfaya işleniyor, küçük yazılar büyütüldü; geniş ekranda alt şerit ortalandı.
+
 ## 0.3.0 — 2026-12-01
 - Kodla üretilen ortam müziği; oyun hareketlendikçe yoğunlaşır. Çarpma, kasa ve birleşme sesleri yenilendi.
 - 7 günlük giriş ödülü, her gün 3 görev ve 22 başarım (Görevler düğmesi).

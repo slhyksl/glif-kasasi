@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { sayiBicimle } from '../../oyun/src/ilerleme/bicim';
+import { dilSec, sayiBicimi } from '../../oyun/src/dil/dil';
 
 const TR = { ekler: ['', 'B', 'Mn', 'Mr'], ondalik: ',', binlik: '.' };
+const NNBSP = '\u202f';
 const EN = { ekler: ['', 'K', 'M', 'B'], ondalik: '.', binlik: ',' };
 
 describe('sayiBicimle', () => {
@@ -24,5 +26,27 @@ describe('sayiBicimle', () => {
   it('son ekten büyük sayıları taşırmaz', () => {
     expect(sayiBicimle(5e12, TR)).toBe('5000Mr');
     expect(sayiBicimle(Infinity, TR)).toBe('∞');
+  });
+});
+
+// Ajan 16 (B16): Türkçede "B" (bin) milyar (billion) sanılabiliyordu; sözlükteki ekler belirsiz olmamalı.
+describe('dil sözlüğündeki sayı ekleri', () => {
+  it('Türkçe: bin / Mn / Mr, sayıdan ince boşlukla ayrılır', () => {
+    dilSec('tr');
+    const b = sayiBicimi();
+    expect(sayiBicimle(5800, b)).toBe(`5,8${NNBSP}bin`);
+    expect(sayiBicimle(999, b)).toBe('999');
+    expect(sayiBicimle(2_500_000, b)).toBe(`2,5${NNBSP}Mn`);
+    expect(sayiBicimle(7_000_000_000, b)).toBe(`7${NNBSP}Mr`);
+    expect(b.ekler).not.toContain('B');
+    expect(b.ekler.map((e) => e.trim())).not.toContain('B');
+  });
+  it('İngilizce: K / M / B', () => {
+    dilSec('en');
+    const b = sayiBicimi();
+    expect(sayiBicimle(5800, b)).toBe('5.8K');
+    expect(sayiBicimle(2_500_000, b)).toBe('2.5M');
+    expect(sayiBicimle(7_000_000_000, b)).toBe('7B');
+    dilSec('tr');
   });
 });

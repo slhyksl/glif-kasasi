@@ -1,4 +1,5 @@
-// Ajan 14 — Büyük sayıları okunur biçimde yazar (ör. 12.345 → "12,3B" / "12.3K").
+// Ajan 14 — Büyük sayıları okunur biçimde yazar (ör. 12.345 → "12,3 bin" / "12.3K"). Ekler dil sözlüğünden gelir
+// (Ajan 16: Türkçede "B" yerine ince boşluklu "bin" — milyar sanılmasın).
 export interface SayiBicimi {
   ekler: string[];
   ondalik: string;

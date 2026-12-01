@@ -1,8 +1,8 @@
 {
-  "surum": "0.3.0",
+  "surum": "0.3.1",
   "tarih": "2026-12-01",
   "ozet": {
-    "tr": "Müzik, günlük ödül ve görevler, başarımlar, yeniden tasarlanan para kademeleri, zengin makine ve kayıt düzeltmeleri.",
-    "en": "Music, daily rewards and quests, achievements, redesigned coin tiers, a richer machine and save fixes."
+    "tr": "Mağazada satın alma düğmesi artık her basışta çalışıyor; daha az parlayan afişler, birleşik +N yazıları, anlaşılır mağaza metinleri.",
+    "en": "Shop buy buttons now work on every tap; dimmer banners, combined +N popups, clearer shop texts."
   }
 }

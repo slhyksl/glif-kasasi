@@ -34,25 +34,27 @@ function ondalik(v: number, basamak: number): string {
   return m.replace('.', sayiBicimi().ondalik);
 }
 
-/** Bir yükseltmenin şimdiki ve sonraki etkisini oyuncunun okuyacağı biçimde yazar. */
+/** Bir yükseltmenin etkisini oyuncunun okuyacağı biçimde yazar (Ajan 16: hızlar "dakikada N" olarak). */
 function etkiMetni(id: YukseltmeId, e: Etkiler, kapiSayisi: (sv: number) => number): string {
   switch (id) {
     case 'deger':
-      return ondalik(e.degerCarpani, 2);
-    case 'kapi':
-      return `${kapiSayisi(e.kapiSeviyesi)} ${t('yuk.kapiBirim')} · %${Math.round(e.kapiGenislikCarpani * 100)}`;
+      return t('yuk.carpan', { n: ondalik(e.degerCarpani, 2) });
+    case 'kapi': {
+      const genis = Math.round((e.kapiGenislikCarpani - 1) * 100);
+      return t(genis > 0 ? 'yuk.kapiGenis' : 'yuk.kapiSayi', { n: kapiSayisi(e.kapiSeviyesi), w: genis });
+    }
     case 'kapasite':
       return String(e.kapasite);
     case 'dolum':
-      return ondalik(e.dolumSaniye, 2);
+      return String(Math.round(60 / e.dolumSaniye));
     case 'itici':
-      return ondalik(e.iticiPeriyot, 2);
+      return String(Math.round(60 / e.iticiPeriyot));
     case 'ogutucu':
       return String(e.tozCarpani);
     case 'guc':
-      return ondalik(e.gucSansi * 100, 1);
+      return t('yuk.yuzde', { n: ondalik(e.gucSansi * 100, 1) });
     case 'otomatik':
-      return e.otomatikAralik === null ? t('yuk.kapali') : t('yuk.saniye', { n: ondalik(e.otomatikAralik, 1) });
+      return e.otomatikAralik === null ? t('yuk.kapali') : t('yuk.dakikada', { n: Math.round(60 / e.otomatikAralik) });
   }
 }
 
@@ -155,7 +157,7 @@ async function basla(): Promise<void> {
       parcacik.halka(x, y, z, 18 + kademe * 4, renk, 3 + kademe * 0.4, 0.55, 0.6);
       ses.birlesme(kademe);
       if (kademe >= 3) {
-        hud.afis(t('hud.kademe', { k: kademe }), renk);
+        hud.kademe(kademe, renk, ekranaCevir(x, y, z));
         sarsinti.ekle(0.12 + kademe * 0.03);
         titret(20);
       }
@@ -357,6 +359,7 @@ async function basla(): Promise<void> {
       paraVer: (n: number) => oturum.kasa.kazancEkle(n),
       tozVer: (n: number) => oturum.kasa.tozEkle(n),
       magazaAc: () => magaza?.ac(),
+      kademe: (k: number) => hud.kademe(k, GLIFLER.kademeler[k - 1]?.isima ?? '#ffffff', ekranaCevir(0, 0.3, -1)),
       gorevAc: (sekme?: GorevSekmesi) => gorevPaneli?.ac(sekme),
       gorev: () => oturum.gorev.kayitKopya(),
       guc: (tur: GucTuru) => oturum.oyun.birak(0, { guc: tur }),

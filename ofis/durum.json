@@ -1,6 +1,6 @@
 {
   "dongu": 2,
-  "oyunSurumu": "0.3.0",
+  "oyunSurumu": "0.3.1",
   "kilometreTasi": "K2",
   "ilerleme": {
     "K0": 100,
@@ -12,9 +12,9 @@
     "K6": 0
   },
   "sonTest": {
-    "gecen": 118,
+    "gecen": 128,
     "kalan": 0,
-    "zaman": "2026-12-01T09:40:00+03:00"
+    "zaman": "2026-12-01T09:45:00+03:00"
   },
   "sonDerleme": {
     "durum": "basarili",
