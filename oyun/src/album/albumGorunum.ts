@@ -117,7 +117,7 @@ export class AlbumGorunumu {
         ozellikYaz(y.d, 'class', `album-yuva ${hal}${secili ? ' secili' : ''}`);
         ozellikYaz(y.d, 'aria-pressed', secili ? 'true' : 'false');
         ozellikYaz(y.d, 'aria-label', t('album.yuva', { ad: aileAdi(y.aile), k: y.kademe, durum: t(`album.durum.${hal}`) }));
-        const r = resim[y.kademe - 1];
+        const r = resim[y.aile]?.[y.kademe - 1];
         ozellikYaz(y.img, 'src', (hal === 'var' || hal === 'cilali' ? r?.renk : r?.siluet) || null);
       }
       this.ayrintiYaz(v, baslik, metin, eylem);

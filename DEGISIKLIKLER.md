@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.4.4 — 2026-12-01
+- Altı glif ailesi kendi kimliğinde: glif rengi ve halka deseni (düz, kesik, nokta, zikzak, çift, baklava). Albümdeki küçük resimler de aileye göre.
+
 ## 0.4.3 — 2026-12-01
 - Stok 60'tan 100'e çıktı ve 0,8 sn'de bir doluyor: basılı tutan oyuncu da artık beklemiyor.
 - İlk yükseltme ~30 sn'de alınabiliyor; kapı yükseltmesi 100'den başlıyor; dolum ve güç şansı yükseltmelerine mantıklı üst sınır.

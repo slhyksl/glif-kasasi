@@ -7,6 +7,7 @@ import type { ParaCismi } from '../fizik/dunya';
 import { paraDokulariUret, gucDokulariUret, ONAYLI_TOHUMLAR, GUC_HATTI, type ParaDokulari } from '../../../sanat/glifler/glifDoku';
 import { paraGeometrisi, DAIRE, type DisHat } from '../../../sanat/glifler/paraGeometri';
 import { gorunumCoz, isimaGucu, kenarMalzemesi, GUC_NABIZ, type ParaGorunum } from '../../../sanat/glifler/paraStili';
+import { aileHalkasi, aileIziCoz, aileKatmaniHazirla, aileMalzemesiUygula, aileYaz } from '../../../sanat/glifler/aileIzi';
 
 interface Katman {
   mesh: InstancedMesh;
@@ -72,11 +73,16 @@ export class ParaCizim {
       this.meshler.push(mesh);
       return { mesh, yuz, sayi: 0 };
     };
+    // Ajan 24: aile kimliği (glif mine rengi + halka deseni) dokuyu çoğaltmadan shader'da; aile = instanceColor.r
+    const aileIzleri = glifler.aileler.map((a, i) => aileIziCoz(i, a));
     for (const k of glifler.kademeler) {
       const g = gorunumCoz(k.kademe, (k as KademeTanim & { gorunum?: Partial<ParaGorunum> }).gorunum);
       const d = paraDokulariUret(ONAYLI_TOHUMLAR[k.tohumSirasi % ONAYLI_TOHUMLAR.length], g, kademeHatti(g), k.kademe);
       const km = kenarMalzemesi(g);
-      this.kademeKatmanlari.push(katmanKur(kademeGeometrisi(ayar, g, k.kademe), d, k.isima, isimaGucu(k.kademe), km.puruz, km.metal));
+      const katman = katmanKur(kademeGeometrisi(ayar, g, k.kademe), d, k.isima, isimaGucu(k.kademe), km.puruz, km.metal);
+      aileMalzemesiUygula(katman.yuz, aileIzleri, aileHalkasi(g));
+      aileKatmaniHazirla(katman.mesh);
+      this.kademeKatmanlari.push(katman);
     }
     const gucGeo = gucGeometrisi(ayar);
     for (const g of glifler.guc) this.gucKatmanlari.set(g.id, katmanKur(gucGeo, gucDokulariUret(g.id, g.renk), g.renk, GUC_NABIZ.taban, 0.34, 0.7));
@@ -95,6 +101,7 @@ export class ParaCizim {
       this.q.set(r.x, r.y, r.z, r.w);
       this.s.setScalar(para.olcek);
       this.m.compose(this.p, this.q, this.s);
+      if (!para.guc) aileYaz(katman.mesh, katman.sayi, para.aile);
       katman.mesh.setMatrixAt(katman.sayi++, this.m);
     }
     const nabiz = GUC_NABIZ.taban + Math.sin(this.zaman * GUC_NABIZ.hiz) * GUC_NABIZ.genlik;
@@ -102,6 +109,7 @@ export class ParaCizim {
     for (const k of [...this.kademeKatmanlari, ...this.gucKatmanlari.values()]) {
       k.mesh.count = k.sayi;
       k.mesh.instanceMatrix.needsUpdate = true;
+      if (k.mesh.instanceColor) k.mesh.instanceColor.needsUpdate = true;
     }
   }
 }

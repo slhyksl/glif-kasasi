@@ -5,8 +5,26 @@
   "dosya": ".claude/agents/a24-para-glif-sanatcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-12-01T09:28:03+03:00",
+  "sonGuncelleme": "2026-12-01T11:06:18+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T11:06:18+03:00",
+      "is": {
+        "id": "tur5-aile",
+        "baslik": "Glif aileleri bir bakışta ayırt edilsin"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Altı aile glif rengi ve halka deseniyle ayrışıyor; albüm küçük resimleri"
+    },
+    {
+      "zaman": "2026-12-01T11:15:00+03:00",
+      "is": {
+        "id": "tur5-aile",
+        "baslik": "Glif aile kimliği"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Aile renginde glif minesi + halka deseni (shader, doku çoğalmadan); albüm 60 küçük resim"
+    },
     {
       "zaman": "2026-12-01T09:28:03+03:00",
       "is": {
