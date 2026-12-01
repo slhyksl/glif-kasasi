@@ -3,13 +3,19 @@
   "ad": "Ekonomi ve Denge Tasarımcısı",
   "oda": "tasarim",
   "dosya": ".claude/agents/a06-ekonomi-tasarimcisi.md",
-  "durum": "calisiyor",
-  "is": {
-    "id": "T1-06",
-    "baslik": "30 dakikalık bot ve ekonomi temposu"
-  },
-  "sonGuncelleme": "2026-11-30T19:25:00+03:00",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-12-01T11:03:29+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T11:03:29+03:00",
+      "is": {
+        "id": "T1-06",
+        "baslik": "30 dakikalık bot ve ekonomi temposu"
+      },
+      "durum": "tamamlandı",
+      "ozet": "30 dk bot (gerçek Oturum, 3 politika), ekonomi v2: stok 100/0,8 sn, ilk alım ~30 sn, kapı 100×2"
+    },
     {
       "zaman": "2026-11-30T18:55:00+03:00",
       "is": {

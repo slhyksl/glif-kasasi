@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Stok } from '../../oyun/src/ilerleme/stok';
 import { Kasa } from '../../oyun/src/ilerleme/kasa';
 import { Yukseltmeler, etkileriHesapla, maliyet, bosSeviyeler, YUKSELTME_SIRASI } from '../../oyun/src/ilerleme/yukseltme';
-import { CEKIRDEK, EKONOMI, GLIFLER } from '../../oyun/src/veri';
+import { CEKIRDEK, EKONOMI, GLIFLER, MAKINELER } from '../../oyun/src/veri';
 import { gucSec } from '../../oyun/src/oynanis/guc';
 import { anahtarlar } from '../../oyun/src/dil/dil';
 
@@ -49,6 +49,41 @@ describe('yükseltmeler', () => {
     expect(a.otomatikAralik).toBeNull();
     expect(b.otomatikAralik).toBeGreaterThan(0);
     expect(b.tozCarpani).toBeGreaterThan(a.tozCarpani);
+  });
+});
+
+describe('ekonomi tasarım sınırları (Ajan 06, tur 1)', () => {
+  const tanim = (id: string) => EKONOMI.yukseltmeler.find((y) => y.id === id)!;
+  const enFazlaEtki = () => {
+    const s = bosSeviyeler();
+    for (const y of EKONOMI.yukseltmeler) s[y.id] = y.enFazla;
+    return etkileriHesapla(s, EKONOMI, CEKIRDEK);
+  };
+  it('en ucuz ilk yükseltme ilk dakikada alınabilir (≤ 25)', () => {
+    const ilk = Math.min(...EKONOMI.yukseltmeler.filter((y) => y.birim === 'kasa').map((y) => maliyet(y, 0)));
+    expect(ilk).toBeLessThanOrEqual(25);
+  });
+  it('stok dolumu üst seviyede bile anlamlı kalır (B03: ≥ 0,4 sn) ve başlangıçta basılı tutana akış verir (≤ 1 sn)', () => {
+    expect(EKONOMI.stok.dolumSaniye).toBeLessThanOrEqual(1);
+    expect(enFazlaEtki().dolumSaniye).toBeGreaterThanOrEqual(0.4);
+  });
+  it('basılı tutan oyuncu başlangıç stoğuyla en az 10 sn bırakabilir', () => {
+    expect(EKONOMI.stok.baslangicKapasite * CEKIRDEK.birakma.beklemeSaniye).toBeGreaterThanOrEqual(10);
+  });
+  it('makinedeki her kapı kapı yükseltmesiyle açılabilir', () => {
+    for (const m of MAKINELER) for (const k of m.kapilar) expect(k.gerekenSeviye).toBeLessThanOrEqual(tanim('kapi').enFazla);
+  });
+  it('üst sınırlarda değerler makul: güç şansı < %30, otomatik ≥ 0,4 sn, itici periyodu ≥ 1 sn', () => {
+    const e = enFazlaEtki();
+    expect(e.gucSansi).toBeLessThan(0.3);
+    expect(e.otomatikAralik as number).toBeGreaterThanOrEqual(0.4);
+    expect(e.iticiPeriyot).toBeGreaterThanOrEqual(1);
+  });
+  it('maliyet çarpanları savunulabilir aralıkta (1,3–2,6): enflasyon patlaması yok', () => {
+    for (const y of EKONOMI.yukseltmeler) {
+      expect(y.carpan).toBeGreaterThanOrEqual(1.3);
+      expect(y.carpan).toBeLessThanOrEqual(2.6);
+    }
   });
 });
 

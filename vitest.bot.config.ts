@@ -5,6 +5,6 @@ export default defineConfig({
   test: {
     include: ['test/bot/**/*.test.ts'],
     environment: 'node',
-    testTimeout: 600000,
+    testTimeout: 3600000, // 30 dk bot: makine meşgulken 10+ dk sürebilir
   },
 });

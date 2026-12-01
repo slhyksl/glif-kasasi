@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.4.3 — 2026-12-01
+- Stok 60'tan 100'e çıktı ve 0,8 sn'de bir doluyor: basılı tutan oyuncu da artık beklemiyor.
+- İlk yükseltme ~30 sn'de alınabiliyor; kapı yükseltmesi 100'den başlıyor; dolum ve güç şansı yükseltmelerine mantıklı üst sınır.
+- 30 dakikalık oyuncu botuyla ölçülen yeni tempo: her 1–2 dakikada alınacak bir şey var.
+
 ## 0.4.2 — 2026-12-01
 - Glif Patlaması başlarken kasa kapısı sesi ve müziğe hafif zil katmanı; seri basamaklarında yükselen ton, seri kırılınca yumuşak inen ton.
 - Seri ≥3 iken "SERİ n · +%x" rozeti; patlama göstergesi kayda yazılıyor; patlama ve seri için yeni görev ve başarımlar.

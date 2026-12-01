@@ -1,8 +1,8 @@
 {
-  "surum": "0.4.2",
+  "surum": "0.4.3",
   "tarih": "2026-12-01",
   "ozet": {
-    "tr": "Patlama ve seri sesleri, seri rozeti, patlama/seri görev ve başarımları, arayüz düzeltmeleri.",
-    "en": "Burst and streak sounds, streak badge, burst/streak quests and achievements, UI fixes."
+    "tr": "Stok 100'e çıktı ve daha hızlı doluyor; ilk yükseltme daha erken, kapılar daha ucuz başlıyor.",
+    "en": "Stock raised to 100 and refills faster; the first upgrade comes sooner and gates start cheaper."
   }
 }
