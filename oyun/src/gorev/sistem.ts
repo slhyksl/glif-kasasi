@@ -74,7 +74,10 @@ export class GorevSistemi {
     return devirAdet ? devir : null;
   }
 
-  /** Oyun olayını sayar. birlesme için miktar = yeni kademe, kazanc için miktar = kasaya giren değer. Dönüş: yeni tamamlanan görevler. */
+  /**
+   * Oyun olayını sayar. birlesme için miktar = yeni kademe, kazanc için miktar = kasaya giren değer, seri için miktar =
+   * o anki seri uzunluğu. Dönüş: yeni tamamlanan görevler.
+   */
   olay(tur: GorevOlayi, miktar = 1): string[] {
     if (!(miktar > 0)) return [];
     const ist = this.k.ist;
@@ -119,6 +122,15 @@ export class GorevSistemi {
       case 'buyukDokulme':
         ist.buyukDokulme += miktar;
         ilerle('buyukDokulme', miktar);
+        break;
+      case 'patlama':
+        ist.patlama += miktar;
+        ilerle('patlama', miktar);
+        break;
+      case 'seri':
+        // miktar = o anki seri uzunluğu
+        ist.enIyiSeri = Math.max(ist.enIyiSeri, Math.floor(miktar));
+        ilerle('seri', Math.floor(miktar), true);
         break;
     }
     return tamamlanan;

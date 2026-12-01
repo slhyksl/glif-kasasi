@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.4.2 — 2026-12-01
+- Glif Patlaması başlarken kasa kapısı sesi ve müziğe hafif zil katmanı; seri basamaklarında yükselen ton, seri kırılınca yumuşak inen ton.
+- Seri ≥3 iken "SERİ n · +%x" rozeti; patlama göstergesi kayda yazılıyor; patlama ve seri için yeni görev ve başarımlar.
+- Güç parası "Patlama" artık "Şok" (Glif Patlaması ile karışmasın).
+- Büyük sayılarda üst panel çakışması, dar ekranda mesaj yerleşimi, İngilizce görev metinleri ve çevrimdışı penceresi düzeltildi; "+N" yazıları ekranda kalıyor; eski sürüm kaydı bulunursa sakin bir uyarı çıkıyor.
+
 ## 0.4.1 — 2026-12-01
 - Glif Patlaması: arka kadran kasaya giren paralarla dolan bir göstergeye dönüştü; 100 parada 9 saniye ×2 kazanç ve üstten para yağmuru. Ödül hep aynı, rastgelelik yok.
 - Nişan: bırakma kılavuzu paranın varacağı kapının rengini alır; art arda kapı isabetleri seri bonusu verir (3/5/10'da ×1,1/×1,2/×1,35).

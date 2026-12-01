@@ -13,9 +13,11 @@ import type { BasarimDegerleri } from '../gorev/basarim';
 import { panelVerisi, type PanelVerisi } from '../gorev/gorunum';
 import type { GirisDurumu } from '../gorev/giris';
 import type { Odul } from '../gorev/veri';
+import type { PatlamaOlaylari } from './patlama';
 import { Album, albumPanelVerisi, type AlbumPanelVerisi, type IpucuTuru, type KesifSonucu } from '../album/album';
 
-export interface OturumOlaylari extends MakineOlaylari {
+/** Makine olayları + Glif Patlaması/nişan serisi olayları (Ajan 13; Oturum görevleri sayıp aktarır). */
+export interface OturumOlaylari extends MakineOlaylari, PatlamaOlaylari {
   stokBitti?(): void;
   zamanBasladi?(sure: number, olcek: number): void;
   /** Günlük görev(ler) tamamlandı; ödül "Al" ile alınır. */
@@ -97,6 +99,18 @@ export class Oturum {
     this.oyun.birlesmeTemasPayi = ekonomi.birlesme.temasPayi;
     this.oyun.birlesmeEnAzKademe = ekonomi.birlesme.enAzKademe;
     this.oyun.aileSec = () => this.album.aileSec();
+    // Glif Patlaması ve nişan serisi: görev/başarım sayılır, olay görüntü/sese aktarılır
+    this.oyun.ekOlaylar = {
+      glifPatlamasi: (sure, carpan) => {
+        this.gorevOlayi('patlama', 1);
+        olaylar.glifPatlamasi?.(sure, carpan);
+      },
+      seriArtti: (n, kapi, kx, esik) => {
+        this.gorevOlayi('seri', n);
+        olaylar.seriArtti?.(n, kapi, kx, esik);
+      },
+      seriKirildi: (onceki) => olaylar.seriKirildi?.(onceki),
+    };
     this.etkileriUygula();
   }
 
@@ -124,6 +138,7 @@ export class Oturum {
       return 'stok';
     }
     if (!this.oyun.birak(x)) return 'dolu';
+    this.oyun.oyuncuBirakti(); // nişan serisine sayılır (otomatik bırakıcı ve yağmur sayılmaz)
     if (!bedava) this.stok.harca(1);
     this.gorevOlayi('birak', 1);
     return 'tamam';
@@ -341,6 +356,7 @@ export class Oturum {
       gorev: this.gorev.kayitKopya(),
       tahta: this.tahtaKaydi(),
       album: this.album.kayit(),
+      patlama: { dolum: this.oyun.patlama.dolum },
     };
   }
 
@@ -349,6 +365,9 @@ export class Oturum {
     this.kasa.yukle({ bakiye: k.bakiye, toplam: k.toplam, toz: k.toz, dokulen: k.dokulen });
     this.gorev.yukle(k.gorev);
     this.album.yukle(k.album);
+    // Gösterge dolumu ve en iyi seri (en iyi seri görev istatistiğinde kalıcı: ist.enIyiSeri)
+    this.oyun.patlama.dolum = Math.min(Math.max(0, Math.floor(k.patlama.dolum)), this.oyun.patlama.ayar.hedefPara - 1);
+    this.oyun.seri.enIyi = Math.max(this.oyun.seri.enIyi, this.gorev.durum.ist.enIyiSeri);
     for (const [id, sv] of Object.entries(k.seviyeler)) {
       const t = this.ekonomi.yukseltmeler.find((y) => y.id === id);
       if (t) this.yukseltmeler.seviyeler[t.id] = Math.min(sv ?? 0, t.enFazla);

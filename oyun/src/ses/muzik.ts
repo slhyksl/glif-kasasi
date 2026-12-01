@@ -199,6 +199,21 @@ export class Yogunluk {
   }
 }
 
+/** Glif Patlaması parıltı katmanının düzeyi (0..1): 0,5 sn'de girer, son 1,5 sn'de söner; aralık dışında 0. */
+export function patlamaDuzeyi(t: number, bas: number, son: number): number {
+  if (!(son > bas) || t < bas || t >= son) return 0;
+  return Math.min(1, (t - bas) / 0.5, (son - t) / 1.5);
+}
+
+/** Parıltı notası: yarım ölçüde akor sesleri üzerinden yükselen, sonra bir oktav yukarıda süren arpej; ≤ MIDI 88. */
+export function parlakNota(n: number, akor: readonly number[]): number {
+  const k = ((n % OLCU_ADIM) + OLCU_ADIM) % OLCU_ADIM;
+  const sirali = [...akor].sort((a, b) => a - b);
+  let m = sirali[k % sirali.length] + 12 * (1 + Math.floor(k / sirali.length));
+  while (m > 88) m -= 12;
+  return m;
+}
+
 /** Yoğunluktan ek katman düzeyine (0..1), yumuşak eşik. */
 export function katmanSeviyesi(y: number): number {
   const a = 0.2;
@@ -264,6 +279,7 @@ export const KARISIM = {
   trampet: 0.022,
   hat: 0.011,
   yankiGeri: 0.34,
+  parilti: 0.08,
 } as const;
 
 export class Muzik {
@@ -288,6 +304,8 @@ export class Muzik {
   private nefes = false;
   private sonKat = -1;
   private acildi = false;
+  private patlamaBas = 0;
+  private patlamaSon = 0;
 
   constructor(ctx: BaseAudioContext, hedef: AudioNode, yogunluk = new Yogunluk(), tohum = (Math.random() * 2 ** 32) >>> 0) {
     this.ctx = ctx;
@@ -386,6 +404,13 @@ export class Muzik {
     this.susuk = kapali;
   }
 
+  /** Glif Patlaması: sure sn boyunca hafif parıltı katmanı (yükselen zil arpeji); bitince kendiliğinden söner. */
+  patlama(sure: number): void {
+    const t = this.ctx.currentTime;
+    this.patlamaBas = t;
+    this.patlamaSon = t + Math.max(0, sure);
+  }
+
   get calisiyor(): boolean {
     return this.zamanlayiciNo !== null;
   }
@@ -418,6 +443,8 @@ export class Muzik {
     if (p.arp && !this.nefes) this.zil(arpNotasi(this.akor, this.rng), t, p.arp * KARISIM.arp, 2, 1.6, 1.1, (this.rng() - 0.5) * 0.7, 0.35);
     if (p.can) this.zil(canNotasi(this.rng), t, p.can * KARISIM.can, 3.5, 2.2, 2.8, (this.rng() - 0.5) * 0.9, 0.55);
     if (p.nabiz) this.nabiz(this.akor[n % this.akor.length] + 12, t, p.nabiz);
+    const pd = patlamaDuzeyi(t, this.patlamaBas, this.patlamaSon);
+    if (pd > 0) this.zil(parlakNota(n, this.akor), t, KARISIM.parilti * pd, 2, 0.8, 0.9, k % 2 ? 0.45 : -0.45, 0.45);
   }
 
   private yeniAkor(t: number): void {

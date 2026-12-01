@@ -8,8 +8,10 @@ import { albumGoc, albumKaydiTemizle, type AlbumKaydi } from '../album/album';
  * Sürüm 2 (Ajan 14, 2026-11-30): giriş takvimi, günlük görevler ve başarımlar (`gorev`).
  * Sürüm 3 (Ajan 15, 2026-12-01): tahtadaki paralar ve itici fazı (`tahta`) — yenileme sömürüsü (B05) kapandı.
  * Sürüm 4 (Ajan 07, 2026-12-01): Glif Albümü (`album`: keşifler, açık aileler, cilalar, tek seferlik ipuçları).
+ * Sürüm 5 (Ajan 07, 2026-12-01): Glif Patlaması gösterge dolumu (`patlama.dolum`). En iyi nişan serisi ve patlama
+ *   sayısı görev istatistiğinde (`gorev.ist.enIyiSeri`, `gorev.ist.patlama`; eski kayıtta 0).
  */
-export const KAYIT_SURUMU = 4;
+export const KAYIT_SURUMU = 5;
 
 /** Tahtadaki bir para: [x, y, z, qx, qy, qz, qw, kademe, aile, deger, guc ('' = yok), birlesebilir (1/0)]. */
 export type TahtaPara = [number, number, number, number, number, number, number, number, number, number, string, number];
@@ -37,6 +39,8 @@ export interface Kayit {
   tahta: TahtaKaydi | null;
   /** Glif Albümü (sürüm 4). */
   album: AlbumKaydi;
+  /** Glif Patlaması göstergesi (sürüm 5): kasaya giren para sayacı. */
+  patlama: { dolum: number };
 }
 
 const YUKSELTME_IDLERI: YukseltmeId[] = ['deger', 'kapasite', 'dolum', 'kapi', 'itici', 'guc', 'otomatik', 'ogutucu'];
@@ -111,7 +115,9 @@ export function kayitGecir(ham: unknown): Kayit | null {
   if (k.surum === 2) k = { ...k, surum: 3, tahta: null };
   // Sürüm 3 → 4: albüm, eski ilerlemeden türetilir (albumGoc: 0. ailenin rekor kademeye kadarki yuvaları keşfedilmiş)
   if (k.surum === 3) k = { ...k, surum: 4, album: null };
-  if (k.surum !== 4) return null; // gelecekteki bir sürüm: dokunma
+  // Sürüm 4 → 5: gösterge boş başlar (eski oyunda gösterge yoktu); en iyi seri / patlama sayısı 0'dan sayılır
+  if (k.surum === 4) k = { ...k, surum: 5, patlama: null };
+  if (k.surum !== 5) return null; // gelecekteki bir sürüm: dokunma
   const seviyeler: Partial<Record<YukseltmeId, number>> = {};
   const hs = (k.seviyeler && typeof k.seviyeler === 'object' ? k.seviyeler : {}) as Record<string, unknown>;
   for (const id of YUKSELTME_IDLERI) seviyeler[id] = Math.floor(sayi(hs[id], 0, 200));
@@ -128,8 +134,9 @@ export function kayitGecir(ham: unknown): Kayit | null {
           oynadi: sayi(k.toplam) > 0 || sayi(k.dokulen) > 0 || gorev.ist.birakilan > 0,
           tozVar: toz > 0 || gorev.ist.tozToplam > 0,
         });
+  const patlama = (k.patlama && typeof k.patlama === 'object' ? k.patlama : {}) as Record<string, unknown>;
   return {
-    surum: 4,
+    surum: 5,
     bakiye: sayi(k.bakiye),
     toplam: Math.max(sayi(k.toplam), sayi(k.bakiye)),
     toz,
@@ -141,6 +148,7 @@ export function kayitGecir(ham: unknown): Kayit | null {
     gorev,
     tahta,
     album,
+    patlama: { dolum: Math.floor(sayi(patlama.dolum, 0, 10000)) },
   };
 }
 

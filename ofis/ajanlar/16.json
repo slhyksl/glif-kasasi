@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a16-arayuz-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-12-01T09:31:56+03:00",
+  "sonGuncelleme": "2026-12-01T11:00:40+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T11:00:40+03:00",
+      "is": {
+        "id": "-",
+        "baslik": "Y1–Y8 düzeltmeleri, seri rozeti, ŞOK adı, salt okunur uyarısı"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Y1–Y8 düzeltmeleri, seri rozeti, ŞOK adı, salt okunur uyarısı"
+    },
     {
       "zaman": "2026-12-01T09:31:56+03:00",
       "is": {

@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ALBUM, Album, albumGoc, albumKaydiTemizle } from '../../oyun/src/album/album';
 import { baskinAile, birlesmeAnahtari, birlesmeUcluleri } from '../../oyun/src/oynanis/birlesme';
-import { kayitGecir } from '../../oyun/src/kayit/kayit';
+import { kayitGecir, KAYIT_SURUMU } from '../../oyun/src/kayit/kayit';
 import { Kasa } from '../../oyun/src/ilerleme/kasa';
 import { rapierHazirla } from '../../oyun/src/fizik/dunya';
 import { Oturum, type OturumOlaylari } from '../../oyun/src/oynanis/oturum';
@@ -129,11 +129,11 @@ describe('kayıt', () => {
     expect(g.ipucu).toEqual(['yukseltici']);
     expect(albumGoc({ enYuksekKademe: 0, tahtaKademeleri: [], oynadi: false, tozVar: false }).kesif[0]).toBe(0);
   });
-  it('örnek sürüm 3 kaydı sürüm 4 albümüyle açılır', () => {
+  it('örnek sürüm 3 kaydı albümle (sürüm 4 göçü) açılır', () => {
     const ham = JSON.parse(JSON.stringify(v3));
     ham.gorev.ist.enYuksekKademe = 4;
     const k = kayitGecir(ham)!;
-    expect(k.surum).toBe(4);
+    expect(k.surum).toBe(KAYIT_SURUMU);
     expect(k.album.kesif[0] & 0b1111).toBe(0b1111);
     expect(k.album.acik).toBe(1);
     expect(k.album.ipucu).toEqual(['yukseltici', 'toz']);

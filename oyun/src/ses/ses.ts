@@ -14,7 +14,14 @@ const GOVDELER: readonly { oran: readonly number[]; guc: readonly number[]; sonu
 ];
 
 /** Olayların müzik yoğunluğuna katkısı (0..1 ölçeğinde). */
-const YOGUNLUK_PAYI = { kasa: 0.03, birlesme: 0.07, birlesmeKademe: 0.012, dokulme: 0.45, guc: 0.22, kapi: 0.008 } as const;
+const YOGUNLUK_PAYI = { kasa: 0.03, birlesme: 0.07, birlesmeKademe: 0.012, dokulme: 0.45, guc: 0.22, kapi: 0.008, patlama: 0.5, seri: 0.05 } as const;
+
+/**
+ * Özel olay sesi (patlama, seri eşiği) çaldıktan sonra bu kadar ms içinde gelen genel ses (büyük dökülme, yağmur,
+ * birleşme) bastırılır: aynı olaya bağlı eski çağrılar (oynanisEfekti.ts) üst üste binmesin.
+ */
+const BASTIRMA_MS = 60;
+const simdiMs = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** Birleşme akorunun kök derecesi (re minör içinde majör akorlar: F, B♭, C), kademe arttıkça yükselir. */
 const BIRLESME_DERECE = [9, 12, 13, 16, 19, 20, 20] as const;
@@ -23,6 +30,7 @@ export class Ses {
   private ctx: AudioContext | null = null;
   private ana: GainNode | null = null;
   private gurultu: AudioBuffer | null = null;
+  private uzunGurultu: AudioBuffer | null = null;
   private muzik: Muzik | null = null;
   private etkinSes = 0;
   private pencereBasi = 0;
@@ -32,6 +40,8 @@ export class Ses {
   private kasaSerisi = 0;
   private sonKasa = -10;
   private sonBirlesme = -10;
+  private bastirDokulme = -1e9;
+  private bastirBirlesme = -1e9;
   /** Müzik yoğunluğu: olay yöntemleri çağrıldıkça artar (bağlam olmasa da sayılır). */
   readonly yogunluk = new Yogunluk(5.5);
   static readonly EN_FAZLA_SES = 16;
@@ -61,9 +71,13 @@ export class Ses {
     const gurultu = ctx.createBuffer(1, uzunluk, ctx.sampleRate);
     const veri = gurultu.getChannelData(0);
     for (let i = 0; i < uzunluk; i++) veri[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / uzunluk, 3);
+    const uzun = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.8), ctx.sampleRate);
+    const uzunVeri = uzun.getChannelData(0);
+    for (let i = 0; i < uzunVeri.length; i++) uzunVeri[i] = Math.random() * 2 - 1;
     this.ctx = ctx;
     this.ana = ana;
     this.gurultu = gurultu;
+    this.uzunGurultu = uzun;
     try {
       this.muzik = new Muzik(ctx, ana, this.yogunluk);
       this.muzik.sustur(this.sessiz);
@@ -321,6 +335,7 @@ export class Ses {
 
   /** Birleşme: tatlı, yükselen majör akor (arpej zilleri + yumuşak alt kabarma); kademe yükseldikçe tizleşir ve zenginleşir. */
   birlesme(kademe: number): void {
+    if (simdiMs() - this.bastirBirlesme < BASTIRMA_MS) return;
     const k = Math.max(1, Math.min(kademe, 10));
     this.hareket(YOGUNLUK_PAYI.birlesme + YOGUNLUK_PAYI.birlesmeKademe * k);
     const ctx = this.ctx;
@@ -349,6 +364,7 @@ export class Ses {
 
   /** Güç parası etkisi. */
   guc(tur: string): void {
+    if (tur === 'yagmur' && simdiMs() - this.bastirDokulme < BASTIRMA_MS) return;
     this.hareket(YOGUNLUK_PAYI.guc);
     const ctx = this.ctx;
     if (!ctx || !this.ana || this.sessiz) return;
@@ -388,9 +404,88 @@ export class Ses {
 
   /** Büyük dökülme: müziğin ölçeğinde yükselen parlak dizi (F majör 7'li) + metal parıltı. */
   buyukDokulme(): void {
+    if (simdiMs() - this.bastirDokulme < BASTIRMA_MS) return;
     this.hareket(YOGUNLUK_PAYI.dokulme);
     if (!this.ctx || this.sessiz) return;
     [9, 11, 13, 15, 16].forEach((d, i) => this.zil(midiFrekans(dereceNotasi(d + 7)), 0.11, 1.6 - i * 0.1, i * 0.07, 1.3));
     this.tin(0.45, midiFrekans(dereceNotasi(23)), 0.3, 2.2);
+  }
+
+  /**
+   * Glif Patlaması başladı: tok "kasa kapısı açılır" sesi — iki sürgü tıkı, alçak gümbürtü ve kalın metal gövde,
+   * menteşe/hava hışırtısı, ardından parlak açılış akoru (F majör 9). Müziğe süre boyunca parıltı katmanı eklenir.
+   */
+  patlamaBasladi(sure: number): void {
+    this.bastirDokulme = simdiMs();
+    this.hareket(YOGUNLUK_PAYI.patlama);
+    this.muzik?.patlama(sure);
+    const ctx = this.ctx;
+    const ana = this.ana;
+    if (!ctx || !ana || this.sessiz) return;
+    const t0 = ctx.currentTime;
+    // 1) sürgü: iki kısa metal tık
+    this.tik(0.32, 2700, 0);
+    this.tik(0.28, 2200, 0.075);
+    // 2) gümbürtü: kapı yuvadan çıkar
+    const ta = t0 + 0.13;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(96, ta);
+    o.frequency.exponentialRampToValueAtTime(40, ta + 0.3);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, ta);
+    g.gain.exponentialRampToValueAtTime(0.42, ta + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, ta + 0.5);
+    o.connect(g).connect(ana);
+    o.start(ta);
+    o.stop(ta + 0.52);
+    o.onended = () => g.disconnect();
+    // 3) kalın metal gövde (süzgeçli, alçak uyumsuz kısmiler)
+    const govde = ctx.createBiquadFilter();
+    govde.type = 'lowpass';
+    govde.frequency.value = 1500;
+    govde.connect(ana);
+    this.tin(0.7, 155, 0.13, 2.4, govde, 2);
+    window.setTimeout(() => govde.disconnect(), 2000);
+    // 4) menteşe / içeri dolan hava: bant geçiren gürültü 300 → 1800 Hz
+    if (this.uzunGurultu) {
+      const n = ctx.createBufferSource();
+      n.buffer = this.uzunGurultu;
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 1.4;
+      f.frequency.setValueAtTime(300, ta);
+      f.frequency.exponentialRampToValueAtTime(1800, ta + 0.6);
+      const gg = ctx.createGain();
+      gg.gain.setValueAtTime(0.0001, ta);
+      gg.gain.exponentialRampToValueAtTime(0.12, ta + 0.2);
+      gg.gain.exponentialRampToValueAtTime(0.0001, ta + 0.65);
+      n.connect(f).connect(gg).connect(ana);
+      n.start(ta, 0, 0.7);
+      n.onended = () => gg.disconnect();
+    }
+    // 5) açılış akoru: F5 A5 C6 G6 (yükselen)
+    [16, 18, 20, 24].forEach((d, i) => this.zil(midiFrekans(dereceNotasi(d)), 0.095 - i * 0.01, 1.3 - i * 0.12, 0.3 + i * 0.06, 1.2));
+  }
+
+  /** Seri eşiği (3/5/10): kısa, yükselen onay tonu (D6→A6…); eşik büyüdükçe bir nota daha. Aynı anki birleşme sesi bastırılır. */
+  seriBasamagi(seri: number): void {
+    this.bastirBirlesme = simdiMs();
+    this.hareket(YOGUNLUK_PAYI.seri);
+    if (!this.ctx || !this.ana || this.sessiz) return;
+    const notalar = seri >= 10 ? [86, 89, 93, 98] : seri >= 5 ? [86, 89, 93] : [86, 93];
+    const son = notalar.length - 1;
+    notalar.forEach((m, i) => {
+      const f = midiFrekans(m);
+      this.ton(f, i === son ? 0.28 : 0.11, 0.07, i * 0.07, 'triangle');
+      this.zil(f, i === son ? 0.08 : 0.05, i === son ? 0.6 : 0.25, i * 0.07, 0.6);
+    });
+  }
+
+  /** Seri kırıldı: yumuşak, cezalandırmayan inen iki nota (F5 → D5, sinüs, kısa). Küçük seri (< 2) sessiz geçer. */
+  seriKirildi(onceki: number): void {
+    if (onceki < 2 || !this.ctx || !this.ana || this.sessiz) return;
+    this.ton(midiFrekans(KOK + 27), 0.2, 0.06, 0, 'sine');
+    this.ton(midiFrekans(KOK + 24), 0.34, 0.05, 0.13, 'sine', midiFrekans(KOK + 24) * 0.985);
   }
 }

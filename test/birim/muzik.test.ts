@@ -18,6 +18,8 @@ import {
   katmanSeviyesi,
   midiFrekans,
   olcekteMi,
+  parlakNota,
+  patlamaDuzeyi,
   rastgeleUret,
   sesYurut,
   sonrakiIlerleyis,
@@ -234,5 +236,43 @@ describe('muzik — dinamik yoğunluk', () => {
     expect(yogun.arp).toBeGreaterThan(sakin.arp * 1.4);
     expect(yogun.hat).toBeGreaterThan(sakin.hat * 1.8);
     expect(sakin.arp / 8000).toBeLessThan(0.4); // sakinken seyrek
+  });
+});
+
+describe('muzik — Glif Patlaması parıltı katmanı', () => {
+  it('düzey: aralık dışında 0, yumuşak girer, tepede 1, sonda söner', () => {
+    expect(patlamaDuzeyi(4.9, 5, 14)).toBe(0);
+    expect(patlamaDuzeyi(14, 5, 14)).toBe(0);
+    expect(patlamaDuzeyi(20, 5, 14)).toBe(0);
+    expect(patlamaDuzeyi(5, 5, 5)).toBe(0); // süre 0: katman yok
+    expect(patlamaDuzeyi(5.25, 5, 14)).toBeCloseTo(0.5, 9);
+    expect(patlamaDuzeyi(9, 5, 14)).toBe(1);
+    expect(patlamaDuzeyi(13.25, 5, 14)).toBeCloseTo(0.5, 9);
+    let son = 1;
+    for (let t = 12.5; t < 14; t += 0.05) {
+      const d = patlamaDuzeyi(t, 5, 14);
+      expect(d).toBeLessThanOrEqual(son + 1e-12);
+      son = d;
+    }
+  });
+
+  it('parlak nota: ölçekte, akor sesi, ≤ 88, ölçünün ilk yarısında yükselir', () => {
+    for (const ilr of ILERLEYISLER) {
+      let onceki: number[] | null = null;
+      for (const d of ilr) {
+        const akor = sesYurut(onceki, akorNotalari(d));
+        onceki = akor;
+        let son = -1;
+        for (let n = 0; n < OLCU_ADIM; n++) {
+          const m = parlakNota(n, akor);
+          expect(olcekteMi(m)).toBe(true);
+          expect(akor.map(perdeSinifi)).toContain(perdeSinifi(m));
+          expect(m).toBeLessThanOrEqual(88);
+          expect(m).toBeGreaterThan(Math.max(...akor) - 12);
+          if (n < 4) expect(m).toBeGreaterThan(son);
+          son = m;
+        }
+      }
+    }
   });
 });

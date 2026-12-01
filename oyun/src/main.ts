@@ -201,14 +201,27 @@ async function basla(): Promise<void> {
     ipucu(tur) {
       hud.bildirim(t(`ipucu.${tur}`));
     },
+    // Glif Patlaması ve nişan serisi (Ajan 13): Oturum görevleri sayar, görüntü/ses OynanisEfekti'nde
+    // Ajan 17: patlama ve seri sesleri önce çalar; aynı anki genel sesler Ses içinde bastırılır
+    glifPatlamasi: (sure, carpan) => {
+      ses.patlamaBasladi(sure);
+      oynanisEfekti.olaylar.glifPatlamasi?.(sure, carpan);
+    },
+    seriArtti: (n, kapi, kx, esik) => {
+      if (esik) ses.seriBasamagi(n);
+      oynanisEfekti.olaylar.seriArtti?.(n, kapi, kx, esik);
+    },
+    seriKirildi: (onceki) => {
+      ses.seriKirildi(onceki);
+      oynanisEfekti.olaylar.seriKirildi?.(onceki);
+    },
   });
 
-  // Glif Patlaması ve nişan serisi (Ajan 13): olaylar doğrudan MakineOyunu'na bağlanır
+  // Glif Patlaması ve nişan serisi (Ajan 13): olaylar Oturum üzerinden gelir (yukarıda aktarılıyor)
   const oynanisEfekti = new OynanisEfekti({
     oyun: oturum.oyun, gorunum, parcacik, sarsinti, ses, kilavuz, kapiCizim,
     kasaRengi: makine.tema.kasa, birakmaZ: makine.birakma.z, afis: (m, r) => hud.afis(m, r), titret,
   });
-  oturum.oyun.ekOlaylar = oynanisEfekti.olaylar;
 
   const kapiSayisi = (sv: number) => makine.kapilar.filter((k) => k.gerekenSeviye <= sv).length;
   const kartBilgisi = (): KartBilgisi[] => {
@@ -312,9 +325,14 @@ async function basla(): Promise<void> {
   if (kayit) {
     const c = oturum.kayittanYukle(kayit);
     const gunlukVar = oturum.girisDurumu().alinabilir;
+    // Ajan 16 (Y8): pencere yalnızca gerçekten olanı söyler; stok zaten doluysa stoktan söz etmez, söyleyecek bir şey yoksa açılmaz
+    const satirlar: string[] = [];
     if (c.saniye > 120) {
-      const satirlar = [t('hud.cevrimdisiStok')];
+      const eklenen = Math.floor(oturum.stok.mevcut - Math.min(kayit.stok, oturum.stok.kapasite));
+      if (eklenen > 0) satirlar.push(oturum.stok.mevcut >= oturum.stok.kapasite ? t('hud.cevrimdisiStok') : t('hud.cevrimdisiStokKismi', { n: eklenen }));
       if (c.kazanc > 0) satirlar.push(t('hud.cevrimdisiKazanc', { m: sayiBicimle(c.kazanc, sayiBicimi()) }));
+    }
+    if (satirlar.length) {
       hud.modal(t('hud.cevrimdisiBaslik'), satirlar, gunlukVar ? () => window.setTimeout(gorevPaneliniGoster, 350) : undefined);
     } else if (gunlukVar) {
       window.setTimeout(gorevPaneliniGoster, 900);
@@ -345,7 +363,6 @@ async function basla(): Promise<void> {
   const birakDene = () => {
     const sonuc = oturum.birak(hedefX);
     if (sonuc === 'tamam') {
-      oturum.oyun.oyuncuBirakti();
       if (ilkBirakma) {
         ilkBirakma = false;
         hud.ipucuGizle();
@@ -497,9 +514,11 @@ async function basla(): Promise<void> {
     hud.tozAyarla(oturum.kasa.toz);
     hud.stokAyarla(oturum.stok.mevcut, oturum.stok.kapasite, oturum.stok.dolumOrani, oturum.bedavaKalan > 0);
     hud.durumYazisi(oturum.oyun.miknatisEtkin ? t('hud.miknatis') : oynanisEfekti.durumMetni());
+    hud.seriRozeti(oturum.oyun.seri.sayi, oturum.oyun.seri.carpan);
     rozetSayaci -= gercekDt;
     if (rozetSayaci <= 0) {
       rozetSayaci = 0.4;
+      hud.kayitKapali(depo.saltOkunur);
       hud.rozet(YUKSELTME_SIRASI.filter((id) => oturum.yukseltmeler.alinabilirMi(id, oturum.kasa)).length);
       magaza?.yenile();
       const saat = Date.now();

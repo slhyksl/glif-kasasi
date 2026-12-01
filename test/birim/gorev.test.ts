@@ -46,6 +46,8 @@ function degerler(d: Partial<BasarimDegerleri> = {}): BasarimDegerleri {
     tozToplam: 0,
     buyukDokulme: 0,
     gorevTamam: 0,
+    patlama: 0,
+    enIyiSeri: 0,
     toplamKazanc: 0,
     yukseltme: 0,
     acikKapi: 2,

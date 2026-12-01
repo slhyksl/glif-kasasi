@@ -13,6 +13,10 @@ export interface GorevIstatistik {
   buyukDokulme: number;
   /** Ödülü alınmış (ya da gün değişince eklenmiş) günlük görev sayısı. */
   gorevTamam: number;
+  /** Glif Patlaması sayısı (Ajan 07, tur 5; eski kayıtta 0). */
+  patlama: number;
+  /** Ulaşılan en uzun nişan serisi (Ajan 07, tur 5; eski kayıtta 0). */
+  enIyiSeri: number;
 }
 
 export interface GunlukGorevDurumu {
@@ -39,7 +43,7 @@ export interface GorevKaydi {
 }
 
 export function bosIstatistik(): GorevIstatistik {
-  return { birakilan: 0, birlesme: 0, enYuksekKademe: 0, kapi: 0, guc: 0, tozToplam: 0, buyukDokulme: 0, gorevTamam: 0 };
+  return { birakilan: 0, birlesme: 0, enYuksekKademe: 0, kapi: 0, guc: 0, tozToplam: 0, buyukDokulme: 0, gorevTamam: 0, patlama: 0, enIyiSeri: 0 };
 }
 
 export function bosGorevKaydi(): GorevKaydi {
@@ -110,6 +114,8 @@ export function gorevKaydiTemizle(ham: unknown, gecerliGorevler?: ReadonlySet<st
       tozToplam: sayi(i.tozToplam),
       buyukDokulme: tam(i.buyukDokulme),
       gorevTamam: tam(i.gorevTamam),
+      patlama: tam(i.patlama),
+      enIyiSeri: tam(i.enIyiSeri, 1_000_000),
     },
   };
 }

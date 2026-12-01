@@ -41,3 +41,31 @@ describe('Ses — müzik yoğunluğu sayımı', () => {
     expect(ses.yogunluk.deger).toBe(1);
   });
 });
+
+// Tur 5: Glif Patlaması ve seri sesleri (bağlamsız: yalnızca sayım ve bastırma mantığı)
+describe('Ses — patlama ve seri olayları', () => {
+  it('patlama yoğunluğu yükseltir; hemen ardından gelen genel dökülme/yağmur ikinci kez saymaz', () => {
+    const a = new Ses();
+    a.patlamaBasladi(9);
+    const yalniz = a.yogunluk.deger;
+    expect(yalniz).toBeGreaterThan(0.3);
+    a.buyukDokulme(); // oynanisEfekti'nin eski çağrısı: bastırılır
+    a.guc('yagmur');
+    expect(a.yogunluk.deger).toBe(yalniz);
+    const b = new Ses();
+    b.buyukDokulme(); // patlama yoksa normal sayılır
+    expect(b.yogunluk.deger).toBeGreaterThan(0);
+  });
+
+  it('seri eşiği aynı anki birleşme sesini bastırır; kırılma güvenli ve yoğunluğu artırmaz', () => {
+    const s = new Ses();
+    s.seriBasamagi(5);
+    const d = s.yogunluk.deger;
+    expect(d).toBeGreaterThan(0);
+    s.birlesme(5);
+    expect(s.yogunluk.deger).toBe(d);
+    s.seriKirildi(1);
+    s.seriKirildi(7);
+    expect(s.yogunluk.deger).toBe(d);
+  });
+});

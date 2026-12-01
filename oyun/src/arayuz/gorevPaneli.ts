@@ -55,6 +55,7 @@ function el<K extends keyof HTMLElementTagNameMap>(etiket: K, sinif?: string, me
 
 export class GorevPaneli {
   private readonly kok: HTMLDivElement;
+  private readonly kutu: HTMLDivElement;
   private readonly icerik: HTMLDivElement;
   private readonly bakiyeEl: HTMLSpanElement;
   private readonly tozEl: HTMLSpanElement;
@@ -73,6 +74,7 @@ export class GorevPaneli {
     this.kok = el('div', 'magaza gorev-panel');
     this.kok.hidden = true;
     const kutu = el('div', 'magaza-kutu gorev-kutu');
+    this.kutu = kutu;
     const bas = el('div', 'magaza-ust');
     this.bakiyeEl = el('span', 'bakiye');
     this.tozEl = el('span', 'bakiye-toz');
@@ -162,6 +164,11 @@ export class GorevPaneli {
     }
     const yapi = this.yapiAnahtari(v);
     if (zorla || yapi !== this.yapi) {
+      // Ajan 16 (Y6): içerik yeniden kurulurken odak ve kaydırma kaybolmasın (ör. "Al"a basınca odak BODY'ye düşüyordu)
+      const odak = document.activeElement;
+      const odakIcerde = odak instanceof HTMLElement && this.icerik.contains(odak);
+      const odakAnahtari = odakIcerde ? odak.dataset.odak : undefined;
+      const kaydirma = this.icerik.scrollTop;
       this.yapi = yapi;
       this.guncelleyiciler = [];
       this.albumGuncelle = null;
@@ -170,9 +177,18 @@ export class GorevPaneli {
       else if (this.sekme === 'gorev') this.gorevlerKur(v);
       else if (this.sekme === 'album') this.albumGuncelle = this.albumGorunum.kur(this.icerik, av);
       else this.basarimlarKur(v);
+      this.icerik.scrollTop = kaydirma;
+      if (odakIcerde) this.odagiGeriVer(odakAnahtari);
     }
     for (const f of this.guncelleyiciler) f(v);
     this.albumGuncelle?.(av);
+  }
+
+  /** Yeniden kurulan içerikte odağı aynı düğmeye; o artık kapalıysa sıradaki "Al" düğmesine, yoksa panele verir. */
+  private odagiGeriVer(anahtar: string | undefined): void {
+    const ayni = anahtar ? [...this.icerik.querySelectorAll<HTMLButtonElement>('button[data-odak]')].find((d) => d.dataset.odak === anahtar) : undefined;
+    const hedef = ayni && !ayni.disabled ? ayni : this.icerik.querySelector<HTMLButtonElement>('button[data-odak]:not([disabled])');
+    (hedef ?? this.kutu).focus({ preventScroll: true });
   }
 
   /** Yalnızca DOM yapısını değiştiren durumlar (sayılar yerinde güncellenir). */
@@ -222,6 +238,7 @@ export class GorevPaneli {
     durum.textContent = d.saatGeri ? t('gorev.saatGeri') : d.bugunAlindi ? t('gorev.girisAlindi') : '';
     durum.hidden = !durum.textContent;
     const al = el('button', 'gorev-al-buyuk', t('gorev.girisAl'));
+    al.dataset.odak = 'giris';
     al.disabled = !d.alinabilir;
     al.addEventListener('click', () => {
       const a = this.e.girisAl();
@@ -282,6 +299,7 @@ export class GorevPaneli {
     alt.append(sayac, odul);
     yazi.append(cubuk, alt);
     const d = el('button', 'gorev-al');
+    d.dataset.odak = `${tur}:${s.id}`;
     if (s.hal === 'alindi') {
       d.textContent = '✓';
       d.setAttribute('aria-label', t('gorev.alindi'));

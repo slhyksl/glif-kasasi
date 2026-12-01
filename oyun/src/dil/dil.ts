@@ -29,9 +29,31 @@ export function etkinDil(): DilKodu {
   return etkin;
 }
 
-/** Anahtarın metni; {ad} biçimindeki yer tutucular değerlerle doldurulur. */
+const cogulKurallari = new Map<DilKodu, Intl.PluralRules>();
+
+/** Dilin sayı kuralına göre biçim adı ("one" / "other"). */
+function cogulTuru(n: number): string {
+  let k = cogulKurallari.get(etkin);
+  if (!k) {
+    k = new Intl.PluralRules(etkin);
+    cogulKurallari.set(etkin, k);
+  }
+  return k.select(n);
+}
+
+/**
+ * Anahtarın metni; {ad} biçimindeki yer tutucular değerlerle doldurulur.
+ * Ajan 16: değerlerde `n` varsa ve sözlükte "<anahtar>#one" gibi sayıya göre bir biçim bulunursa o kullanılır
+ * (İngilizce "Drop 1 coin" / "Drop 3 coins"; Türkçede sayıdan sonra ad tekil kaldığından gerekmez).
+ */
 export function t(anahtar: string, degerler?: Record<string, string | number>): string {
-  const metin = SOZLUKLER[etkin][anahtar] ?? SOZLUKLER.tr[anahtar] ?? anahtar;
+  const sozluk = SOZLUKLER[etkin];
+  let cesit: string | undefined;
+  if (degerler && degerler.n !== undefined) {
+    const n = typeof degerler.n === 'number' ? degerler.n : Number(degerler.n);
+    if (Number.isFinite(n)) cesit = sozluk[`${anahtar}#${cogulTuru(n)}`];
+  }
+  const metin = cesit ?? sozluk[anahtar] ?? SOZLUKLER.tr[anahtar] ?? anahtar;
   if (!degerler) return metin;
   return metin.replace(/\{(\w+)\}/g, (_, k: string) => String(degerler[k] ?? `{${k}}`));
 }
@@ -40,6 +62,16 @@ export function sayiBicimi(): SayiBicimi {
   return { ekler: t('sayi.ekler').split('|'), ondalik: t('sayi.ondalik'), binlik: t('sayi.binlik') };
 }
 
+/** Sözlüğün temel anahtarları (sayıya göre "#one" gibi biçimler hariç; onlar dile özgüdür). */
 export function anahtarlar(kod: DilKodu): string[] {
-  return Object.keys(SOZLUKLER[kod]).sort();
+  return Object.keys(SOZLUKLER[kod])
+    .filter((k) => !k.includes('#'))
+    .sort();
+}
+
+/** Sayıya göre biçim anahtarları ("gorev.g.birak#one" gibi). */
+export function cesitAnahtarlari(kod: DilKodu): string[] {
+  return Object.keys(SOZLUKLER[kod])
+    .filter((k) => k.includes('#'))
+    .sort();
 }

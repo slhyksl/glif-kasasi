@@ -114,6 +114,10 @@ export class Hud {
   private readonly afisEl: HTMLDivElement;
   private readonly ustYigin: HTMLDivElement;
   private readonly durumEl: HTMLDivElement;
+  /** Durum satırının iki parçası: durum metni (mıknatıs, patlama) ve nişan serisi rozeti. */
+  private readonly durumMetinEl: HTMLSpanElement;
+  private readonly seriEl: HTMLSpanElement;
+  private sonSeri = '';
   private readonly modalEl: HTMLDivElement;
   private readonly sayac = new Sayac();
   private readonly tozSayac = new Sayac();
@@ -128,15 +132,24 @@ export class Hud {
   private sonRozet = -1;
   private sonGorevRozet = -1;
   private readonly gizleZamanlayici = new Map<HTMLElement, number>();
+  /** Üst sütun: ipucu kalıcı olarak kalktı mı; bildirim şu an görünüyor mu (görünmezken süresi işlemez). */
+  private ipucuKalkti = false;
+  private bildirimGorunur = false;
+  private readonly surumEl: HTMLDivElement;
+  private readonly surumMetni: string;
+  private kayitUyarildi = false;
 
   constructor(kok: HTMLElement, s: HudSecenek) {
     kok.innerHTML = '';
+    // Üst şerit (Y1): toz | kasa | ses ızgarada. Kasa ortada durur, toz hapı büyüyünce kasa yana kayar; üst üste binmez.
+    const ustSerit = document.createElement('div');
+    ustSerit.className = 'ust-serit';
+    kok.appendChild(ustSerit);
     const panel = document.createElement('div');
     panel.className = 'kasa-panel';
     panel.innerHTML = `<div class="kasa-simge"></div><div class="kasa-yazi"><span class="kasa-etiket"></span><div class="kasa-deger">0</div></div>`;
     (panel.querySelector('.kasa-etiket') as HTMLElement).textContent = t('hud.kasa');
     this.degerEl = panel.querySelector('.kasa-deger') as HTMLDivElement;
-    kok.appendChild(panel);
 
     // Toz hapı: anlamı dokunmatikte de görünsün diye etiketli; dokununca kısa açıklama çıkar (B12)
     const toz = document.createElement('button');
@@ -151,7 +164,6 @@ export class Hud {
       e.stopPropagation();
       this.bildirim(t('hud.tozBilgi'));
     });
-    kok.appendChild(toz);
 
     // Üst mesajlar tek sütunda: durum (mıknatıs), uyarı, ipucu, bildirim. Görünmeyen yer kaplamaz, hiçbiri çakışmaz (B08).
     this.ustYigin = document.createElement('div');
@@ -160,6 +172,13 @@ export class Hud {
     this.durumEl = document.createElement('div');
     this.durumEl.className = 'durum-yazi';
     this.durumEl.hidden = true;
+    this.durumMetinEl = document.createElement('span');
+    this.durumMetinEl.className = 'durum-metin';
+    this.durumMetinEl.hidden = true;
+    this.seriEl = document.createElement('span');
+    this.seriEl.className = 'seri-rozet';
+    this.seriEl.hidden = true;
+    this.durumEl.append(this.durumMetinEl, this.seriEl);
 
     this.sesEl = document.createElement('button');
     this.sesEl.className = 'ses-dugme';
@@ -176,7 +195,7 @@ export class Hud {
       sesGuncelle(yeni);
       s.sesDegisti(yeni);
     });
-    kok.appendChild(this.sesEl);
+    ustSerit.append(toz, panel, this.sesEl);
 
     for (let i = 0; i < 18; i++) {
       const el = document.createElement('div');
@@ -193,6 +212,7 @@ export class Hud {
     this.ipucuEl = document.createElement('div');
     this.ipucuEl.className = 'ipucu';
     this.ipucuEl.textContent = t('hud.dokunIpucu');
+    this.ipucuEl.hidden = true;
 
     this.uyariEl = document.createElement('div');
     this.uyariEl.className = 'uyari';
@@ -204,6 +224,7 @@ export class Hud {
     this.bildirimEl.setAttribute('role', 'status');
     this.bildirimEl.hidden = true;
     this.ustYigin.append(this.durumEl, this.uyariEl, this.ipucuEl, this.bildirimEl);
+    window.addEventListener('resize', () => this.yiginDuzenle());
 
     const alt = document.createElement('div');
     alt.className = 'alt-serit';
@@ -242,10 +263,11 @@ export class Hud {
     alt.append(this.gorevEl, this.stokEl, this.yukseltEl);
     kok.appendChild(alt);
 
-    const surumEl = document.createElement('div');
-    surumEl.className = 'surum';
-    surumEl.textContent = t('hud.surum', { surum: s.surum });
-    kok.appendChild(surumEl);
+    this.surumEl = document.createElement('div');
+    this.surumEl.className = 'surum';
+    this.surumMetni = t('hud.surum', { surum: s.surum });
+    this.surumEl.textContent = this.surumMetni;
+    kok.appendChild(this.surumEl);
 
     this.modalEl = document.createElement('div');
     this.modalEl.className = 'modal';
@@ -263,6 +285,7 @@ export class Hud {
       this.olcumEl.className = 'olcum';
       kok.appendChild(this.olcumEl);
     }
+    this.yiginDuzenle();
   }
 
   kasaAyarla(deger: number): void {
@@ -306,16 +329,21 @@ export class Hud {
   /** Üst sütundaki bir mesajı gösterir/gizler; gizlenen solup sonra yer kaplamaz. */
   private goster(el: HTMLElement, acik: boolean, sinif = 'gorunur'): void {
     const z = this.gizleZamanlayici.get(el);
-    if (z !== undefined) {
-      clearTimeout(z);
-      this.gizleZamanlayici.delete(el);
-    }
     if (acik) {
+      if (z !== undefined) {
+        clearTimeout(z);
+        this.gizleZamanlayici.delete(el);
+      }
       el.hidden = false;
       el.classList.add(sinif);
       return;
     }
-    if (el.hidden || !el.classList.contains(sinif)) return;
+    // Zaten gizli ya da gizlenmekte: bekleyen gizlemeyi bozma (yoksa saydam öğe yer kaplamaya devam eder)
+    if (el.hidden || z !== undefined) return;
+    if (!el.classList.contains(sinif)) {
+      el.hidden = true;
+      return;
+    }
     el.classList.remove(sinif);
     this.gizleZamanlayici.set(
       el,
@@ -326,8 +354,46 @@ export class Hud {
     );
   }
 
+  /**
+   * Üst sütunda aynı anda en çok 2 mesaj (kısa ekranda 1) görünür; öncelik: uyarı > bildirim > durum > ipucu (Y2).
+   * Böylece 360x640 gibi ekranlarda sütun kapı bölgesine inmez. Görünmeyen bildirimin süresi işlemez.
+   */
+  private yiginDuzenle(): void {
+    const sinir = window.innerHeight < 760 ? 1 : 2;
+    const sira: [HTMLElement, boolean][] = [
+      [this.uyariEl, this.uyariSure > 0],
+      [this.bildirimEl, this.bildirimSure > 0],
+      [this.durumEl, this.sonDurum !== null || this.sonSeri !== ''],
+      [this.ipucuEl, !this.ipucuKalkti],
+    ];
+    let kalan = sinir;
+    for (const [el, istenen] of sira) {
+      const acik = istenen && kalan > 0;
+      if (acik) kalan--;
+      if (el === this.bildirimEl) this.bildirimGorunur = acik;
+      this.goster(el, acik);
+    }
+  }
+
+  /** Kayıt salt okunursa (daha yeni sürümün kaydı var) bir kez sakin bir bildirim; sürüm satırında kalıcı küçük not. */
+  kayitKapali(kapali: boolean): void {
+    if (!kapali || this.kayitUyarildi) return;
+    this.kayitUyarildi = true;
+    this.bildirim(t('hud.kayitKapali'));
+    this.surumEl.textContent = `${this.surumMetni} · ${t('hud.kayitKapaliKisa')}`;
+    this.surumEl.classList.add('uyar');
+  }
+
   /** Üstte kısa, sakin bilgi şeridi (görev tamamlandı, başarım açıldı). */
   bildirim(metin: string): void {
+    // Kısa ekranda (360x640 gibi) uzun bildirim 3 satıra inip kapıları örtmesin (Y2): cümlelere bölünüp sırayla gösterilir
+    if (window.innerHeight < 760 && metin.length > 60) {
+      const parcalar = metin.split(/(?<=[.!?…])\s+/).filter((p) => p.trim());
+      if (parcalar.length > 1) {
+        for (const p of parcalar) this.bildirim(p);
+        return;
+      }
+    }
     if (this.bildirimSure > 0) {
       if (this.bildirimEl.textContent === metin || this.bildirimKuyrugu.includes(metin)) return;
       if (this.bildirimKuyrugu.length >= 4) this.bildirimKuyrugu.shift();
@@ -337,11 +403,11 @@ export class Hud {
       return;
     }
     metinYaz(this.bildirimEl, metin);
-    this.goster(this.bildirimEl, true);
     this.bildirimGecen = 0;
     this.bildirimEnAz = Math.max(1.6, metin.length * 0.04);
     this.bildirimSure = Math.max(2.6, metin.length * 0.06);
     if (this.bildirimKuyrugu.length) this.bildirimSure = Math.min(this.bildirimSure, this.bildirimEnAz);
+    this.yiginDuzenle();
   }
 
   get modalAcik(): boolean {
@@ -351,6 +417,8 @@ export class Hud {
   /** Ekran koordinatında "+N" yazısı çıkarır. ust: açık panellerin üstünde (ödül geri bildirimi). */
   arti(miktar: number, x: number, y: number, toz = false, ust = false): void {
     const tur: ArtiTuru = toz ? (ust ? 'toz-ust' : 'toz') : ust ? 'kasa-ust' : 'kasa';
+    x = Number.isFinite(x) ? Math.min(window.innerWidth, Math.max(0, x)) : window.innerWidth / 2;
+    y = Number.isFinite(y) ? Math.min(window.innerHeight, Math.max(0, y)) : window.innerHeight / 2;
     if (!ust) {
       // Kısa sürede yakında çıkan aynı tür yazı varsa ona eklenir: on tane "+1" yerine tek "+10"
       for (const a of this.artilar) {
@@ -380,12 +448,16 @@ export class Hud {
     a.omur = omur;
     a.yukselme = yukselme;
     a.vurgu = 0;
-    a.x0 = x;
-    a.y0 = y;
-    // Ekran kenarında taşmasın (öğütücü yanındaki "+N" sağ/sol kenara çok yakın çıkabiliyor)
-    const kenar = Math.min(48, window.innerWidth / 4);
-    a.x = Math.min(window.innerWidth - kenar, Math.max(kenar, tur === 'kademe' ? x : x + (Math.random() - 0.5) * 40));
-    a.y = y;
+    // Ekran sınırına kısılır: kenardaki öğütücü ya da kamera dışı bir nokta (bir kez y=2095) yazıyı ekrandan atmasın
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const kenar = Math.min(48, W / 4);
+    const kx = Number.isFinite(x) ? Math.min(W - kenar, Math.max(kenar, x)) : W / 2;
+    const ky = Number.isFinite(y) ? Math.min(H - 36, Math.max(yukselme + 40, y)) : H / 2;
+    a.x0 = kx;
+    a.y0 = ky;
+    a.x = tur === 'kademe' ? kx : Math.min(W - kenar, Math.max(kenar, kx + (Math.random() - 0.5) * 40));
+    a.y = ky;
   }
 
   /** Ekranın ortasında büyük, kısa süreli yazı (güç, büyük birleşme). ust: açık panellerin üstünde. */
@@ -394,6 +466,22 @@ export class Hud {
     this.afisEl.textContent = metin;
     this.afisEl.style.color = doygunRenk(renk);
     this.afisSure = AFIS_SURESI;
+    // Dar ekranda uzun afiş ("GLİF PATLAMASI!") kenara değmesin: en büyük ölçekte (×1,1) bile genişliğe sığacak boyut
+    this.afisEl.style.fontSize = '';
+    const genislik = this.afisEl.offsetWidth;
+    const sigan = (window.innerWidth - 24) / 1.1;
+    if (genislik > sigan) this.afisEl.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(this.afisEl).fontSize) * (sigan / genislik))}px`;
+  }
+
+  /** Nişan serisi rozeti: yalnızca seri ≥ 3 (bonus varken) küçük, sakin "SERİ n · +%x" (durum satırında). */
+  seriRozeti(seri: number, carpan: number): void {
+    const yuzde = Math.round((carpan - 1) * 100);
+    const metin = seri >= 3 && yuzde > 0 ? `${t('seri.yazi', { n: seri })} · +${t('yuk.yuzde', { n: yuzde })}` : '';
+    if (metin === this.sonSeri) return;
+    this.sonSeri = metin;
+    if (metin) metinYaz(this.seriEl, metin);
+    this.seriEl.hidden = !metin;
+    this.yiginDuzenle();
   }
 
   /**
@@ -414,24 +502,24 @@ export class Hud {
   durumYazisi(metin: string | null): void {
     if (metin === this.sonDurum) return;
     this.sonDurum = metin;
-    if (metin) metinYaz(this.durumEl, metin);
-    this.goster(this.durumEl, !!metin);
+    if (metin) metinYaz(this.durumMetinEl, metin);
+    this.durumMetinEl.hidden = !metin;
+    this.yiginDuzenle();
   }
 
   ipucuGizle(): void {
-    if (this.ipucuEl.classList.contains('gizli')) return;
+    if (this.ipucuKalkti) return;
+    this.ipucuKalkti = true;
     this.ipucuEl.classList.add('gizli');
-    window.setTimeout(() => {
-      this.ipucuEl.hidden = true;
-    }, 800);
+    this.yiginDuzenle();
   }
 
   uyari(metin: string): void {
     // Uyarı ancak oyuncu dokununca çıkar: ipucu artık gereksiz, üst sütunu kalabalıklaştırmasın
     this.ipucuGizle();
     metinYaz(this.uyariEl, metin);
-    this.goster(this.uyariEl, true);
     this.uyariSure = 1.8;
+    this.yiginDuzenle();
   }
 
   private modalKapat(): void {
@@ -505,15 +593,15 @@ export class Hud {
     }
     if (this.uyariSure > 0) {
       this.uyariSure -= dt;
-      if (this.uyariSure <= 0) this.goster(this.uyariEl, false);
+      if (this.uyariSure <= 0) this.yiginDuzenle();
     }
-    if (this.bildirimSure > 0) {
+    if (this.bildirimSure > 0 && this.bildirimGorunur) {
       this.bildirimSure -= dt;
       this.bildirimGecen += dt;
       if (this.bildirimSure <= 0) {
         const sonraki = this.bildirimKuyrugu.shift();
         if (sonraki !== undefined) this.bildirim(sonraki);
-        else this.goster(this.bildirimEl, false);
+        else this.yiginDuzenle();
       }
     }
   }
