@@ -66,7 +66,8 @@ export class ParaYigini {
     }
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false;
-    mesh.receiveShadow = true;
+    // Süs paralarına para gölgesi düşmez (vitrin ve hazne camın altında): gölge örneklemesi yapılmasın (Ajan 18).
+    mesh.receiveShadow = false;
     this.mesh = mesh;
     return mesh;
   }

@@ -1,8 +1,8 @@
 {
-  "surum": "0.4.4",
+  "surum": "0.4.5",
   "tarih": "2026-12-01",
   "ozet": {
-    "tr": "Altı glif ailesi artık glif rengi ve halka deseniyle bir bakışta ayırt ediliyor; albüm küçük resimleri aileye göre.",
-    "en": "The six glyph families are now told apart at a glance by glyph colour and ring pattern; album thumbnails match."
+    "tr": "Daha akıcı: daha az çizim, daha az bellek, yavaş cihazda kendiliğinden düşen çözünürlük; daha küçük indirme.",
+    "en": "Smoother: fewer draw calls, less memory, adaptive resolution on slow devices; smaller download."
   }
 }

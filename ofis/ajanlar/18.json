@@ -5,6 +5,16 @@
   "dosya": ".claude/agents/a18-performans-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": null,
-  "sonTeslimler": []
+  "sonGuncelleme": "2026-12-01T11:23:25+03:00",
+  "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T11:23:25+03:00",
+      "is": {
+        "id": "-",
+        "baslik": "Performans: çizim 88→72, doku 22→14 MB, uyarlamalı piksel oranı, paket 5,15→4,12 MB"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Performans: çizim 88→72, doku 22→14 MB, uyarlamalı piksel oranı, paket 5,15→4,12 MB"
+    }
+  ]
 }

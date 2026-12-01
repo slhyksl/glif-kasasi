@@ -5,6 +5,7 @@ import {
   DirectionalLight,
   Fog,
   HemisphereLight,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
@@ -21,6 +22,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CEKIRDEK, type MakineTanim } from '../veri';
+import { cizimOlcumu, dokuDokumu, nesneDokumu, UyarlamaliPiksel } from './performans';
 import { cerceveCoz, dokunmaDunyaX, guvenliAlanHesapla, makineNoktalari, makineOlculeri, panoKuculmeSec, type EkranPayi, type KameraCozumu, type Nokta3 } from './kamera';
 
 /** HUD ölçülemezse kullanılacak sabit paylar (CSS pikseli): üstte kasa paneli, altta stok/Yükselt şeridi. */
@@ -60,14 +62,24 @@ export class Sahne {
   private readonly istegeTabanY: number;
   private cozum: KameraCozumu | null = null;
   private olcu = { genislik: 1, yukseklik: 1, pay: VARSAYILAN_PAY, sabitPay: false };
+  /** Ajan 18: kare süresine göre piksel oranını ayarlar (?sabitPiksel ile kapalı; düşük güçte oran zaten 1). */
+  private readonly uyarlama: UyarlamaliPiksel | null;
+  private sonCizim = 0;
 
   constructor(
     readonly tuval: HTMLCanvasElement,
     private readonly makine: MakineTanim,
     readonly secenek: SahneSecenek,
   ) {
-    this.renderer = new WebGLRenderer({ canvas: tuval, antialias: !secenek.dusukGuc, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, secenek.dusukGuc ? 1 : 2));
+    // Ajan 18: kenar yumuşatma (MSAA) kapalı. Normal modda sahne parlama zincirinin kendi (MSAA'sız) hedefine çizilir;
+    // tuvale yalnızca tam ekran bir dörtgen düşer, yani tuvalin MSAA'sı görüntüyü değiştirmeden bellek ve bant yiyordu.
+    this.renderer = new WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: 'high-performance' });
+    const arama = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+    const cihazOrani = Math.min(window.devicePixelRatio || 1, secenek.dusukGuc ? 1 : 2);
+    this.uyarlama = secenek.dusukGuc || arama.has('sabitPiksel') ? null : new UyarlamaliPiksel(cihazOrani);
+    this.renderer.setPixelRatio(cihazOrani);
+    // Çağrı sayısı karenin tamamını (gölge + ana + parlama geçişleri) göstersin: sıfırlama ciz() başında.
+    this.renderer.info.autoReset = false;
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.85;
@@ -98,6 +110,58 @@ export class Sahne {
       this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
     }
+    if (arama.has('test')) this.perfKancasiKur();
+  }
+
+  /** Ölçüm kancası (yalnızca ?test): çizim sayıları, nesne dökümü, nesne gizleme, piksel oranı. */
+  private perfKancasiKur(): void {
+    let dokum: ReturnType<typeof nesneDokumu> | null = null;
+    (window as unknown as Record<string, unknown>).__glifPerf = {
+      olc: () => cizimOlcumu(this.renderer, this.sahne),
+      liste: () => (dokum = nesneDokumu(this.sahne)).liste,
+      dokular: () => dokuDokumu(this.sahne),
+      gizle: (no: number, gizli = true) => {
+        const o = (dokum ?? (dokum = nesneDokumu(this.sahne))).nesneler[no];
+        if (o) o.visible = !gizli;
+      },
+      nesne: (no: number) => (dokum ?? (dokum = nesneDokumu(this.sahne))).nesneler[no],
+      sahne: () => this.sahne,
+      gorunur: (no: number) => {
+        let o = (dokum ?? (dokum = nesneDokumu(this.sahne))).nesneler[no] as Object3D | null;
+        while (o) {
+          if (!o.visible) return false;
+          o = o.parent;
+        }
+        return true;
+      },
+      /** Karşılaştırma için: parlama zincirini eski gibi tam çözünürlükte boyutla (true) ya da CSS pikseline göre (false). */
+      parlamaTam: (tam: boolean) => {
+        const pr = this.renderer.getPixelRatio();
+        if (tam) this.bloom?.setSize(this.olcu.genislik * pr, this.olcu.yukseklik * pr);
+        else this.parlamaBoyutla();
+      },
+      pikselOrani: (oran?: number) => {
+        if (oran) this.pikselOraniAyarla(oran);
+        return this.renderer.getPixelRatio();
+      },
+    };
+  }
+
+  /** Piksel oranını değiştirir; çizim hedefleri yeni orana göre yeniden boyutlanır. */
+  pikselOraniAyarla(oran: number): void {
+    this.renderer.setPixelRatio(oran);
+    this.renderer.setSize(this.olcu.genislik, this.olcu.yukseklik, false);
+    this.composer?.setPixelRatio(oran);
+    this.parlamaBoyutla();
+  }
+
+  /**
+   * Parlama (bloom) zinciri piksel oranından bağımsız, CSS pikseline göre boyutlanır: telefonda (oran 2) 4 kat az piksel
+   * işler. Parlamanın yayılımı ve gücü, parlaklık ölçümünün yapıldığı 1x ekrandakiyle aynı olur (önceden yüksek
+   * çözünürlüklü ekranda hale daha dar çıkıyordu). Bulanık bir katman olduğu için çözünürlük farkı görünmez.
+   */
+  private parlamaBoyutla(): void {
+    this.bloom?.setSize(this.olcu.genislik, this.olcu.yukseklik);
   }
 
   private isiklariKur(): void {
@@ -137,8 +201,8 @@ export class Sahne {
   boyutla(genislik: number, yukseklik: number, pay?: EkranPayi): void {
     this.renderer.setSize(genislik, yukseklik, false);
     this.composer?.setSize(genislik, yukseklik);
-    this.bloom?.resolution.set(genislik / 2, yukseklik / 2);
     this.olcu = { genislik, yukseklik, pay: pay ?? hudPayiOlc(yukseklik), sabitPay: !!pay };
+    this.parlamaBoyutla();
     this.kameraKur();
     if (!pay && typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => {
@@ -191,6 +255,13 @@ export class Sahne {
   }
 
   ciz(sarsintiX: number, sarsintiY: number): void {
+    const simdi = performance.now();
+    if (this.uyarlama && this.sonCizim > 0) {
+      const yeni = this.uyarlama.ekle(simdi - this.sonCizim);
+      if (yeni !== null) this.pikselOraniAyarla(yeni);
+    }
+    this.sonCizim = simdi;
+    this.renderer.info.reset();
     this.kamera.position.set(this.kameraTaban.x + sarsintiX, this.kameraTaban.y + sarsintiY, this.kameraTaban.z);
     this.kamera.lookAt(this.bakis.x + sarsintiX * 0.5, this.bakis.y + sarsintiY * 0.5, this.bakis.z);
     if (this.composer) this.composer.render();

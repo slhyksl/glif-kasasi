@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.4.5 — 2026-12-01
+- Performans: çizim çağrısı 88 → 72, doku belleği 22 → 14 MB; piksel oranı en çok 2 ve kare yavaşlarsa kendiliğinden düşüyor.
+- İndirme 5,15 MB → 4,12 MB (fizik motoru ayrı dosya olarak önceden yükleniyor).
+
 ## 0.4.4 — 2026-12-01
 - Altı glif ailesi kendi kimliğinde: glif rengi ve halka deseni (düz, kesik, nokta, zikzak, çift, baklava). Albümdeki küçük resimler de aileye göre.
 

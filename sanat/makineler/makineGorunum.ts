@@ -33,7 +33,7 @@ import {
   yanDuvarDokusu,
   zeminDokusu,
 } from './dokular';
-import { KovalayanIsiklar, Percinler, Profiller } from './susler';
+import { IsikliSeritler, KovalayanIsiklar, Percinler, Profiller } from './susler';
 import { ParaYigini } from './yigin';
 import { ortamKur } from './ortam';
 import { GlifGostergesi } from './gosterge';
@@ -86,6 +86,8 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const desenMalz = (d: { renk: Texture; isima: Texture }, isimaGucu: number, metalik = 0.6, puruz = 0.5) =>
     new MeshStandardMaterial({ color: '#ffffff', map: d.renk, emissive: '#ffffff', emissiveMap: d.isima, emissiveIntensity: isimaGucu, metalness: metalik, roughness: puruz });
 
+  // Ajan 18: sabit neon şeritler (yan, oluk, arka alt, kasa) tek çizimde; iticidekiler ayrıca tek çizimde.
+  const seritler = new IsikliSeritler();
   const percinler = new Percinler();
   const profiller = new Profiller();
   const cerceveParcalari = new Profiller();
@@ -118,11 +120,10 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   // ------------------------------------------------------------ yan duvarlar
   const yanDerinlik = o.yanDuvarBitisZ - o.zeminArkaZ;
   const yanOrtaZ = o.zeminArkaZ + yanDerinlik / 2;
-  const cam = new MeshBasicMaterial({ color: neon, transparent: true, opacity: 0.015, side: DoubleSide, depthWrite: false });
+  // forceSinglePass: düz camın iki yüzü aynı anda görünmez; iki geçişli saydam çizim (2 çağrı) gereksiz (Ajan 18).
+  const cam = new MeshBasicMaterial({ color: neon, transparent: true, opacity: 0.015, side: DoubleSide, depthWrite: false, forceSinglePass: true });
   const icYuzler = new Profiller();
   const metalParcalar = new Profiller();
-  const yanSeritler = new Profiller();
-  const oluklar = new Profiller();
   const camlar = new Profiller();
   for (const isaret of [-1, 1]) {
     metalParcalar.kutu(0.2, o.yanDuvarYukseklik, yanDerinlik, isaret * (W / 2 + 0.1), o.yanDuvarYukseklik / 2, yanOrtaZ);
@@ -130,7 +131,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
     const mat = new Matrix4().makeRotationY(-isaret * (Math.PI / 2));
     mat.setPosition(isaret * (W / 2 - 0.003), o.yanDuvarYukseklik / 2, yanOrtaZ);
     icYuzler.geometri(duzlem(yanDerinlik, o.yanDuvarYukseklik, mat));
-    yanSeritler.kutu(0.06, 0.06, yanDerinlik, isaret * (W / 2 + 0.03), o.yanDuvarYukseklik, yanOrtaZ);
+    seritler.kutu(0.06, 0.06, yanDerinlik, isaret * (W / 2 + 0.03), o.yanDuvarYukseklik, yanOrtaZ, neon, 1.1);
     // üst dış kenar profili + kovalayan ışıklar
     profiller.cubukZ(yanDerinlik, 0.045, isaret * (W / 2 + 0.2), o.yanDuvarYukseklik - 0.02, yanOrtaZ);
     isiklar.yolEkle(
@@ -151,11 +152,9 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
     camlar.geometri(duzlem(yanDerinlik, camY, new Matrix4().makeRotationY(Math.PI / 2).setPosition(isaret * (W / 2 + 0.05), o.yanDuvarYukseklik + camY / 2, yanOrtaZ)));
     // Öğütücü ağzı: yan açıklığın altında mor ışıklı oluk
     const olukUzunluk = o.zeminOnZ - o.yanDuvarBitisZ;
-    oluklar.kutu(0.5, 0.08, olukUzunluk, isaret * (W / 2 + 0.45), -1.2, o.yanDuvarBitisZ + olukUzunluk / 2);
+    seritler.kutu(0.5, 0.08, olukUzunluk, isaret * (W / 2 + 0.45), -1.2, o.yanDuvarBitisZ + olukUzunluk / 2, ikincil, 0.8);
   }
   grup.add(icYuzler.kur(desenMalz(yanDuvarDokusu(t), 0.4, 0.6, 0.5)));
-  grup.add(yanSeritler.kur(neonMalz(neon)));
-  grup.add(oluklar.kur(neonMalz(ikincil, 0.8)));
   grup.add(camlar.kur(cam));
 
   // ------------------------------------------------------------ arka pano: çerçeve + derin vitrin (niş)
@@ -229,9 +228,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
       1.5,
     );
   // Arka alt neon şerit (iticinin üstü)
-  const arkaAltSerit = new Mesh(new BoxGeometry(W + 0.4, 0.05, 0.05), neonMalz(ikincil, 1.1));
-  arkaAltSerit.position.set(0, altY + 0.02, arkaZ + 0.02);
-  grup.add(arkaAltSerit);
+  seritler.kutu(W + 0.4, 0.05, 0.05, 0, altY + 0.02, arkaZ + 0.02, ikincil, 1.1);
   // vitrin tabanında, iki yanda para kuleleri (kasa dairesi izlenimi; yalnızca süs, loş, ortayı kapılar için boş bırakır)
   const kuleler: [number, number, number][] = [
     [-2.75, arkaZ - nisDerin + 0.75, 6],
@@ -262,12 +259,10 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   const iticiOn = new Mesh(new PlaneGeometry(W - 0.04, it.yukseklik), desenMalz(iticiOnDokusu(t), 0.5, 0.75, 0.32));
   iticiOn.position.set(0, 0, it.derinlik / 2 + 0.002);
   itici.add(iticiOn);
-  const iticiSerit = new Mesh(new BoxGeometry(W - 0.1, 0.05, 0.05), neonMalz(neon, 1.2));
-  iticiSerit.position.set(0, it.yukseklik / 2 - 0.03, it.derinlik / 2 + 0.01);
-  itici.add(iticiSerit);
-  const iticiAltSerit = new Mesh(new BoxGeometry(W - 0.1, 0.04, 0.04), neonMalz(neon, 0.5));
-  iticiAltSerit.position.set(0, -it.yukseklik / 2 + 0.06, it.derinlik / 2 + 0.01);
-  itici.add(iticiAltSerit);
+  const iticiSeritleri = new IsikliSeritler();
+  iticiSeritleri.kutu(W - 0.1, 0.05, 0.05, 0, it.yukseklik / 2 - 0.03, it.derinlik / 2 + 0.01, neon, 1.2);
+  iticiSeritleri.kutu(W - 0.1, 0.04, 0.04, 0, -it.yukseklik / 2 + 0.06, it.derinlik / 2 + 0.01, neon, 0.5);
+  itici.add(iticiSeritleri.kur());
   itici.position.set(0, it.yukseklik / 2, it.merkezArkaZ);
   grup.add(itici);
 
@@ -283,7 +278,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   govdeParcalari.kutu(W + 0.6, -1.0 - odaZeminY, derinlik, 0, (odaZeminY - 1.0) / 2, o.zeminArkaZ + derinlik / 2 - 0.2);
   govdeParcalari.kutu(W + 0.6, tTaban - 0.02 - odaZeminY, tOn - tArka + 0.2, 0, (odaZeminY + tTaban - 0.02) / 2, tOrtaZ + 0.05);
   govdeParcalari.kutu(W + 1.2, tezgahY - odaZeminY, tezgahDerin, 0, (odaZeminY + tezgahY) / 2, tOn + 0.15 + tezgahDerin / 2);
-  grup.add(govdeParcalari.kur(karanlik));
+  grup.add(govdeParcalari.kur(karanlik, false));
   // tekne tabanı
   const tabanMalz = new MeshStandardMaterial({ color: '#ffffff', map: hazneIcDokusu(t), metalness: 0.5, roughness: 0.7 });
   const tTabanMesh = new Mesh(new PlaneGeometry(W + 0.4, tOn - tArka), tabanMalz);
@@ -296,9 +291,7 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   grup.add(metalParcalar.kur(metal));
   // dudak üstü yuvarlak profil + iç kenarda loş altın şerit
   profiller.cubukX(W + 0.6, 0.075, 0, dudakUst, tOn + 0.075);
-  const kasaSerit = new Mesh(new BoxGeometry(W + 0.3, 0.04, 0.04), neonMalz(kasaRengi, 0.9));
-  kasaSerit.position.set(0, dudakUst - 0.06, tOn - 0.03);
-  grup.add(kasaSerit);
+  seritler.kutu(W + 0.3, 0.04, 0.04, 0, dudakUst - 0.06, tOn - 0.03, kasaRengi, 0.9);
   // tekne yan duvarı perçinleri
   for (const isaret of [-1, 1]) percinler.sira(new Vector3(isaret * (W / 2 + 0.2), dudakUst + 0.01, tArka + 0.25), new Vector3(isaret * (W / 2 + 0.2), dudakUst + 0.01, tOn - 0.2), 4, yukari, 0.9);
   // Hazne iki bölümdür: arkada paraların düştüğü açık, karanlık ağız; önünde koyu-soğuk cam altındaki loş süs yığını.
@@ -369,7 +362,8 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   grup.add(ortam.grup);
 
   // ------------------------------------------------------------ tek çizimlik toplu süsler
-  grup.add(profiller.kur(profilMalz));
+  grup.add(seritler.kur());
+  grup.add(profiller.kur(profilMalz, false));
   grup.add(percinler.kur(percinMalz));
   grup.add(isiklar.kur(0.045));
   grup.add(yigin.kur(16, '#8c6a2c'));

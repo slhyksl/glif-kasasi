@@ -2,6 +2,7 @@
 import {
   BoxGeometry,
   BufferGeometry,
+  Float32BufferAttribute,
   Color,
   CylinderGeometry,
   DynamicDrawUsage,
@@ -189,7 +190,8 @@ export class Profiller {
     return this.parcalar.length === 0;
   }
 
-  kur(malzeme: MeshStandardMaterial | MeshBasicMaterial): Mesh {
+  /** golgeAlir: para gölgesi düşmeyen parçalarda (gövde altı, ince profiller) gölge örneklemesi boşuna yapılmasın. */
+  kur(malzeme: MeshStandardMaterial | MeshBasicMaterial, golgeAlir = true): Mesh {
     // Kutu ve silindir geometrilerinin öznitelikleri aynı (position, normal, uv); gruplar atılır.
     const parcalar = this.parcalar.map((g) => {
       const n = g.toNonIndexed();
@@ -200,7 +202,36 @@ export class Profiller {
     for (const g of this.parcalar) g.dispose();
     for (const g of parcalar) g.dispose();
     const m = new Mesh(birlesik ?? new BufferGeometry(), malzeme);
-    m.receiveShadow = true;
+    m.receiveShadow = golgeAlir;
     return m;
+  }
+}
+
+/**
+ * Ajan 18 — Kendi ışığıyla yanan (ışıksız) neon şeritler: farklı renk ve güçteki kutular köşe rengiyle tek geometride,
+ * tek çizim çağrısında. Görünüm, siyah gövde + emissive (renk × güç) malzemesiyle aynıdır (ışık hesabı yapılmaz).
+ */
+export class IsikliSeritler {
+  private readonly parcalar: BufferGeometry[] = [];
+
+  kutu(gx: number, gy: number, gz: number, x: number, y: number, z: number, renk: Color, guc: number): void {
+    const g = new BoxGeometry(gx, gy, gz).toNonIndexed();
+    g.clearGroups();
+    g.translate(x, y, z);
+    const n = g.getAttribute('position').count;
+    const c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      c[i * 3] = renk.r * guc;
+      c[i * 3 + 1] = renk.g * guc;
+      c[i * 3 + 2] = renk.b * guc;
+    }
+    g.setAttribute('color', new Float32BufferAttribute(c, 3));
+    this.parcalar.push(g);
+  }
+
+  kur(): Mesh {
+    const birlesik = mergeGeometries(this.parcalar, false);
+    for (const g of this.parcalar) g.dispose();
+    return new Mesh(birlesik ?? new BufferGeometry(), new MeshBasicMaterial({ vertexColors: true }));
   }
 }
