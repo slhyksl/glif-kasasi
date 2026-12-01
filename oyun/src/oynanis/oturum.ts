@@ -1,4 +1,4 @@
-// Ajan 13 + 14 — Oyun oturumu: makine, kasa, stok, yükseltmeler, otomatik bırakıcı ve görevler tek yerde.
+// Ajan 13 + 14 — Oyun oturumu: makine, kasa, stok, yükseltmeler, otomatik bırakıcı, görevler ve Glif Albümü (07) tek yerde.
 // Görüntü/ses yoktur; dışarıya olaylarla haber verir. Testler bu sınıfı doğrudan kullanır.
 import { GLIFLER, type CekirdekAyar, type EkonomiVerisi, type GucTuru, type MakineTanim, type YukseltmeId } from '../veri';
 import { FizikDunyasi } from '../fizik/dunya';
@@ -13,6 +13,7 @@ import type { BasarimDegerleri } from '../gorev/basarim';
 import { panelVerisi, type PanelVerisi } from '../gorev/gorunum';
 import type { GirisDurumu } from '../gorev/giris';
 import type { Odul } from '../gorev/veri';
+import { Album, albumPanelVerisi, type AlbumPanelVerisi, type IpucuTuru, type KesifSonucu } from '../album/album';
 
 export interface OturumOlaylari extends MakineOlaylari {
   stokBitti?(): void;
@@ -21,6 +22,10 @@ export interface OturumOlaylari extends MakineOlaylari {
   gorevTamamlandi?(idler: string[]): void;
   /** Yeni başarım(lar) açıldı; ödül "Al" ile alınır. */
   basarimAcildi?(idler: string[]): void;
+  /** Ajan 07: Glif Albümü'nde yeni yuva (ödüller kasaya eklendi; para alanı verilen değerdir). */
+  glifKesfedildi?(s: KesifSonucu): void;
+  /** Tek seferlik bilgi bildirimi (yükseltici kapı, toz). */
+  ipucu?(tur: IpucuTuru): void;
 }
 
 /** Başarımlar bu sıklıkla (sn, gerçek zaman) denetlenir. */
@@ -39,6 +44,8 @@ export class Oturum {
   bedavaKalan = 0;
   /** Giriş takvimi, günlük görevler, başarımlar. */
   readonly gorev = new GorevSistemi();
+  /** Glif Albümü: keşif, aile mühürleri, cila. */
+  readonly album = new Album();
 
   constructor(
     readonly ayar: CekirdekAyar,
@@ -67,6 +74,7 @@ export class Oturum {
       },
       kapidanGecti: (k, x, n) => {
         this.gorevOlayi('kapi', 1);
+        if (k.tur === 'yukseltici' && n > 0) this.ipucuVer('yukseltici');
         olaylar.kapidanGecti?.(k, x, n);
       },
       birlesti: (k, x, y, z) => {
@@ -82,11 +90,13 @@ export class Oturum {
         }
         olaylar.gucTetiklendi?.(tur, x, y, z);
       },
+      paraOlustu: (aile, kademe) => this.kesfet(aile, kademe),
     };
     this.oyun = new MakineOyunu(this.fizik, this.kasa, ayar, makine, ic, rastgele);
     this.oyun.birlesmeHizSiniri = ekonomi.birlesme.hizSiniri;
     this.oyun.birlesmeTemasPayi = ekonomi.birlesme.temasPayi;
     this.oyun.birlesmeEnAzKademe = ekonomi.birlesme.enAzKademe;
+    this.oyun.aileSec = () => this.album.aileSec();
     this.etkileriUygula();
   }
 
@@ -94,7 +104,8 @@ export class Oturum {
   etkileriUygula(): void {
     const e = etkileriHesapla(this.yukseltmeler.seviyeler, this.ekonomi, this.ayar);
     this.etkiler = e;
-    this.oyun.degerCarpani = e.degerCarpani;
+    // Albüm bonusu (tamamlanan aileler + cilalar) bütün paralara uygulanır; görev ödülleri yalnızca Para Değeri ile
+    this.oyun.degerCarpani = e.degerCarpani * (1 + this.album.degerBonusu());
     this.oyun.tozCarpani = e.tozCarpani;
     this.oyun.gucSansi = e.gucSansi;
     this.oyun.kapiSeviyesi = e.kapiSeviyesi;
@@ -140,6 +151,7 @@ export class Oturum {
       }
     }
     this.oyun.guncelle(fizikDt);
+    if (this.kasa.toz > 0) this.ipucuVer('toz');
     this.basarimSayac += gercekDt;
     if (this.basarimSayac >= BASARIM_DENETIM_SN) {
       this.basarimSayac = 0;
@@ -220,9 +232,47 @@ export class Oturum {
     return panelVerisi(this.gorev, gunNumarasi(simdi), this.etkiler.degerCarpani, this.basarimDegerleri());
   }
 
-  /** Alınmayı bekleyen ödül sayısı (HUD rozeti). */
+  /** Alınmayı bekleyen ödül sayısı (HUD rozeti) + açılabilir aile mührü. */
   alinabilirSayisi(simdi = Date.now()): number {
-    return this.gorev.alinabilirSayisi(gunNumarasi(simdi)).toplam;
+    return this.gorev.alinabilirSayisi(gunNumarasi(simdi)).toplam + this.albumHazirSayisi();
+  }
+
+  // ---------- Glif Albümü (Ajan 07) ----------
+  /** Açılmaya hazır mühür sayısı (0/1; aileler sırayla açılır). */
+  albumHazirSayisi(): number {
+    const m = this.album.siradakiMuhur();
+    return m !== null && this.album.muhurDurumu(m, this.kasa.deger, this.kasa.toz) === 'hazir' ? 1 : 0;
+  }
+
+  /** Bir aile-kademe parası oluştu: ilk kezse yuva keşfedilir, ödüller kasaya girer, haber verilir. */
+  kesfet(aile: number, kademe: number): KesifSonucu | null {
+    const s = this.album.kesfet(aile, kademe);
+    if (!s) return null;
+    const v = this.odulVer({ para: s.para, toz: s.toz });
+    s.para = v.para;
+    if (s.sutun !== null) this.etkileriUygula();
+    this.olaylar.glifKesfedildi?.(s);
+    return s;
+  }
+
+  /** Sıradaki aile mührünü açar (toplam kazanç eşiği + toz bedeli); yeni aile ilk bırakmadan itibaren karışır. */
+  muhurAc(aile: number): boolean {
+    return this.album.muhurAc(aile, this.kasa.deger, this.kasa);
+  }
+
+  cilala(aile: number, kademe: number): boolean {
+    if (!this.album.cilala(aile, kademe, this.kasa)) return false;
+    this.etkileriUygula();
+    return true;
+  }
+
+  /** Albüm sekmesinin verisi. */
+  albumVerisi(): AlbumPanelVerisi {
+    return albumPanelVerisi(this.album, this.kasa.deger, this.kasa.toz);
+  }
+
+  private ipucuVer(tur: IpucuTuru): void {
+    if (this.album.ipucuIsaretle(tur)) this.olaylar.ipucu?.(tur);
   }
 
   // ---------- tahta (B05: yenileme sömürüsü) ----------
@@ -290,6 +340,7 @@ export class Oturum {
       ayarlar: { sesKapali },
       gorev: this.gorev.kayitKopya(),
       tahta: this.tahtaKaydi(),
+      album: this.album.kayit(),
     };
   }
 
@@ -297,6 +348,7 @@ export class Oturum {
   kayittanYukle(k: Kayit, simdi = Date.now()): CevrimdisiSonuc {
     this.kasa.yukle({ bakiye: k.bakiye, toplam: k.toplam, toz: k.toz, dokulen: k.dokulen });
     this.gorev.yukle(k.gorev);
+    this.album.yukle(k.album);
     for (const [id, sv] of Object.entries(k.seviyeler)) {
       const t = this.ekonomi.yukseltmeler.find((y) => y.id === id);
       if (t) this.yukseltmeler.seviyeler[t.id] = Math.min(sv ?? 0, t.enFazla);

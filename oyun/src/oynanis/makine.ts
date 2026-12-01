@@ -5,7 +5,7 @@ import type { FizikDunyasi, DusenPara, ParaCismi } from '../fizik/dunya';
 import type { Kasa } from '../ilerleme/kasa';
 import { dokulmeYonu } from './dokulme';
 import { kapiAcik, kapiGenisligi, kapidanGectiMi, kapiX, kopyaSayisi } from './kapilar';
-import { birlesmeUcluleri, type BirlesmeAdayi } from './birlesme';
+import { baskinAile, birlesmeAnahtari, birlesmeUcluleri, type BirlesmeAdayi } from './birlesme';
 import { gucSec } from './guc';
 
 export interface MakineOlaylari {
@@ -16,6 +16,8 @@ export interface MakineOlaylari {
   kapidanGecti?(kapi: KapiTanim, x: number, kopya: number): void;
   birlesti?(kademe: number, x: number, y: number, z: number): void;
   gucTetiklendi?(tur: GucTuru, x: number, y: number, z: number): void;
+  /** Ajan 07: bir aile-kademe parası oluştu (bırakma, yükseltici kapı, birleşme) — Glif Albümü keşfi. */
+  paraOlustu?(aile: number, kademe: number): void;
 }
 
 /** Tohumlu, hızlı rastgele sayı üreteci (testler aynı sonucu versin diye). */
@@ -52,6 +54,8 @@ export class MakineOyunu {
   birlesmeHizSiniri = 2.6;
   birlesmeTemasPayi = 1.1;
   birlesmeEnAzKademe = 2;
+  /** Ajan 07: bırakılan paranın ailesi (Glif Albümü açık aileleri sırayla karıştırır). */
+  aileSec: () => number = () => 0;
 
   constructor(
     private readonly fizik: FizikDunyasi,
@@ -93,7 +97,9 @@ export class MakineOyunu {
     let guc: GucTuru | null = secenek.guc ?? null;
     if (guc === null && secenek.guc === undefined && r() < this.gucSansi) guc = gucSec(this.glifler.guc, r());
     const k = this.kademe(1);
+    const aile = guc ? 0 : this.aileSec();
     this.fizik.paraEkle(bx, this.ayar.birakma.yukseklik, z, {
+      aile,
       donus: { x: ax / n, y: 0, z: az / n, w: 2 / n },
       hiz: { x: 0, y: -1, z: 0 },
       acisalHiz: { x: (r() - 0.5) * 6, y: (r() - 0.5) * 4, z: (r() - 0.5) * 6 },
@@ -104,6 +110,7 @@ export class MakineOyunu {
       birlesebilir: guc === null,
     });
     if (!secenek.olayYok) this.olaylar.birakildi(bx, guc);
+    if (!guc) this.olaylar.paraOlustu?.(aile, 1);
     return true;
   }
 
@@ -185,6 +192,7 @@ export class MakineOyunu {
         if (para.guc === null && para.kademe < this.glifler.kademeler.length) {
           const k = this.kademe(para.kademe + 1);
           this.fizik.paraYenidenKur(para, { kademe: para.kademe + 1, olcek: k.olcek, deger: k.deger });
+          this.olaylar.paraOlustu?.(para.aile, para.kademe + 1);
           uretilen = 1;
         }
       } else {
@@ -195,6 +203,7 @@ export class MakineOyunu {
           const kademe = para.guc ? 1 : para.kademe;
           const k = this.kademe(kademe);
           this.fizik.paraEkle(kx2, kapi.y - 0.2, pos.z, {
+            aile: para.aile,
             kademe,
             olcek: k.olcek,
             deger: k.deger,
@@ -224,7 +233,7 @@ export class MakineOyunu {
       if (pos.y > 2.6 || pos.y < it.yukseklik - 0.05 || pos.z > rafOnZ + 0.1) continue;
       const v = p.govde.linvel();
       if (v.x * v.x + v.y * v.y + v.z * v.z > hizSiniri2) continue;
-      adaylar.push({ id: p.id, x: pos.x, y: pos.y, z: pos.z, r: this.ayar.para.yaricap * p.olcek, anahtar: `${p.aile}:${p.kademe}` });
+      adaylar.push({ id: p.id, x: pos.x, y: pos.y, z: pos.z, r: this.ayar.para.yaricap * p.olcek, anahtar: birlesmeAnahtari(p.kademe) });
     }
     if (adaylar.length < 3) return;
     for (const uclu of birlesmeUcluleri(adaylar, this.birlesmeTemasPayi, 2)) {
@@ -241,7 +250,7 @@ export class MakineOyunu {
       }
       const yeniKademe = paralar[0].kademe + 1;
       const k = this.kademe(yeniKademe);
-      const aile = paralar[0].aile;
+      const aile = baskinAile(paralar);
       for (const p of paralar) this.fizik.paraKaldir(p);
       const yeni = this.fizik.paraEkle(x, y + 0.35, z, {
         aile,
@@ -255,6 +264,7 @@ export class MakineOyunu {
       yeni.oncekiY = y + 0.35;
       this.birlesmeSayisi++;
       this.olaylar.birlesti?.(yeniKademe, x, y + 0.35, z);
+      this.olaylar.paraOlustu?.(aile, yeniKademe);
     }
   }
 

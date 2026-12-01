@@ -1,5 +1,6 @@
-// Ajan 13 — Birleşme: aynı aile ve kademeden üç para birbirine değerse tek bir üst kademe paraya dönüşür.
-// Saf fonksiyon: yalnızca konum listesi alır, hangi üçlülerin birleşeceğini söyler.
+// Ajan 13 — Birleşme: aynı kademeden üç para birbirine değerse tek bir üst kademe paraya dönüşür.
+// Ajan 07 (tur 4): aile fark etmez (anahtar yalnızca kademe) — aileler karışınca birleşme tıkanmasın; yeni paranın
+// ailesi `baskinAile` ile seçilir. Saf fonksiyonlar: konum listesi alır, hangi üçlülerin birleşeceğini söyler.
 
 export interface BirlesmeAdayi {
   id: number;
@@ -8,7 +9,7 @@ export interface BirlesmeAdayi {
   z: number;
   /** Paranın yarıçapı (kademe ölçeği dahil). */
   r: number;
-  /** Aynı anahtarlı paralar birleşebilir (ör. "aile:kademe"). */
+  /** Aynı anahtarlı paralar birleşebilir (`birlesmeAnahtari`: yalnızca kademe). */
   anahtar: string;
 }
 
@@ -66,4 +67,27 @@ export function birlesmeUcluleri(adaylar: BirlesmeAdayi[], pay: number, sinir = 
     if (sonuc.length >= sinir) break;
   }
   return sonuc;
+}
+
+/** Birleşme anahtarı: aynı kademe yeter, aile fark etmez. */
+export function birlesmeAnahtari(kademe: number): string {
+  return String(kademe);
+}
+
+/**
+ * Birleşen üç paranın sonucunun ailesi: çoğunluğun (en az ikisinin) ailesi; üçü de farklıysa en yeni paranın
+ * (en büyük id) ailesi. Kural ailelere göre simetrik: açık aileler eşit payla bırakılınca her ailenin her kademedeki
+ * beklenen payı eşit kalır (ne "en düşük aile" ne "en yüksek aile" üst kademeleri tekeline alır).
+ */
+export function baskinAile(paralar: readonly { id: number; aile: number }[]): number {
+  if (!paralar.length) return 0;
+  const sayac = new Map<number, number>();
+  for (const p of paralar) sayac.set(p.aile, (sayac.get(p.aile) ?? 0) + 1);
+  let enAile = -1;
+  let enSayi = 0;
+  for (const [aile, n] of sayac) if (n > enSayi) [enAile, enSayi] = [aile, n];
+  if (enSayi >= 2) return enAile;
+  let yeni = paralar[0];
+  for (const p of paralar) if (p.id > yeni.id) yeni = p;
+  return yeni.aile;
 }

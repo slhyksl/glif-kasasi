@@ -17,6 +17,7 @@ import { Ses } from './ses/ses';
 import { Hud } from './arayuz/hud';
 import { Magaza, type KartBilgisi } from './arayuz/magaza';
 import { GorevPaneli, type GorevSekmesi } from './arayuz/gorevPaneli';
+import { ALBUM } from './album/album';
 import { KareOlcer } from './performans/olcum';
 import { KayitDeposu } from './kayit/kayit';
 import { YUKSELTME_SIRASI, etkileriHesapla, type Etkiler } from './ilerleme/yukseltme';
@@ -184,6 +185,21 @@ async function basla(): Promise<void> {
       hud.bildirim(idler.length === 1 ? t('gorev.basarimAcildi', { ad: t(`basarim.${idler[0]}.ad`) }) : t('gorev.basarimCok', { n: idler.length }));
       ses.kapi(3);
     },
+    // Ajan 07 — Glif Albümü: yeni yuva, satır/aile tamamlama; tek seferlik ipuçları (yükseltici kapı, toz)
+    glifKesfedildi(s) {
+      const ad = t(`aile.${s.aile}`);
+      const kt = ALBUM.kesifTozu[s.kademe - 1] ?? 0;
+      hud.bildirim(t(kt > 0 ? 'album.yeniGlifToz' : 'album.yeniGlif', { ad, k: s.kademe, t: kt }));
+      if (s.satir !== null) hud.bildirim(t('album.satirTamam', { k: s.satir, t: ALBUM.satir.toz[s.satir - 1] ?? 0, p: sayiBicimle(s.para, sayiBicimi()) }));
+      if (s.sutun !== null) {
+        hud.bildirim(t('album.sutunTamam', { ad, y: Math.round(ALBUM.sutun.degerBonusu * 100) }));
+        hud.afis(t('album.tamamAile'), GLIFLER.aileler[s.aile]?.metal ?? makine.tema.neon);
+      }
+      if (s.kademe >= 2 || s.satir !== null || s.sutun !== null) ses.kapi(2);
+    },
+    ipucu(tur) {
+      hud.bildirim(t(`ipucu.${tur}`));
+    },
   });
 
   const kapiSayisi = (sv: number) => makine.kapilar.filter((k) => k.gerekenSeviye <= sv).length;
@@ -259,6 +275,19 @@ async function basla(): Promise<void> {
     },
     alinamadi() {
       ses.red();
+    },
+    album: () => oturum.albumVerisi(),
+    muhurAc: (aile) => oturum.muhurAc(aile),
+    cilala: (aile, kademe) => oturum.cilala(aile, kademe),
+    albumIslemi(tur, aile) {
+      ses.satinAlma();
+      titret(15);
+      if (tur === 'muhur') {
+        const ad = t(`aile.${aile}`);
+        hud.afis(t('album.muhurAfis', { ad }), GLIFLER.aileler[aile]?.metal ?? makine.tema.neon, true);
+        hud.bildirim(t('album.muhurAcildi', { ad, n: oturum.albumVerisi().aileler[aile]?.birde ?? 2 }));
+      }
+      kaydet();
     },
   });
 
@@ -363,11 +392,15 @@ async function basla(): Promise<void> {
       gorevAc: (sekme?: GorevSekmesi) => gorevPaneli?.ac(sekme),
       gorev: () => oturum.gorev.kayitKopya(),
       guc: (tur: GucTuru) => oturum.oyun.birak(0, { guc: tur }),
-      /** Test: belirli kademeden bir parayı (x, z) noktasına yukarıdan bırakır. */
-      paraEkle: (kademe: number, x = 0, z = -1) => {
+      /** Test: belirli kademe (ve aileden) bir parayı (x, z) noktasına yukarıdan bırakır; albümde keşfedilir. */
+      paraEkle: (kademe: number, x = 0, z = -1, aile = 0) => {
         const k = oturum.oyun.kademe(kademe);
-        oturum.fizik.paraEkle(x, 2.2, z, { kademe, olcek: k.olcek, deger: k.deger, birlesebilir: false });
+        oturum.fizik.paraEkle(x, 2.2, z, { aile, kademe, olcek: k.olcek, deger: k.deger, birlesebilir: false });
+        oturum.kesfet(aile, kademe);
       },
+      muhurAc: (aile: number) => oturum.muhurAc(aile),
+      cilala: (aile: number, kademe: number) => oturum.cilala(aile, kademe),
+      album: () => oturum.album.kayit(),
     };
   }
 
@@ -375,6 +408,7 @@ async function basla(): Promise<void> {
   let son = performance.now();
   let birikim = 0;
   let rozetSayaci = 0;
+  const muhurBildirildi = new Set<number>();
   const adim = ayar.fizikAdimi;
   const kare = (simdi: number) => {
     const gercekDt = Math.min(0.1, (simdi - son) / 1000);
@@ -437,6 +471,12 @@ async function basla(): Promise<void> {
       const saat = Date.now();
       if (oturum.gunKontrol(saat)) hud.bildirim(t('gorev.devir'));
       hud.gorevRozet(oturum.alinabilirSayisi(saat));
+      // Albüm: sıradaki aile mührü açılabilir olunca oturum başına bir kez haber ver
+      const muhur = oturum.album.siradakiMuhur();
+      if (muhur !== null && !muhurBildirildi.has(muhur) && oturum.albumHazirSayisi() > 0) {
+        muhurBildirildi.add(muhur);
+        hud.bildirim(t('album.muhurHazir', { ad: t(`aile.${muhur}`) }));
+      }
       gorevPaneli?.yenile();
     }
     hud.guncelle(gercekDt);

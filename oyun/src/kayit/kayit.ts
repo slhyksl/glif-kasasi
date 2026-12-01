@@ -2,12 +2,14 @@
 // Kural: hiçbir güncelleme ilerlemeyi silmez. Her şema değişikliği bir geçiş + test kaydı ile gelir.
 import type { GucTuru, YukseltmeId } from '../veri';
 import { gorevKaydiTemizle, type GorevKaydi } from '../gorev/durum';
+import { albumGoc, albumKaydiTemizle, type AlbumKaydi } from '../album/album';
 
 /**
  * Sürüm 2 (Ajan 14, 2026-11-30): giriş takvimi, günlük görevler ve başarımlar (`gorev`).
  * Sürüm 3 (Ajan 15, 2026-12-01): tahtadaki paralar ve itici fazı (`tahta`) — yenileme sömürüsü (B05) kapandı.
+ * Sürüm 4 (Ajan 07, 2026-12-01): Glif Albümü (`album`: keşifler, açık aileler, cilalar, tek seferlik ipuçları).
  */
-export const KAYIT_SURUMU = 3;
+export const KAYIT_SURUMU = 4;
 
 /** Tahtadaki bir para: [x, y, z, qx, qy, qz, qw, kademe, aile, deger, guc ('' = yok), birlesebilir (1/0)]. */
 export type TahtaPara = [number, number, number, number, number, number, number, number, number, number, string, number];
@@ -33,6 +35,8 @@ export interface Kayit {
   gorev: GorevKaydi;
   /** Tahtadaki paralar (sürüm 3). null: eski kayıt — açılışta başlangıç yığını kurulur. */
   tahta: TahtaKaydi | null;
+  /** Glif Albümü (sürüm 4). */
+  album: AlbumKaydi;
 }
 
 const YUKSELTME_IDLERI: YukseltmeId[] = ['deger', 'kapasite', 'dolum', 'kapi', 'itici', 'guc', 'otomatik', 'ogutucu'];
@@ -105,23 +109,38 @@ export function kayitGecir(ham: unknown): Kayit | null {
   if (k.surum === 1) k = { ...k, surum: 2, gorev: undefined };
   // Sürüm 2 → 3: tahta yok; açılışta bir kez başlangıç yığını kurulur, sonraki kayıtta tahta yazılır.
   if (k.surum === 2) k = { ...k, surum: 3, tahta: null };
-  if (k.surum !== 3) return null; // gelecekteki bir sürüm: dokunma
+  // Sürüm 3 → 4: albüm, eski ilerlemeden türetilir (albumGoc: 0. ailenin rekor kademeye kadarki yuvaları keşfedilmiş)
+  if (k.surum === 3) k = { ...k, surum: 4, album: null };
+  if (k.surum !== 4) return null; // gelecekteki bir sürüm: dokunma
   const seviyeler: Partial<Record<YukseltmeId, number>> = {};
   const hs = (k.seviyeler && typeof k.seviyeler === 'object' ? k.seviyeler : {}) as Record<string, unknown>;
   for (const id of YUKSELTME_IDLERI) seviyeler[id] = Math.floor(sayi(hs[id], 0, 200));
   const ayar = (k.ayarlar && typeof k.ayarlar === 'object' ? k.ayarlar : {}) as Record<string, unknown>;
+  const gorev = gorevKaydiTemizle(k.gorev);
+  const tahta = tahtaTemizle(k.tahta);
+  const toz = sayi(k.toz);
+  const album =
+    k.album && typeof k.album === 'object'
+      ? albumKaydiTemizle(k.album)
+      : albumGoc({
+          enYuksekKademe: gorev.ist.enYuksekKademe,
+          tahtaKademeleri: [...new Set((tahta?.paralar ?? []).filter((p) => p[8] === 0 && p[10] === '').map((p) => p[7]))],
+          oynadi: sayi(k.toplam) > 0 || sayi(k.dokulen) > 0 || gorev.ist.birakilan > 0,
+          tozVar: toz > 0 || gorev.ist.tozToplam > 0,
+        });
   return {
-    surum: 3,
+    surum: 4,
     bakiye: sayi(k.bakiye),
     toplam: Math.max(sayi(k.toplam), sayi(k.bakiye)),
-    toz: sayi(k.toz),
+    toz,
     dokulen: Math.floor(sayi(k.dokulen)),
     stok: Math.floor(sayi(k.stok, 0, 10000)),
     seviyeler,
     zaman: sayi(k.zaman),
     ayarlar: { sesKapali: ayar.sesKapali === true },
-    gorev: gorevKaydiTemizle(k.gorev),
-    tahta: tahtaTemizle(k.tahta),
+    gorev,
+    tahta,
+    album,
   };
 }
 

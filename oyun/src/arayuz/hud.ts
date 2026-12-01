@@ -106,6 +106,10 @@ export class Hud {
   private readonly gorevRozetEl: HTMLSpanElement;
   private readonly bildirimEl: HTMLDivElement;
   private bildirimSure = 0;
+  /** Ajan 07: üst üste gelen bildirimler sıraya girer (ör. "Yeni glif!" + ipucu); en çok 4, aynısı eklenmez. */
+  private readonly bildirimKuyrugu: string[] = [];
+  private bildirimGecen = 0;
+  private bildirimEnAz = 1.6;
   private modalKapaninca: (() => void) | null = null;
   private readonly afisEl: HTMLDivElement;
   private readonly ustYigin: HTMLDivElement;
@@ -324,9 +328,20 @@ export class Hud {
 
   /** Üstte kısa, sakin bilgi şeridi (görev tamamlandı, başarım açıldı). */
   bildirim(metin: string): void {
+    if (this.bildirimSure > 0) {
+      if (this.bildirimEl.textContent === metin || this.bildirimKuyrugu.includes(metin)) return;
+      if (this.bildirimKuyrugu.length >= 4) this.bildirimKuyrugu.shift();
+      this.bildirimKuyrugu.push(metin);
+      // Sırada bekleyen varsa görünen okunacak kadar (1,6 sn; uzun metinde daha çok) kalır, sonra yerini verir
+      this.bildirimSure = Math.min(this.bildirimSure, Math.max(0.3, this.bildirimEnAz - this.bildirimGecen));
+      return;
+    }
     metinYaz(this.bildirimEl, metin);
     this.goster(this.bildirimEl, true);
+    this.bildirimGecen = 0;
+    this.bildirimEnAz = Math.max(1.6, metin.length * 0.04);
     this.bildirimSure = Math.max(2.6, metin.length * 0.06);
+    if (this.bildirimKuyrugu.length) this.bildirimSure = Math.min(this.bildirimSure, this.bildirimEnAz);
   }
 
   get modalAcik(): boolean {
@@ -494,7 +509,12 @@ export class Hud {
     }
     if (this.bildirimSure > 0) {
       this.bildirimSure -= dt;
-      if (this.bildirimSure <= 0) this.goster(this.bildirimEl, false);
+      this.bildirimGecen += dt;
+      if (this.bildirimSure <= 0) {
+        const sonraki = this.bildirimKuyrugu.shift();
+        if (sonraki !== undefined) this.bildirim(sonraki);
+        else this.goster(this.bildirimEl, false);
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-// Ajan 14 (Ajan 16 mağaza stilini izler) — Görevler paneli: Günlük (giriş takvimi) / Görevler / Başarımlar sekmeleri.
+// Ajan 14 (Ajan 16 mağaza stilini izler) — Görevler paneli: Günlük (giriş takvimi) / Görevler / Başarımlar / Albüm (07) sekmeleri.
 // Alt çekmece; arka plana ya da × düğmesine dokununca kapanır. Sayaç ya da "son şans" baskısı yoktur.
 // DOM yalnızca yapı değişince yeniden kurulur; ilerleme her yenilemede yerinde güncellenir (dokunuşlar kaybolmaz).
 import { t, sayiBicimi } from '../dil/dil';
@@ -6,9 +6,11 @@ import { sayiBicimle } from '../ilerleme/bicim';
 import type { Odul } from '../gorev/veri';
 import type { BasarimSatiri, GorevSatiri, PanelVerisi } from '../gorev/gorunum';
 import { diyalogYap, metinYaz, ozellikYaz, stilYaz, type Diyalog } from './dom';
+import type { AlbumPanelVerisi } from '../album/album';
+import { AlbumGorunumu } from '../album/albumGorunum';
 
-export type GorevSekmesi = 'giris' | 'gorev' | 'basarim';
-const SEKMELER: GorevSekmesi[] = ['giris', 'gorev', 'basarim'];
+export type GorevSekmesi = 'giris' | 'gorev' | 'basarim' | 'album';
+const SEKMELER: GorevSekmesi[] = ['giris', 'gorev', 'basarim', 'album'];
 
 export interface GorevPaneliEylemleri {
   bilgi(): PanelVerisi & { bakiye: number; toz: number };
@@ -19,6 +21,12 @@ export interface GorevPaneliEylemleri {
   odulAlindi(o: Odul, x: number, y: number, tur: GorevSekmesi, gun?: number): void;
   /** Alınamadı (ör. saat geri alınmış). */
   alinamadi(): void;
+  /** Glif Albümü (Ajan 07). */
+  album(): AlbumPanelVerisi;
+  muhurAc(aile: number): boolean;
+  cilala(aile: number, kademe: number): boolean;
+  /** Mühür açıldı / yuva cilalandı: (x, y) düğmenin ekran konumu. */
+  albumIslemi(tur: 'muhur' | 'cila', aile: number, kademe: number, x: number, y: number): void;
 }
 
 /** Hedef sayılarını tam yazar (1.000.000); çok büyükse kısaltır. */
@@ -55,6 +63,8 @@ export class GorevPaneli {
   private yapi = '';
   private guncelleyiciler: ((v: PanelVerisi) => void)[] = [];
   private readonly diyalog: Diyalog;
+  private readonly albumGorunum: AlbumGorunumu;
+  private albumGuncelle: ((v: AlbumPanelVerisi) => void) | null = null;
 
   constructor(
     ust: HTMLElement,
@@ -90,6 +100,15 @@ export class GorevPaneli {
       sekmeler.appendChild(d);
       this.sekmeEl.set(s, { dugme: d, rozet });
     }
+    this.albumGorunum = new AlbumGorunumu({
+      muhurAc: (a) => this.e.muhurAc(a),
+      cilala: (a, k) => this.e.cilala(a, k),
+      basarili: (tur, a, k, x, y) => {
+        this.e.albumIslemi(tur, a, k, x, y);
+        this.yenile();
+      },
+      basarisiz: () => this.e.alinamadi(),
+    });
     this.icerik = el('div', 'gorev-icerik');
     this.icerik.setAttribute('role', 'tabpanel');
     kutu.append(bas, sekmeler, this.icerik);
@@ -132,7 +151,8 @@ export class GorevPaneli {
     const b = sayiBicimi();
     metinYaz(this.bakiyeEl, `● ${sayiBicimle(v.bakiye, b)}`);
     metinYaz(this.tozEl, `◆ ${sayiBicimle(v.toz, b)}`);
-    const sayi: Record<GorevSekmesi, number> = { giris: v.sayilar.giris, gorev: v.sayilar.gorev, basarim: v.sayilar.basarim };
+    const av = this.e.album();
+    const sayi: Record<GorevSekmesi, number> = { giris: v.sayilar.giris, gorev: v.sayilar.gorev, basarim: v.sayilar.basarim, album: av.hazir };
     for (const [s, { dugme, rozet }] of this.sekmeEl) {
       const secili = s === this.sekme;
       dugme.classList.toggle('secili', secili);
@@ -144,16 +164,20 @@ export class GorevPaneli {
     if (zorla || yapi !== this.yapi) {
       this.yapi = yapi;
       this.guncelleyiciler = [];
+      this.albumGuncelle = null;
       this.icerik.textContent = '';
       if (this.sekme === 'giris') this.girisKur(v);
       else if (this.sekme === 'gorev') this.gorevlerKur(v);
+      else if (this.sekme === 'album') this.albumGuncelle = this.albumGorunum.kur(this.icerik, av);
       else this.basarimlarKur(v);
     }
     for (const f of this.guncelleyiciler) f(v);
+    this.albumGuncelle?.(av);
   }
 
   /** Yalnızca DOM yapısını değiştiren durumlar (sayılar yerinde güncellenir). */
   private yapiAnahtari(v: PanelVerisi): string {
+    if (this.sekme === 'album') return 'album'; // albüm yerinde güncellenir
     if (this.sekme === 'giris') {
       const d = v.giris.durum;
       return `g|${d.alinabilir}|${d.saatGeri}|${d.bugunAlindi}|${d.gun}|${d.alinmisGun}|${v.giris.hucreler.length}`;

@@ -158,11 +158,13 @@ html, body { margin: 0; height: 100%; background: var(--zemin); color: var(--yaz
 .gorev-kutu { display: flex; flex-direction: column; overflow: hidden; border-color: rgba(61, 245, 255, 0.5); }
 .gorev-kutu .magaza-ust h2 { color: #bff8ff; }
 .gorev-sekmeler { display: flex; gap: 6px; margin-bottom: 10px; flex: none; }
+/* Ajan 07 (tur 4): dört sekme (Albüm) 360 px'e sığsın — yazı 13 px, rozet köşede (yazıyı daraltmaz) */
 .gorev-sekme { flex: 1 1 auto; min-width: 0; min-height: 44px; position: relative; border-radius: 12px; border: 1px solid #222a4a; background: #11152a; color: #aab1d8;
-  font: 700 14px system-ui, sans-serif; cursor: pointer; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  font: 700 13px system-ui, sans-serif; cursor: pointer; padding: 0 5px; white-space: nowrap; }
+.gorev-sekme > span:first-child { display: block; overflow: hidden; text-overflow: ellipsis; }
 .gorev-sekme.secili { border-color: rgba(61, 245, 255, 0.7); background: #0c2129; color: #e9fdff; }
-.sekme-rozet { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 5px; padding: 0 4px; border-radius: 9px;
-  background: #ff4d6d; color: #fff; font-size: 12px; vertical-align: 1px; }
+.sekme-rozet { position: absolute; top: -7px; right: -4px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: #ff4d6d; color: #fff; font-size: 12px; }
 .sekme-rozet[hidden] { display: none; }
 .gorev-icerik { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 

@@ -3,13 +3,19 @@
   "ad": "Glif ve Koleksiyon Tasarımcısı",
   "oda": "tasarim",
   "dosya": ".claude/agents/a07-glif-koleksiyon-tasarimcisi.md",
-  "durum": "calisiyor",
-  "is": {
-    "id": "T4-07",
-    "baslik": "Glif Albümü (60 yuva), aile açılımı, toz harcama yeri"
-  },
-  "sonGuncelleme": "2026-12-01T10:08:15+03:00",
+  "durum": "bekliyor",
+  "is": null,
+  "sonGuncelleme": "2026-12-01T10:29:46+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T10:29:46+03:00",
+      "is": {
+        "id": "T4-07",
+        "baslik": "Glif Albümü (60 yuva), aile açılımı, toz harcama yeri"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Glif Albümü: 60 yuva, aile açılımı, ödüller, cila; kayıt v4; 154 test"
+    },
     {
       "zaman": "2026-11-30T18:55:00+03:00",
       "is": {

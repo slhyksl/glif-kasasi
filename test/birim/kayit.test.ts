@@ -37,15 +37,19 @@ describe('kayıt geçişi', () => {
       ayarlar: { sesKapali: true },
     };
     const k = kayitGecir(JSON.parse(JSON.stringify(v1)));
-    expect(KAYIT_SURUMU).toBe(3);
+    expect(KAYIT_SURUMU).toBe(4);
     expect(k).not.toBeNull();
-    const { gorev, surum, tahta, ...geri } = k!;
+    const { gorev, surum, tahta, album, ...geri } = k!;
     const { surum: eskiSurum, ...eski } = v1;
     expect(eskiSurum).toBe(1);
-    expect(surum).toBe(3);
+    expect(surum).toBe(4);
     expect(geri).toEqual(eski);
     expect(gorev).toEqual(bosGorevKaydi());
     expect(tahta).toBeNull();
+    // Oynamış (kazancı olan) eski oyuncu: 0. ailenin 1. kademesi keşfedilmiş, toz bildirimi görülmüş sayılır
+    expect(album.kesif[0]).toBe(1);
+    expect(album.acik).toBe(1);
+    expect(album.ipucu).toEqual(['toz']);
   });
   it('sürüm 2 kaydı (görevlerle) aynen geri okunur; bozuk görev alanı ilerlemeyi bozmaz', () => {
     const v1 = kayitGecir({ surum: 1, bakiye: 50, toplam: 60, toz: 2, dokulen: 9, stok: 10, seviyeler: {}, zaman: 5, ayarlar: {} })!;

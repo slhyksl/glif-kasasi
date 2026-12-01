@@ -1,0 +1,34 @@
+/* Ajan 07 (tur 4) — Glif Albümü sekmesi. 360 px'te: 30 px kademe sütunu + 6 × ≥44 px yuva; dokunma hedefleri ≥ 44 px. */
+.album-izgara { display: grid; grid-template-columns: 30px repeat(6, minmax(44px, 1fr)); gap: 4px; }
+.album-kose { min-height: 1px; }
+.album-aile { min-height: 44px; min-width: 0; padding: 4px 2px; border-radius: 10px; border: 1px solid #222a4a; background: #11152a; color: #cfd5f5;
+  font: 700 11px system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; overflow: hidden; }
+.album-ad { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.album-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--aile); flex: none; }
+.album-aile.kilitli { color: #6f789f; }
+.album-aile.kilitli .album-nokta { background: transparent; box-shadow: inset 0 0 0 2px var(--aile); }
+.album-aile.hazir { border-color: rgba(61, 245, 255, 0.75); color: #e9fdff; animation: nabizMavi 1.6s ease-in-out infinite; }
+.album-aile.tamam { border-color: #ffcf5a; color: #fff1b8; }
+.album-aile.secili { outline: 2px solid var(--neon); outline-offset: 1px; }
+.album-satir-ad { display: grid; place-items: center; font: 700 11px system-ui, sans-serif; color: #8b93c0; font-variant-numeric: tabular-nums; }
+.album-satir-ad.tamam { color: #ffcf5a; }
+.album-yuva { position: relative; min-width: 0; min-height: 44px; padding: 0; border-radius: 10px; border: 1px solid #1a2040; background: #0d1124;
+  display: grid; place-items: center; cursor: pointer; }
+.album-yuva img { width: 34px; height: 34px; display: block; border-radius: 50%; pointer-events: none; }
+.album-yuva img:not([src]) { visibility: hidden; }
+.album-yuva.kilitli { background: repeating-linear-gradient(135deg, #0b0e1c 0 5px, #0e1226 5px 10px); border-color: #151a33; }
+.album-yuva.kilitli img { opacity: 0.35; }
+.album-yuva.var { border-color: color-mix(in srgb, var(--aile) 50%, #1a2040); background: #111735; }
+.album-yuva.var img, .album-yuva.cilali img { box-shadow: 0 0 0 2px var(--aile); }
+.album-yuva.cilali { border-color: #ffcf5a; background: radial-gradient(circle at 50% 50%, #2b2614 0%, #111735 72%); }
+.album-yuva.cilali::after { content: '✦'; position: absolute; top: 1px; right: 4px; font-size: 10px; line-height: 1; color: #ffcf5a; }
+.album-yuva.secili { outline: 2px solid var(--neon); outline-offset: 1px; }
+.album-yuva:focus-visible, .album-aile:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.album-ayrinti { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 8px; padding: 10px;
+  border-radius: 12px; border: 1px solid #222a4a; background: #0b0e1c; box-shadow: 0 -10px 14px #0b0e1c; }
+.album-ayrinti-yazi { min-width: 0; }
+.album-ayrinti strong { display: block; margin-bottom: 2px; font-size: 14px; color: #e9ecff; }
+.album-ayrinti strong[hidden] { display: none; }
+.album-ayrinti span { display: block; font-size: 12px; line-height: 1.35; color: #cfd5f5; overflow-wrap: anywhere; white-space: pre-line; }
+.album-eylem[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .album-aile.hazir { animation: none; } }

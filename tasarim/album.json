@@ -1,0 +1,12 @@
+{
+  "_aciklama": "Ajan 07 (tur 4) — Glif Albümü: 6 aile × 10 kademe = 60 yuva. Bir aile-kademe parası ilk kez oluşunca (bırakma, kapı yükseltmesi, birleşme) yuva keşfedilir. Aile açılma eşikleri ve mühür bedelleri tasarim/glifler.json → aileler[].acilma içinde. Rastgelelik yok: her ödül ve bedel önceden yazılı.",
+  "_gerekce": {
+    "esikler": "Bot ölçümü (tasarim/gorevler.json _olcum): yükseltmesiz ~60 kazanç/dk, ~7 toz/dk; ilk yükseltmelerle kazanç 2-3 katına çıkar. 1. aile 1.500 kazanç + 25 toz (~15-25 dk), 2. aile 6.000 + 80 toz (~45-60 dk) → ilk saatte 1-2 aile. 3. aile 30.000 + 250 toz (~2 sa), 4. aile 150.000 + 700 toz (~4 sa; 'kazanc2' başarımı 100.000'de), 5. aile 750.000 + 2.000 toz (~7-8 sa). Eşikler toplam (ömür boyu) kazanca bakar: harcama geri götürmez. Toz bedeli, oyuncuyu yükseltme ile mühür arasında seçime sokar (toz için yeni, görünür harcama yeri).",
+    "karisim": "Açık aileler bırakılan paralara ağırlıklı sırayla (rastgele değil) eşit payla karışır. Birleşme ailesi simetrik olduğu için (çoğunluk; üçü farklıysa en yeni para) her ailenin her kademedeki beklenen payı eşit kalır: hiçbir ailenin üst kademeleri erişilmez olmaz.",
+    "odul": "Kademe satırı (aynı kademe, 6 aile) tamamlanınca ◆ + para (kademe değeri × paraKatsayisi, Para Değeri çarpanıyla); aile sütunu (10 kademe) tamamlanınca kalıcı +%10 para değeri + ◆ 200. Cila: keşfedilmiş yuva başına kalıcı +%1 para değeri, bedel tozTaban × tozCarpan^(kademe-1) (8, 13, 20 … 550 ◆; 60 yuva ≈ 8.700 ◆) — biriken toz için uzun süreli, görünür harcama yeri. Albüm bonusu tüm paralara uygulanır (oyuncuya tek sayı: 'Değer bonusu +%N')."
+  },
+  "kesifTozu": [0, 1, 2, 3, 5, 7, 10, 14, 19, 25],
+  "satir": { "toz": [10, 15, 20, 30, 40, 55, 75, 100, 130, 170], "paraKatsayisi": 25 },
+  "sutun": { "toz": 200, "degerBonusu": 0.1 },
+  "cila": { "tozTaban": 8, "tozCarpan": 1.6, "degerBonusu": 0.01 }
+}

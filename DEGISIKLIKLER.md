@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.4.0 — 2026-12-01
+- Glif Albümü (Görevler panelinde Albüm sekmesi): 6 aile × 10 kademe, 60 yuva; ilk kez oluşan her para albüme girer.
+- Yeni aileler toplam kazanç ve tozla sırayla açılır, bırakılan paralara karışır; aile ve satır tamamlama ödülleri, tozla cila.
+- Yükseltici kapı ve toz ilk karşılaşmada kısaca anlatılıyor.
+
 ## 0.3.2 — 2026-12-01
 - Kamera her ekran oranına göre çerçeveleniyor: kasa ağzı alt şeridin üstünde, kapılar üst panelin altında; telefonda paralar ~%9 daha büyük; tablette fazla parlama giderildi.
 - Dokunulan yer ile paranın düştüğü yer daha iyi eşleşiyor.
