@@ -14,15 +14,34 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  Raycaster,
-  Plane,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { MakineTanim } from '../veri';
+import { CEKIRDEK, type MakineTanim } from '../veri';
+import { cerceveCoz, dokunmaDunyaX, guvenliAlanHesapla, makineNoktalari, makineOlculeri, panoKuculmeSec, type EkranPayi, type KameraCozumu, type Nokta3 } from './kamera';
+
+/** HUD ölçülemezse kullanılacak sabit paylar (CSS pikseli): üstte kasa paneli, altta stok/Yükselt şeridi. */
+const VARSAYILAN_PAY: EkranPayi = { ust: 64, alt: 72, yan: 4 };
+/** HUD ile makine arasında bırakılan boşluk (piksel). */
+const HUD_BOSLUK = 8;
+
+/** Üst HUD'un (kasa paneli, toz, ses) alt kenarını ve alt şeridin üst kenarını DOM'dan ölçer; yoksa sabit pay. */
+function hudPayiOlc(yukseklik: number): EkranPayi {
+  const pay = { ...VARSAYILAN_PAY };
+  if (typeof document === 'undefined') return pay;
+  let ustAlt = 0;
+  for (const secici of ['.kasa-panel', '.toz-pill', '.ses-dugme']) {
+    const r = document.querySelector(secici)?.getBoundingClientRect();
+    if (r && r.height > 0) ustAlt = Math.max(ustAlt, r.bottom);
+  }
+  if (ustAlt > 0) pay.ust = ustAlt + HUD_BOSLUK;
+  const alt = document.querySelector('.alt-serit')?.getBoundingClientRect();
+  if (alt && alt.height > 0) pay.alt = yukseklik - alt.top + HUD_BOSLUK;
+  return pay;
+}
 
 export interface SahneSecenek {
   dusukGuc: boolean;
@@ -36,9 +55,11 @@ export class Sahne {
   private readonly bloom: UnrealBloomPass | null;
   private readonly bakis = new Vector3();
   private readonly kameraTaban = new Vector3();
-  private readonly isinci = new Raycaster();
-  private readonly ndc = new Vector2();
-  private readonly kesisim = new Vector3();
+  private readonly zorunlu: Nokta3[];
+  private readonly istege: Nokta3[];
+  private readonly istegeTabanY: number;
+  private cozum: KameraCozumu | null = null;
+  private olcu = { genislik: 1, yukseklik: 1, pay: VARSAYILAN_PAY, sabitPay: false };
 
   constructor(
     readonly tuval: HTMLCanvasElement,
@@ -59,6 +80,11 @@ export class Sahne {
     this.sahne.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.sahne.environmentIntensity = 0.45;
     pmrem.dispose();
+
+    const n = makineNoktalari(makineOlculeri(makine, CEKIRDEK.birakma.yukseklik, CEKIRDEK.para.yaricap));
+    this.zorunlu = n.zorunlu;
+    this.istege = n.istege;
+    this.istegeTabanY = n.tabanY;
 
     this.isiklariKur();
 
@@ -104,39 +130,64 @@ export class Sahne {
     this.sahne.add(sol, sag, kasa);
   }
 
-  /** Makine her en-boy oranında ekrana tam sığacak şekilde kamerayı yerleştirir. */
-  boyutla(genislik: number, yukseklik: number): void {
+  /**
+   * Makine her en-boy oranında ekrana sığar: bırakma çizgisi/kapılar üst HUD'un altında, kasa ağzı alt şeridin üstünde.
+   * `pay` verilmezse HUD DOM'dan ölçülür (bir kare sonra yeniden ölçülür; yazı tipi/yerleşim gecikmesine karşı).
+   */
+  boyutla(genislik: number, yukseklik: number, pay?: EkranPayi): void {
     this.renderer.setSize(genislik, yukseklik, false);
     this.composer?.setSize(genislik, yukseklik);
     this.bloom?.resolution.set(genislik / 2, yukseklik / 2);
+    this.olcu = { genislik, yukseklik, pay: pay ?? hudPayiOlc(yukseklik), sabitPay: !!pay };
+    this.kameraKur();
+    if (!pay && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (this.olcu.sabitPay || this.olcu.genislik !== genislik || this.olcu.yukseklik !== yukseklik) return;
+        const yeni = hudPayiOlc(yukseklik);
+        const eski = this.olcu.pay;
+        if (Math.abs(yeni.ust - eski.ust) > 1 || Math.abs(yeni.alt - eski.alt) > 1) {
+          this.olcu.pay = yeni;
+          this.kameraKur();
+        }
+      });
+    }
+  }
+
+  private kameraKur(): void {
+    const { genislik, yukseklik, pay } = this.olcu;
     const oran = genislik / Math.max(1, yukseklik);
+    const c = cerceveCoz({
+      oran,
+      alan: guvenliAlanHesapla(genislik, yukseklik, pay),
+      zorunlu: this.zorunlu,
+      // arka pano üstü: dikey ekranda yalnızca oyun alanını küçültmeden sığıyorsa; yatayda makineyi en çok %10 küçülterek
+      istege: { noktalar: this.istege, tabanY: this.istegeTabanY, enCokKuculme: panoKuculmeSec(oran) },
+    });
+    this.cozum = c;
     this.kamera.aspect = oran;
-    const o = this.makine.olcu;
-    // Hedef yatay görüş: makine genişliği + pay
-    const yatayYarim = o.genislik / 2 + 1.0;
-    const uzaklik = 13.5;
-    const yatayAci = 2 * Math.atan(yatayYarim / uzaklik);
-    let dikeyAci = 2 * Math.atan(Math.tan(yatayAci / 2) / oran);
-    dikeyAci = Math.min(Math.max(dikeyAci, (44 * Math.PI) / 180), (78 * Math.PI) / 180);
-    this.kamera.fov = (dikeyAci * 180) / Math.PI;
-    // Dar ekranda biraz daha yukarıdan bak ki kasa da görünsün
-    const egim = oran < 0.62 ? 0.95 : 0.82;
-    this.kameraTaban.set(0, 0.4 + uzaklik * Math.sin(egim), -1.0 + uzaklik * Math.cos(egim));
-    this.bakis.set(0, 0.4, -1.0);
+    this.kamera.fov = c.fov;
+    this.kameraTaban.set(c.konum.x, c.konum.y, c.konum.z);
+    this.bakis.set(c.konum.x + c.ileri.x * 10, c.konum.y + c.ileri.y * 10, c.konum.z + c.ileri.z * 10);
     this.kamera.position.copy(this.kameraTaban);
     this.kamera.lookAt(this.bakis);
     this.kamera.updateProjectionMatrix();
   }
 
-  /** Ekran noktasını (piksel) bırakma düzlemindeki dünya x'ine çevirir. */
+  /**
+   * Ekran noktasını (piksel) bırakma x'ine çevirir: paranın düştüğü düşey düzlemde (z = bırakma z) dokunulan noktayı
+   * bulur; böylece düşen para ekranda parmağın x'inden geçer.
+   */
   ekranXdenDunyaX(px: number, py: number): number | null {
+    if (!this.cozum) return null;
     const r = this.tuval.getBoundingClientRect();
-    this.ndc.set(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1);
-    this.isinci.setFromCamera(this.ndc, this.kamera);
-    // Bırakma noktasından geçen yatay düzlem (yükseklik ~ itici üstü)
-    const duzlem = new Plane(new Vector3(0, 1, 0), -2.0);
-    const nokta = this.isinci.ray.intersectPlane(duzlem, this.kesisim);
-    return nokta ? nokta.x : null;
+    const ndcX = ((px - r.left) / Math.max(1, r.width)) * 2 - 1;
+    const ndcY = -((py - r.top) / Math.max(1, r.height)) * 2 + 1;
+    return dokunmaDunyaX(this.cozum, ndcX, ndcY, this.makine.birakma.z, this.makine.itici.yukseklik, CEKIRDEK.birakma.yukseklik);
+  }
+
+  /** Son kamera çözümü (test kancası ve ölçüm için). */
+  kameraCozumu(): KameraCozumu | null {
+    return this.cozum;
   }
 
   ciz(sarsintiX: number, sarsintiY: number): void {

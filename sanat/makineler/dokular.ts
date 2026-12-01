@@ -702,3 +702,48 @@ export function camYansimaDokusu(): CanvasTexture {
   }
   return doku(c);
 }
+
+/**
+ * Kasa haznesinin camı: koyu-soğuk yarı saydam cam, çok ince çapraz yansımalar, arka kenarda ince açık hat
+ * ve ön kenara yakın sönük glif dizisi. Altındaki süs yığını "camın arkasındaki loş hazine" gibi okunur.
+ */
+export function hazneCamDokusu(tema: Tema): CanvasTexture {
+  const G = 512;
+  const Y = 128;
+  const [c, g] = tuval(G, Y);
+  g.clearRect(0, 0, G, Y);
+  const d = g.createLinearGradient(0, 0, 0, Y);
+  d.addColorStop(0, 'rgba(5,11,30,0.6)');
+  d.addColorStop(1, 'rgba(12,22,50,0.45)');
+  g.fillStyle = d;
+  g.fillRect(0, 0, G, Y);
+  // çapraz yansıma şeritleri
+  for (const [x, w, a] of [
+    [60, 30, 0.07],
+    [110, 8, 0.05],
+    [300, 46, 0.05],
+    [370, 10, 0.06],
+  ] as const) {
+    g.fillStyle = `rgba(170,205,255,${a})`;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x + w, 0);
+    g.lineTo(x + w - 60, Y);
+    g.lineTo(x - 60, Y);
+    g.closePath();
+    g.fill();
+  }
+  // arka kenar (oyun alanı tarafı): ince açık cam kenarı
+  g.fillStyle = 'rgba(170,215,255,0.35)';
+  g.fillRect(0, 0, G, 2);
+  g.fillStyle = 'rgba(170,215,255,0.12)';
+  g.fillRect(0, 3, G, 3);
+  // ön kenara yakın sönük glif dizisi (camın üstüne kazınmış)
+  g.strokeStyle = tema.neon;
+  g.fillStyle = tema.neon;
+  g.globalAlpha = 0.12;
+  g.lineWidth = 1.5;
+  for (let k = 0; k < 12; k++) glifCiz(g, ONAYLI_TOHUMLAR[(k * 5 + 1) % ONAYLI_TOHUMLAR.length], ((k + 0.5) / 12) * G, Y - 18, 9);
+  g.globalAlpha = 1;
+  return doku(c);
+}

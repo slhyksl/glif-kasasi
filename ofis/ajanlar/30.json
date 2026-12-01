@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a30-hata-avcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-12-01T09:09:38+03:00",
+  "sonGuncelleme": "2026-12-01T10:08:14+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T10:08:14+03:00",
+      "is": {
+        "id": "-",
+        "baslik": "0.3.1 yeniden testi: 13 bulgu düzeldi, P0/P1 yok; yeni P2'ler (Y1–Y8); albüm ve büyük an önerileri"
+      },
+      "durum": "tamamlandı",
+      "ozet": "0.3.1 yeniden testi: 13 bulgu düzeldi, P0/P1 yok; yeni P2'ler (Y1–Y8); albüm ve büyük an önerileri"
+    },
     {
       "zaman": "2026-12-01T09:09:38+03:00",
       "is": {

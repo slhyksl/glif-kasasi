@@ -5,8 +5,26 @@
   "dosya": ".claude/agents/a12-sahne-cizim-muhendisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-11-30T17:30:00+03:00",
+  "sonGuncelleme": "2026-12-01T10:18:17+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T10:18:17+03:00",
+      "is": {
+        "id": "T3-12b",
+        "baslik": "Telefonda oyun alanını büyüt"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Telefonda oyun alanı büyütüldü (para çapı 49,7→54,1 px), arka pano gerekirse kırpılıyor"
+    },
+    {
+      "zaman": "2026-12-01T10:04:13+03:00",
+      "is": {
+        "id": "-",
+        "baslik": "Kamera çerçeve çözücüsü: 7 boyutta kasa ağzı alt şeridin üstünde; 768x1024 parlaklık 0,285→0,12 (telefonda oyun alanı büyütme düzeltmesi sürüyor)"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Kamera çerçeve çözücüsü: 7 boyutta kasa ağzı alt şeridin üstünde; 768x1024 parlaklık 0,285→0,12 (telefonda oyun alanı büyütme düzeltmesi sürüyor)"
+    },
     {
       "zaman": "2026-11-30T17:30:00+03:00",
       "is": {

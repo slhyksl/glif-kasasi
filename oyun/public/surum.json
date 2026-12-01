@@ -1,8 +1,8 @@
 {
-  "surum": "0.3.1",
+  "surum": "0.3.2",
   "tarih": "2026-12-01",
   "ozet": {
-    "tr": "Mağazada satın alma düğmesi artık her basışta çalışıyor; daha az parlayan afişler, birleşik +N yazıları, anlaşılır mağaza metinleri.",
-    "en": "Shop buy buttons now work on every tap; dimmer banners, combined +N popups, clearer shop texts."
+    "tr": "Kamera her ekrana oturuyor: kasa ağzı hep görünür, telefonda paralar daha büyük. Kasa haznesi camın arkasında.",
+    "en": "Camera fits every screen: the vault mouth is always visible, coins are bigger on phones. The vault sits behind glass."
   }
 }

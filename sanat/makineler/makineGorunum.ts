@@ -21,6 +21,7 @@ import {
   baslikDokusu,
   camYansimaDokusu,
   cerceveMetalDokusu,
+  hazneCamDokusu,
   hazneDudakDokusu,
   hazneIcDokusu,
   iticiOnDokusu,
@@ -284,31 +285,58 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
   grup.add(kasaSerit);
   // tekne yan duvarı perçinleri
   for (const isaret of [-1, 1]) percinler.sira(new Vector3(isaret * (W / 2 + 0.2), dudakUst + 0.01, tArka + 0.25), new Vector3(isaret * (W / 2 + 0.2), dudakUst + 0.01, tOn - 0.2), 4, yukari, 0.9);
-  // yığın: üç kat, arkada (düşme noktasında) daha yüksek tepe
-  const y0 = tTaban + 0.065;
-  for (let k = 0; k < 26; k++) {
-    const x = -W / 2 + 0.45 + ((k + r() * 0.8) / 26) * (W - 0.9);
-    yigin.sabit(x, y0 + r() * 0.03, tArka + 0.45 + r() * (tOn - tArka - 0.9), (r() - 0.5) * 0.3, r() * 6.28, (r() - 0.5) * 0.3, 0.85, 0.7);
+  // Hazne iki bölümdür: arkada paraların düştüğü açık, karanlık ağız; önünde koyu-soğuk cam altındaki loş süs yığını.
+  // Böylece yığın oyun alanının devamı (taşan paralar) gibi değil, camın arkasındaki hazine gibi okunur.
+  const camArka = o.zeminOnZ + 0.85;
+  const camY = dudakUst - 0.07;
+  const soguk = new Color(0.38, 0.5, 0.8);
+  const y0 = tTaban + 0.045;
+  // cam altındaki yığın: küçük (0.6), alçak, çoğu tek kat
+  for (let k = 0; k < 30; k++) {
+    const x = -W / 2 + 0.4 + ((k + r() * 0.8) / 30) * (W - 0.8);
+    yigin.sabit(x, y0 + r() * 0.02, camArka + 0.2 + r() * (tOn - camArka - 0.4), (r() - 0.5) * 0.2, r() * 6.28, (r() - 0.5) * 0.2, 0.6, soguk.clone().multiplyScalar(0.85 + r() * 0.3));
   }
-  for (let k = 0; k < 17; k++) {
-    const x = -W / 2 + 0.6 + ((k + r()) / 17) * (W - 1.2);
-    yigin.sabit(x, y0 + 0.12, tArka + 0.5 + r() * 0.9, (r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5, 0.85, 0.8);
+  for (let k = 0; k < 12; k++) {
+    const x = -W / 2 + 0.7 + ((k + r()) / 12) * (W - 1.4);
+    yigin.sabit(x, y0 + 0.09, camArka + 0.25 + r() * 0.6, (r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4, 0.6, soguk);
   }
-  for (let k = 0; k < 8; k++) {
-    const x = -W / 2 + 0.9 + ((k + r()) / 8) * (W - 1.8);
-    yigin.sabit(x, y0 + 0.23, tArka + 0.6 + r() * 0.5, (r() - 0.5) * 0.3, r() * 6.28, (r() - 0.5) * 0.3, 0.85);
+  // açık ağzın dibinde birkaç para (karanlıkta)
+  for (let k = 0; k < 12; k++) {
+    const x = -W / 2 + 0.5 + ((k + r()) / 12) * (W - 1.0);
+    yigin.sabit(x, y0 + r() * 0.03, tArka + 0.3 + r() * (camArka - tArka - 0.5), (r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4, 0.6, soguk.clone().multiplyScalar(0.7));
   }
-  // ağız parıltısı (dökülmede kısa süre artar) ve büyük dökülmede yüzeyde genişleyen halka
-  const agizMalz = new MeshBasicMaterial({ map: lekeDokusu('rgba(255,207,90,1)'), transparent: true, opacity: 0.05, blending: AdditiveBlending, depthWrite: false });
-  const agiz = new Mesh(new PlaneGeometry(W + 0.4, 1.6), agizMalz);
+  // ağız: üstte koyu gölge düzlemi (düşen para dibe yaklaşırken kararır)
+  const golge = new Mesh(
+    new PlaneGeometry(W + 0.4, camArka - tArka),
+    new MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.6, depthWrite: false }),
+  );
+  golge.rotation.x = -Math.PI / 2;
+  golge.position.set(0, -1.42, (tArka + camArka) / 2);
+  grup.add(golge);
+  // cam: koyu-soğuk, yarı saydam; arka kenarında krom çerçeve (oyun alanından net ayrım)
+  const hazneCam = new Mesh(
+    new PlaneGeometry(W + 0.4, tOn - camArka),
+    new MeshBasicMaterial({ map: hazneCamDokusu(t), transparent: true, depthWrite: false }),
+  );
+  hazneCam.rotation.x = -Math.PI / 2;
+  hazneCam.position.set(0, camY, (camArka + tOn) / 2);
+  hazneCam.renderOrder = 1;
+  grup.add(hazneCam);
+  profiller.cubukX(W + 0.4, 0.065, 0, camY + 0.01, camArka);
+  for (const isaret of [-1, 1]) profiller.cubukZ(tOn - camArka, 0.04, isaret * (W / 2 + 0.12), camY + 0.01, (camArka + tOn) / 2);
+  percinler.sira(new Vector3(-W / 2 + 0.3, camY + 0.07, camArka), new Vector3(W / 2 - 0.3, camY + 0.07, camArka), 9, yukari, 0.8);
+  // ağız parıltısı (dökülmede kısa süre artar) ve büyük dökülmede cam üstünde genişleyen halka
+  const agizMalz = new MeshBasicMaterial({ map: lekeDokusu('rgba(255,207,90,1)'), transparent: true, opacity: 0.03, blending: AdditiveBlending, depthWrite: false });
+  const agiz = new Mesh(new PlaneGeometry(W + 0.4, camArka - tArka + 0.4), agizMalz);
   agiz.rotation.x = -Math.PI / 2;
-  agiz.position.set(0, tTaban + 0.4, tArka + 0.8);
+  agiz.position.set(0, -1.38, (tArka + camArka) / 2);
   grup.add(agiz);
   const dalgaMalz = new MeshBasicMaterial({ color: kasaRengi, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false });
   const dalga = new Mesh(new RingGeometry(0.9, 1.0, 64), dalgaMalz);
   dalga.rotation.x = -Math.PI / 2;
-  dalga.position.set(0, tTaban + 0.42, tOrtaZ);
+  dalga.position.set(0, camY + 0.02, (camArka + tOn) / 2);
   dalga.visible = false;
+  dalga.renderOrder = 2;
   grup.add(dalga);
   // ön tezgâh (el dayama yüzeyi) — HUD bunun üstünde okunur kalsın diye koyu
   const tezgah = new Mesh(new PlaneGeometry(W + 1.2, tezgahDerin), desenMalz(onTezgahDokusu(t), 0.45, 0.55, 0.55));
@@ -341,16 +369,16 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
       isiklar.tetikle(guc);
       if (hareketAz) return;
       if (guc >= 0.95) {
-        yigin.sicrat(14, -W / 2 + 0.6, W / 2 - 0.6, y0 + 0.2, tArka + 0.4, tOn - 0.5, 1.15);
+        yigin.sicrat(14, -W / 2 + 0.6, W / 2 - 0.6, -1.45, tArka + 0.35, camArka - 0.25, 1.2, 0.35);
         dalgaT = 0;
       } else if (guc >= 0.3) {
-        yigin.sicrat(guc >= 0.5 ? 3 : 1, -W / 2 + 0.6, W / 2 - 0.6, y0 + 0.2, tArka + 0.4, tArka + 1.2, 0.85);
+        yigin.sicrat(guc >= 0.5 ? 3 : 1, -W / 2 + 0.6, W / 2 - 0.6, -1.45, tArka + 0.35, camArka - 0.25, 0.95, 0.3);
       }
     },
     guncelle(dt: number) {
       zaman += dt * hiz;
       isik = Math.max(0, isik - dt * 2.2);
-      agizMalz.opacity = 0.04 + isik * 0.12;
+      agizMalz.opacity = 0.03 + isik * 0.12;
       onSerit.material.emissiveIntensity = 1.2 + isik * 0.6;
       disKadran.rotation.z = zaman * 0.045;
       icKadran.rotation.z = -zaman * 0.08;
@@ -363,8 +391,8 @@ export function makineGorunumuKur(m: MakineTanim): MakineGorunumu {
         } else {
           const e = 1 - (1 - dalgaT) * (1 - dalgaT);
           dalga.visible = true;
-          dalga.scale.set(0.4 + e * (W / 2 - 0.2), 0.2 + e * 0.95, 1);
-          dalgaMalz.opacity = 0.35 * (1 - dalgaT);
+          dalga.scale.set(0.4 + e * (W / 2 - 0.2), 0.15 + e * (tOn - camArka) * 0.48, 1);
+          dalgaMalz.opacity = 0.3 * (1 - dalgaT);
         }
       }
       isiklar.guncelle(dt);

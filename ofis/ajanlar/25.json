@@ -5,8 +5,17 @@
   "dosya": ".claude/agents/a25-makine-ortam-sanatcisi.md",
   "durum": "bekliyor",
   "is": null,
-  "sonGuncelleme": "2026-12-01T09:28:03+03:00",
+  "sonGuncelleme": "2026-12-01T09:48:18+03:00",
   "sonTeslimler": [
+    {
+      "zaman": "2026-12-01T09:48:18+03:00",
+      "is": {
+        "id": "-",
+        "baslik": "Hazne camın arkasında loş hazine gibi; süs yığını küçüldü ve koyulaştı"
+      },
+      "durum": "tamamlandı",
+      "ozet": "Hazne camın arkasında loş hazine gibi; süs yığını küçüldü ve koyulaştı"
+    },
     {
       "zaman": "2026-12-01T09:28:03+03:00",
       "is": {

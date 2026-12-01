@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.3.2 — 2026-12-01
+- Kamera her ekran oranına göre çerçeveleniyor: kasa ağzı alt şeridin üstünde, kapılar üst panelin altında; telefonda paralar ~%9 daha büyük; tablette fazla parlama giderildi.
+- Dokunulan yer ile paranın düştüğü yer daha iyi eşleşiyor.
+- Kasa haznesi koyu bir camın arkasında; süs yığını küçüldü ve sönükleşti, oynanan paralarla karışmıyor.
+
 ## 0.3.1 — 2026-12-01
 - Mağazada satın alma düğmesi artık her basışta çalışıyor (önceden basışların bir kısmı boşa gidiyordu).
 - Kademe afişleri daha koyu ve daha az parlak; küçük kademeler kısa bildirimle, 5 ve üstü büyük afişle.

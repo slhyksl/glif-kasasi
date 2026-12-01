@@ -49,3 +49,9 @@
 {"zaman": "2026-12-01T09:28:03+03:00", "ajan": "15", "tur": "bitir", "mesaj": "Kayıt: kapanışta kayıp yok, tahta kaydı (yenileme sömürüsü kapandı), gelecek sürüm koruması, titreşim hatası"}
 {"zaman": "2026-12-01T09:28:03+03:00", "ajan": "24", "tur": "bitir", "mesaj": "10 kademe yeniden tasarlandı (bakır→prizma, taş kakmalar, çentikler), altıgen güç paraları"}
 {"zaman": "2026-12-01T09:31:56+03:00", "ajan": "16", "tur": "bitir", "mesaj": "Mağaza basış hatası (P0) düzeldi 24/24; afiş parlaması, +N yazıları, mağaza metinleri, erişilebilirlik, sayı kısaltmaları"}
+{"zaman": "2026-12-01T09:48:18+03:00", "ajan": "25", "tur": "bitir", "mesaj": "Hazne camın arkasında loş hazine gibi; süs yığını küçüldü ve koyulaştı"}
+{"zaman": "2026-12-01T10:04:13+03:00", "ajan": "12", "tur": "bitir", "mesaj": "Kamera çerçeve çözücüsü: 7 boyutta kasa ağzı alt şeridin üstünde; 768x1024 parlaklık 0,285→0,12 (telefonda oyun alanı büyütme düzeltmesi sürüyor)"}
+{"zaman": "2026-12-01T10:08:14+03:00", "ajan": "30", "tur": "bitir", "mesaj": "0.3.1 yeniden testi: 13 bulgu düzeldi, P0/P1 yok; yeni P2'ler (Y1–Y8); albüm ve büyük an önerileri"}
+{"zaman": "2026-12-01T10:08:15+03:00", "ajan": "07", "tur": "basla", "mesaj": "Glif Albümü (60 yuva), aile açılımı, toz harcama yeri"}
+{"zaman": "2026-12-01T10:08:15+03:00", "ajan": "13", "tur": "basla", "mesaj": "Glif Patlaması göstergesi ve nişan serisi"}
+{"zaman": "2026-12-01T10:18:17+03:00", "ajan": "12", "tur": "bitir", "mesaj": "Telefonda oyun alanı büyütüldü (para çapı 49,7→54,1 px), arka pano gerekirse kırpılıyor"}

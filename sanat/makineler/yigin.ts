@@ -17,7 +17,7 @@ interface Kiymik {
 export class ParaYigini {
   mesh: InstancedMesh | null = null;
   private readonly sabitler: Matrix4[] = [];
-  private readonly tonlar: number[] = [];
+  private readonly tonlar: Color[] = [];
   private readonly kiymiklar: Kiymik[] = [];
   private readonly m = new Matrix4();
   private readonly q = new Quaternion();
@@ -31,9 +31,9 @@ export class ParaYigini {
     private readonly kalinlik: number,
   ) {}
 
-  /** Sabit (hareketsiz) bir süs parası ekler. ton: renk çarpanı (uzaktaki/loş paralar için < 1). */
-  sabit(x: number, y: number, z: number, rx: number, ry: number, rz: number, olcek: number, ton = 1): void {
-    this.tonlar.push(ton);
+  /** Sabit (hareketsiz) bir süs parası ekler. ton: renk çarpanı (sayı: gri; Color: renkli, ör. soğuk ve loş). */
+  sabit(x: number, y: number, z: number, rx: number, ry: number, rz: number, olcek: number, ton: number | Color = 1): void {
+    this.tonlar.push(typeof ton === 'number' ? new Color(ton, ton, ton) : ton.clone());
     this.q.setFromEuler(this.e.set(rx, ry, rz));
     this.sabitler.push(new Matrix4().compose(new Vector3(x, y, z), this.q.clone(), this.s.set(olcek, olcek, olcek).clone()));
   }
@@ -46,7 +46,7 @@ export class ParaYigini {
       map: d.yuz,
       emissive: '#3df5ff',
       emissiveMap: d.isima,
-      emissiveIntensity: 0.16,
+      emissiveIntensity: 0.07,
       metalness: 0.85,
       roughness: 0.5,
       envMapIntensity: 0.35,
@@ -57,7 +57,7 @@ export class ParaYigini {
     const c = new Color();
     this.sabitler.forEach((mat, i) => {
       mesh.setMatrixAt(i, mat);
-      mesh.setColorAt(i, c.setScalar(this.tonlar[i]));
+      mesh.setColorAt(i, this.tonlar[i]);
     });
     for (let i = 0; i < kiymikAdedi; i++) {
       mesh.setMatrixAt(this.sabitler.length + i, this.sifir);
@@ -71,8 +71,8 @@ export class ParaYigini {
     return mesh;
   }
 
-  /** Yığından adet kadar küçük para sıçratır (x aralığında rastgele). */
-  sicrat(adet: number, xMin: number, xMax: number, y: number, zMin: number, zMax: number, hiz = 1): void {
+  /** Yığından adet kadar küçük para sıçratır (x aralığında rastgele). ileri: en büyük öne hız. */
+  sicrat(adet: number, xMin: number, xMax: number, y: number, zMin: number, zMax: number, hiz = 1, ileri = 1): void {
     let kalan = adet;
     for (const k of this.kiymiklar) {
       if (kalan <= 0) break;
@@ -80,7 +80,7 @@ export class ParaYigini {
       k.etkin = true;
       k.p.set(xMin + Math.random() * (xMax - xMin), y, zMin + Math.random() * (zMax - zMin));
       k.tabanY = y - 0.05;
-      k.v.set((Math.random() - 0.5) * 1.4, (2.0 + Math.random() * 1.4) * hiz, 0.2 + Math.random() * 0.8);
+      k.v.set((Math.random() - 0.5) * 1.4, (2.0 + Math.random() * 1.4) * hiz, (0.2 + Math.random() * 0.8) * ileri);
       k.aci.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
       k.donus.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 18);
       kalan--;

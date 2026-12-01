@@ -3,9 +3,12 @@
   "ad": "Oynanış Sistemleri Mühendisi",
   "oda": "muhendislik",
   "dosya": ".claude/agents/a13-oynanis-sistemleri-muhendisi.md",
-  "durum": "bekliyor",
-  "is": null,
-  "sonGuncelleme": "2026-11-30T18:55:00+03:00",
+  "durum": "calisiyor",
+  "is": {
+    "id": "T4-13",
+    "baslik": "Glif Patlaması göstergesi ve nişan serisi"
+  },
+  "sonGuncelleme": "2026-12-01T10:08:15+03:00",
   "sonTeslimler": [
     {
       "zaman": "2026-11-30T18:55:00+03:00",
